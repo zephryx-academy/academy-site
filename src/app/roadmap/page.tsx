@@ -59,6 +59,7 @@ const STAGES: Stage[] = [
     summary:
       "The half almost nobody teaches. For everything above, ask what it would have left behind — then write the rule that catches it. An operator who can answer that is worth more than one who can't.",
     learn: ['Log sources per technique', 'Writing a Sigma rule', 'Mapping to MITRE ATT&CK', 'Tuning against false positives'],
+    cheatsheetSlugs: ['sigma-detection-engineering-quick-reference'],
   },
   {
     n: '05',
