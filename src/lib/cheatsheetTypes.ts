@@ -6,9 +6,11 @@
 
 export const CHEATSHEET_CATEGORIES = [
   'Active Directory',
+  'Detection',
   'Cloud',
   'Web',
   'Network',
+  'Post-Exploitation',
   'Forensics',
   'Malware',
   'Tools',
