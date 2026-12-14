@@ -14,7 +14,7 @@ function Inlines({ items }: { items: Inline[] }) {
       {items.map((x, i) => {
         if (x.t === 'code') {
           return (
-            <code key={i} className="border border-line bg-void/70 px-1.5 py-0.5 font-mono text-[0.85em] text-ink">
+            <code key={i} className="border border-line bg-void/70 px-1.5 py-0.5 font-mono text-[0.85em] text-ink [font-variant-ligatures:none] [overflow-wrap:anywhere]">
               {x.v}
             </code>
           );
@@ -24,7 +24,7 @@ function Inlines({ items }: { items: Inline[] }) {
         }
         if (x.t === 'link') {
           const external = x.href.startsWith('https://');
-          const file = /\.pdf$/.test(x.href);
+          const file = /\.[a-z0-9]{2,4}$/i.test(x.href); // static files (pdf, py): plain anchor, not client routing
           return external || file ? (
             <a
               key={i}
@@ -98,7 +98,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                   </span>
                   <CopyButton text={b.code} />
                 </div>
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink" tabIndex={0}>
+                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
                   <code>{b.code}</code>
                 </pre>
               </div>

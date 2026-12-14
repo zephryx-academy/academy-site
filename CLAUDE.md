@@ -70,6 +70,13 @@ just unused right now.
   `cheatsheet` is what puts a "written guide" link on that cheatsheet's card.
   Claims about what a technique leaves in logs must be checked against a real
   capture before they are written; the Nmap guide's were.
+- `public/labs/vulnlab.py` is a deliberately vulnerable, loopback-only,
+  stdlib-only lab app used by the web-testing guide. It is a static download,
+  not a service, so it adds no attack surface to this site. Keep it bound to
+  127.0.0.1 with no flag to change that, keep the "do not expose" banner, and
+  if you add a bug or change a route, re-run every command in the guide against
+  it (the guide's exploit commands, fixes and log lines were all captured from
+  real runs).
 - `src/lib/progress.ts` is learner progress: `localStorage` only
   (`academy:progress:v1`, ids like `s:01`, `g:<slug>`), validated on read.
   No server, account or network, so the no-attack-surface posture holds.
