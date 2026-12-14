@@ -40,6 +40,30 @@
   --backdrop-bloom-opacity: 0.4;
 }
 
+/* Theming — dark is the default (no attribute needed). Setting
+   data-theme="light" on <html> (via ThemeToggle) swaps the page-level
+   chrome tokens only. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-void: #f5f6f8;
+  --color-abyss: #eef0f3;
+  --color-surface: #e6e9ed;
+  --color-elevated: #dde1e7;
+  --color-line: #d7dae1;
+  --color-line-hot: #f0d3d8;
+
+  --color-ink: #14161c;
+  --color-ink-dim: #4b5563;
+  /* Darker than the dark-theme equivalent so small muted labels still clear
+     WCAG AA (4.5:1) against the light page background. */
+  --color-ink-faint: #656d7a;
+
+  --backdrop-vignette-mid: rgba(120, 110, 108, 0.08);
+  --backdrop-vignette-edge: rgba(90, 82, 80, 0.18);
+  --backdrop-bloom-opacity: 0.16;
+}
+
 @keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 rgba(255, 45, 75, 0.45); }
   70% { box-shadow: 0 0 0 10px rgba(255, 45, 75, 0); }
