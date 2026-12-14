@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
+import { getAllGuides } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 import RoadmapPath from '@/components/RoadmapPath';
 
@@ -17,6 +18,7 @@ type Stage = {
   summary: string;
   learn: string[];
   cheatsheetSlugs?: string[];
+  /** Guides are matched by their frontmatter `stage`, not listed here. */
   practice?: string;
 };
 
@@ -75,6 +77,7 @@ const STAGES: Stage[] = [
 export default function RoadmapPage() {
   const cheatsheets = getAllCheatsheets();
   const cheatsheetBySlug = new Map(cheatsheets.map((c) => [c.slug, c]));
+  const guides = getAllGuides();
 
   const stages = STAGES.map((s) => ({
     n: s.n,
@@ -82,6 +85,7 @@ export default function RoadmapPage() {
     summary: s.summary,
     learn: s.learn,
     practice: s.practice,
+    guides: guides.filter((g) => g.stage === s.n).map((g) => ({ title: g.title, slug: g.slug })),
     cheatsheets: (s.cheatsheetSlugs ?? []).map((slug) => {
       const c = cheatsheetBySlug.get(slug);
       if (!c) throw new Error(`Roadmap references unknown cheatsheet slug "${slug}"`);
@@ -95,14 +99,15 @@ export default function RoadmapPage() {
       <h1 className="mt-3 font-mono text-4xl font-bold tracking-tight text-ink sm:text-5xl">Roadmap</h1>
       <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-dim">
         The order I&apos;d actually learn this in, not a syllabus. Each stage names what to learn
-        and the free resources here that cover it today. Skip ahead if you already have a stage;
+        and the free resources here that cover it today. Tick stages off as you go; that is
+        saved in this browser only and never leaves it. Skip ahead if you already have a stage;
         come back to it if a later one stops making sense.
       </p>
 
       <div className="mt-7 flex w-fit flex-wrap gap-x-6 gap-y-2 border border-line bg-abyss px-4 py-3 font-mono text-[11px] text-ink-faint">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-sm bg-signal" />
-          free cheatsheet live for this stage
+          free guide or cheatsheet live for this stage
         </span>
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-sm border border-ink-faint" />

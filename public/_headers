@@ -30,6 +30,12 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
 
+# The lab is a plain-text download. Serve it as text so a browser shows it
+# (read before you run) rather than guessing a type, and never as executable.
+/labs/*.py
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
 # Cheatsheet PDFs change occasionally (same filename can be replaced), so cache
 # them but keep the window short enough that an update doesn't stay stale long.
 /cheatsheets/*.pdf

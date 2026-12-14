@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { getCheatsheetCount } from '@/lib/cheatsheets';
+import { getAllGuides } from '@/lib/guides';
 import { COURSES } from '@/lib/courses';
 import CourseCard from '@/components/CourseCard';
 
@@ -29,6 +30,7 @@ const PRINCIPLES = [
 
 export default function Home() {
   const cheatsheetCount = getCheatsheetCount();
+  const guides = getAllGuides();
 
   return (
     <>
@@ -49,9 +51,10 @@ export default function Home() {
           </h1>
 
           <p className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-dim">
-            {SITE.name} is free, hands-on offensive security and pentesting education, built by a
-            working penetration tester. Active Directory attack paths, adversary emulation, and the
-            detection engineering that closes the loop — taught the way the work actually happens.
+            {SITE.name} is free offensive security and pentesting education, built by a working
+            penetration tester. Lab-first guides that teach each technique and then show the
+            traffic and log trail it leaves, backed by cheatsheets, a glossary and a roadmap for
+            the order to learn it in.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -76,6 +79,27 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* ------------------------------------------------------------- guides */}
+      {guides.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-5 pb-6 sm:px-8">
+          <div className="panel clip-corner p-7">
+            <p className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.3em] text-signal">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-signal" />
+              START HERE — WRITTEN GUIDE
+            </p>
+            <h2 className="mt-3 font-mono text-xl font-semibold text-ink sm:text-2xl">{guides[0].title}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-dim">{guides[0].summary}</p>
+            <Link
+              href={`/guides/${guides[0].slug}/`}
+              className="clip-tab mt-6 inline-flex items-center gap-2 border border-red-deep bg-red-core px-6 py-3 font-mono text-sm font-medium text-void transition-all duration-300 hover:shadow-[0_0_30px_-4px_rgba(255,45,75,0.8)]"
+            >
+              read the guide · ~{guides[0].minutes} min
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {/* -------------------------------------------------------- cheatsheets */}
       <section className="mx-auto max-w-6xl px-5 pb-4 sm:px-8">

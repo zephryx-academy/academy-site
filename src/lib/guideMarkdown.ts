@@ -1,0 +1,217 @@
+/**
+ * Pure parser for the small Markdown subset guides are written in. No Node
+ * built-ins, no HTML output: it produces a typed block tree that components
+ * render as React elements, so there is no raw-HTML injection path at all.
+ *
+ * Anything outside the subset throws. The build is the validator.
+ *
+ * Supported: ## / ### headings, paragraphs, - and 1. lists, fenced code,
+ * tables (cells may escape a pipe as \|), and one level of `:::kind Title`
+ * callouts. Inline: `code`, **bold**, [text](href) where href is a site path
+ * or https URL.
+ */
+
+export type Inline =
+  | { t: 'text'; v: string }
+  | { t: 'code'; v: string }
+  | { t: 'strong'; v: string }
+  | { t: 'link'; href: string; v: string };
+
+export const CALLOUT_KINDS = ['detection', 'warning', 'lab'] as const;
+export type CalloutKind = (typeof CALLOUT_KINDS)[number];
+
+export type Block =
+  | { type: 'heading'; level: 2 | 3; text: string; id: string }
+  | { type: 'p'; inline: Inline[] }
+  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | { type: 'code'; lang: string; code: string }
+  | { type: 'table'; head: Inline[][]; rows: Inline[][][] }
+  | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] };
+
+const LINK_OK = /^(\/[A-Za-z0-9\-_./#]*|https:\/\/[^\s)]+)$/;
+const INLINE_RE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))/g;
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/`/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function parseInline(src: string, where: string): Inline[] {
+  const out: Inline[] = [];
+  let last = 0;
+  for (const m of src.matchAll(INLINE_RE)) {
+    const idx = m.index ?? 0;
+    if (idx > last) out.push({ t: 'text', v: src.slice(last, idx) });
+    const tok = m[0];
+    if (tok.startsWith('`')) {
+      out.push({ t: 'code', v: tok.slice(1, -1) });
+    } else if (tok.startsWith('**')) {
+      out.push({ t: 'strong', v: tok.slice(2, -2) });
+    } else {
+      const lm = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(tok);
+      if (!lm || !LINK_OK.test(lm[2])) {
+        throw new Error(`${where}: link target "${lm?.[2] ?? tok}" must be a site path or https URL.`);
+      }
+      out.push({ t: 'link', href: lm[2], v: lm[1] });
+    }
+    last = idx + tok.length;
+  }
+  if (last < src.length) out.push({ t: 'text', v: src.slice(last) });
+  return out;
+}
+
+function splitRow(line: string): string[] {
+  const cells: string[] = [];
+  let cur = '';
+  const body = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] === '\\' && body[i + 1] === '|') {
+      cur += '|';
+      i++;
+    } else if (body[i] === '|') {
+      cells.push(cur.trim());
+      cur = '';
+    } else {
+      cur += body[i];
+    }
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+export function parseGuide(body: string, where: string): Block[] {
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  const ids = new Set<string>();
+  let i = 0;
+
+  const parseBlocks = (inCallout: boolean): Block[] => {
+    const blocks: Block[] = [];
+    while (i < lines.length) {
+      const line = lines[i];
+
+      if (line.trim() === '') {
+        i++;
+        continue;
+      }
+
+      // callout open / close
+      if (line.startsWith(':::')) {
+        if (line.trim() === ':::') {
+          if (!inCallout) throw new Error(`${where}:${i + 1}: stray ":::".`);
+          i++;
+          return blocks;
+        }
+        if (inCallout) throw new Error(`${where}:${i + 1}: callouts cannot be nested.`);
+        const m = /^:::(\w+)(?:\s+(.+))?$/.exec(line.trim());
+        if (!m || !(CALLOUT_KINDS as readonly string[]).includes(m[1])) {
+          throw new Error(`${where}:${i + 1}: unknown callout "${line.trim()}".`);
+        }
+        i++;
+        const inner = parseBlocks(true);
+        blocks.push({ type: 'callout', kind: m[1] as CalloutKind, title: m[2] ?? '', blocks: inner });
+        continue;
+      }
+
+      // fenced code
+      if (line.startsWith('```')) {
+        const lang = line.slice(3).trim();
+        const start = i + 1;
+        i++;
+        const code: string[] = [];
+        while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+        if (i >= lines.length) throw new Error(`${where}:${start}: unclosed code fence.`);
+        i++;
+        blocks.push({ type: 'code', lang, code: code.join('\n') });
+        continue;
+      }
+
+      // headings
+      const h = /^(#{1,6})\s+(.+)$/.exec(line);
+      if (h) {
+        if (h[1].length !== 2 && h[1].length !== 3) {
+          throw new Error(`${where}:${i + 1}: use only ## and ### headings (the page title is the h1).`);
+        }
+        if (inCallout) throw new Error(`${where}:${i + 1}: no headings inside callouts.`);
+        const text = h[2].trim();
+        const id = slugify(text);
+        if (!id || ids.has(id)) throw new Error(`${where}:${i + 1}: duplicate or empty heading id "${id}".`);
+        ids.add(id);
+        blocks.push({ type: 'heading', level: h[1].length as 2 | 3, text, id });
+        i++;
+        continue;
+      }
+
+      // table
+      if (line.trimStart().startsWith('|')) {
+        const rows: string[][] = [];
+        while (i < lines.length && lines[i].trimStart().startsWith('|')) rows.push(splitRow(lines[i++]));
+        if (rows.length < 2 || !rows[1].every((c) => /^:?-{3,}:?$/.test(c))) {
+          throw new Error(`${where}: table needs a header row and a --- separator row.`);
+        }
+        const width = rows[0].length;
+        if (rows.some((r) => r.length !== width)) {
+          throw new Error(`${where}: table rows must all have ${width} cells.`);
+        }
+        blocks.push({
+          type: 'table',
+          head: rows[0].map((c) => parseInline(c, where)),
+          rows: rows.slice(2).map((r) => r.map((c) => parseInline(c, where))),
+        });
+        continue;
+      }
+
+      // lists
+      const ul = /^- (.+)$/.exec(line);
+      const ol = /^\d+\. (.+)$/.exec(line);
+      if (ul || ol) {
+        const ordered = Boolean(ol);
+        const re = ordered ? /^\d+\. (.+)$/ : /^- (.+)$/;
+        const items: Inline[][] = [];
+        while (i < lines.length) {
+          const m = re.exec(lines[i]);
+          if (!m) break;
+          items.push(parseInline(m[1], where));
+          i++;
+        }
+        blocks.push({ type: 'list', ordered, items });
+        continue;
+      }
+
+      // paragraph: consume until blank line or a construct that starts a new block
+      const para: string[] = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== '' &&
+        !lines[i].startsWith(':::') &&
+        !lines[i].startsWith('```') &&
+        !/^#{1,6}\s/.test(lines[i]) &&
+        !lines[i].trimStart().startsWith('|') &&
+        !/^(- |\d+\. )/.test(lines[i])
+      ) {
+        para.push(lines[i++].trim());
+      }
+      blocks.push({ type: 'p', inline: parseInline(para.join(' '), where) });
+    }
+    if (inCallout) throw new Error(`${where}: unclosed ":::" callout.`);
+    return blocks;
+  };
+
+  return parseBlocks(false);
+}
+
+/** Plain-text word count for reading-time, ignoring code blocks. */
+export function countWords(blocks: Block[]): number {
+  const inl = (xs: Inline[]) => xs.reduce((n, x) => n + x.v.split(/\s+/).filter(Boolean).length, 0);
+  let n = 0;
+  for (const b of blocks) {
+    if (b.type === 'p') n += inl(b.inline);
+    else if (b.type === 'heading') n += b.text.split(/\s+/).length;
+    else if (b.type === 'list') n += b.items.reduce((s, it) => s + inl(it), 0);
+    else if (b.type === 'table') n += [...b.head, ...b.rows.flat()].reduce((s, c) => s + inl(c), 0);
+    else if (b.type === 'callout') n += countWords(b.blocks);
+  }
+  return n;
+}

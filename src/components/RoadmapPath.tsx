@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useProgress } from '@/lib/progress';
 
 export type RoadmapStage = {
   n: string;
@@ -8,6 +10,7 @@ export type RoadmapStage = {
   summary: string;
   learn: string[];
   cheatsheets: { title: string; file: string }[];
+  guides: { title: string; slug: string }[];
   practice?: string;
 };
 
@@ -22,6 +25,10 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const badgeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [path, setPath] = useState({ d: '', w: 0, h: 0 });
+  const { done, toggle } = useProgress();
+  const doneCount = stages.filter((s) => done.has(`s:${s.n}`)).length;
+  const next = stages.find((s) => !done.has(`s:${s.n}`));
+  const nextGuide = next?.guides[0];
 
   const draw = useCallback(() => {
     const wrap = wrapRef.current;
@@ -68,6 +75,27 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
 
   return (
     <div ref={wrapRef} className="relative">
+      {doneCount > 0 ? (
+        <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border border-signal/40 bg-signal/5 px-5 py-4">
+          <p className="font-mono text-[12.5px] text-ink-dim">
+            <span className="text-signal">
+              {doneCount} of {stages.length} stages done
+            </span>
+            {next ? (
+              <>
+                {' · '}next up: stage {next.n}, {next.title}
+              </>
+            ) : (
+              ' · you have been through the whole path'
+            )}
+          </p>
+          {nextGuide ? (
+            <Link href={`/guides/${nextGuide.slug}/`} className="font-mono text-[12.5px] text-signal hover:underline">
+              continue with the guide →
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
       <svg
         className="pointer-events-none absolute inset-0 z-0"
         width={path.w}
@@ -88,7 +116,8 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
       <ol className="relative z-10 flex flex-col">
         {stages.map((stage, i) => {
           const isLeft = i % 2 === 0;
-          const hasResource = stage.cheatsheets.length > 0;
+          const hasResource = stage.cheatsheets.length > 0 || stage.guides.length > 0;
+          const stageDone = done.has(`s:${stage.n}`);
 
           return (
             <li
@@ -109,7 +138,7 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal" />
                   </span>
                 ) : null}
-                <span className="text-sm sm:text-base">{stage.n}</span>
+                <span className="text-sm sm:text-base">{stageDone ? '✓' : stage.n}</span>
               </div>
 
               <article
@@ -137,10 +166,18 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
                   ))}
                 </ul>
 
-                {stage.cheatsheets.length > 0 ? (
+                {stage.cheatsheets.length > 0 || stage.guides.length > 0 ? (
                   <div className="mt-5">
                     <h3 className="font-mono text-[10.5px] tracking-[0.22em] text-ink-faint">FREE RIGHT NOW</h3>
                     <ul className="mt-3 space-y-2">
+                      {stage.guides.map((g) => (
+                        <li key={g.slug}>
+                          <Link href={`/guides/${g.slug}/`} className="font-mono text-sm text-signal hover:underline">
+                            Guide: {g.title}
+                            {done.has(`g:${g.slug}`) ? ' ✓' : ' →'}
+                          </Link>
+                        </li>
+                      ))}
                       {stage.cheatsheets.map((c) => (
                         <li key={c.file}>
                           <a
@@ -156,6 +193,20 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
                     </ul>
                   </div>
                 ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => toggle(`s:${stage.n}`)}
+                  aria-pressed={stageDone}
+                  className={`mt-5 inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] transition-colors ${
+                    stageDone
+                      ? 'border-signal/60 bg-signal/10 text-signal'
+                      : 'border-line text-ink-faint hover:border-red-deep/60 hover:text-red-blood'
+                  }`}
+                >
+                  <span aria-hidden>{stageDone ? '✓' : '○'}</span>
+                  {stageDone ? 'stage done' : 'mark stage done'}
+                </button>
 
                 {stage.practice ? (
                   <p className="mt-5 border border-line bg-void/40 p-3 text-[12.5px] leading-relaxed text-ink-faint">
