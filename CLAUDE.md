@@ -10,28 +10,29 @@ pentesting education, full stop, for now. `/cheatsheets/` is the free
 quick-reference PDF library (migrated over from `zephryx.in` so all study
 material lives on this domain).
 
-A course section is back as a **design preview**. An earlier catalog
-(`/tracks/`, a `COURSES` array in `site.ts`) was removed because the courses
-were mostly unwritten and a page that half-delivered on that promise did more
-harm than none. The current one was added deliberately to design the catalog,
-course page and player ahead of content, and it carries that honesty with it:
+The course section (`/courses/`, a design preview with sample data) has been
+**removed again, for the second time**. It was added once as a `/tracks/`
+catalog, pulled because the courses were mostly unwritten and a
+half-delivered promise did more harm than none, added back as an explicitly
+labelled design preview to get the catalog/player UI designed ahead of
+content, and is now pulled a second time because a design preview with no
+real lessons still reads as "courses, except not really" to a visitor — the
+written-guides pipeline is this site's actual content now, and that's the
+better thing to point people at. **Do not add `/courses/` back a third time
+on a hunch.** Bring it back only once there is a real course with real
+lessons to publish, at which point:
 
-- `/courses/`, `/courses/[slug]/` and `/courses/[slug]/learn/` render entirely
-  from `src/lib/courses.ts`. Every entry there is **sample data** (`sample:
-  true`) and the UI says so ("design preview" banners, "SAMPLE" badges). Don't
-  remove those labels from a course until its lessons actually exist.
-- The player is a mock: no media, "play" only advances the scrubber, progress
-  is in-memory. The CSP is `default-src 'self'`, so real video needs a
-  deliberate `public/_headers` change. `/learn/` is `noindex`.
-- "Enroll" just links to the player. There is no account, storage, form or
-  endpoint, so the no-attack-surface posture below still holds.
-- Statuses stay `'Writing now'` or `'Planned'`. Still no price, plan tier,
-  enrolment count, or "open"/"closed" language, and still no waitlist or
-  "coming soon, join to hear first" framing. Whether any of it is ever paid is
-  a separate decision that hasn't been made; it'll be made explicitly, here.
-- `/roadmap/` still points only at cheatsheets. Don't add a `courseId`/course
-  link onto a `Stage` in `roadmap/page.tsx` until that course's content exists.
-- `/tracks/` stays gone; courses live under `/courses/`.
+- `src/lib/courses.ts`, the `CourseCard`/`CoursePlayer`/`CourseCover`/
+  `CoursesIndex`/`EnrollButton`/`CurriculumList` components, and the
+  `/courses/`, `/courses/[slug]/` and `/courses/[slug]/learn/` routes were
+  deleted outright rather than commented out — check git history (the commit
+  that removed them) for a design to restart from, same as the `/tracks/`
+  removal before it.
+- `/roadmap/` points only at cheatsheets and guides. Don't add a
+  `courseId`/course link onto a `Stage` in `roadmap/page.tsx` until a real
+  course exists.
+- `/tracks/` stays gone too; if courses come back, they live under
+  `/courses/`, not `/tracks/`.
 
 There is currently **no attack surface**: the site accepts no input anywhere.
 `worker/index.ts` does nothing but forward every request to the static
@@ -43,12 +44,7 @@ just unused right now.
 ## Where things live
 
 - `src/lib/site.ts` is the single source of truth for identity and nav.
-  Nothing else should hardcode a link or an email address. The course list
-  is deliberately not here; it lives in `src/lib/courses.ts` (see above).
-- `src/lib/courses.ts` is the single source for courses: modules, lessons and
-  the duration/count helpers. Adding a course is a one-place edit, and
-  `generateStaticParams` on both course routes picks it up. Cover art is
-  generated from each course's `hue`, so there are no image assets to add.
+  Nothing else should hardcode a link or an email address.
 - `content/cheatsheets/` + `src/lib/cheatsheets.ts` are the cheatsheets
   pipeline, ported from `zephryx.in`'s: frontmatter-only `.md` files, each
   naming a PDF under `public/cheatsheets/`. The build throws if a cheatsheet's

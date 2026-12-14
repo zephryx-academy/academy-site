@@ -1,5 +1,4 @@
 import type { MetadataRoute } from 'next';
-import { COURSES } from '@/lib/courses';
 import { getAllGuides } from '@/lib/guides';
 import { NAV, SITE } from '@/lib/site';
 
@@ -9,8 +8,6 @@ export const dynamic = 'force-static';
  * lastModified is only set where a real date exists (a guide's publish date).
  * Stamping every URL with the build time tells crawlers everything changed on
  * every deploy, which trains them to ignore the field.
- *
- * /courses/<slug>/learn/ is deliberately absent: it is noindex.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = NAV.map((item) => ({
@@ -26,11 +23,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const courses: MetadataRoute.Sitemap = COURSES.map((c) => ({
-    url: `${SITE.url}/courses/${c.slug}/`,
-    changeFrequency: 'monthly',
-    priority: 0.4,
-  }));
-
-  return [...pages, ...guides, ...courses];
+  return [...pages, ...guides];
 }
