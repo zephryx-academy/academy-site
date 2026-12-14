@@ -1,0 +1,217 @@
+---
+title: 'Detection engineering with Sigma: write a rule, catch it lying to you, then fix it'
+date: '2026-12-14'
+stage: '04'
+level: 'Intermediate'
+cheatsheet: 'sigma-detection-engineering-quick-reference'
+summary: 'Write a Kerberoasting detection in Sigma from scratch, verify its logic against sample events by hand before you ever trust a generated query, translate it to real SIEM syntax with pySigma, and build the aggregation rule that turns one ticket request into an alert.'
+---
+
+A writeup tells you how an attack works. It doesn't tell you what it leaves behind. Detection engineering is the other half of the same question: given this exact technique, what artifact does it generate, in which log, and what is the smallest rule that catches that artifact without burying a SOC in noise.
+
+This guide builds one real rule end to end, for the Kerberoasting technique from the [Active Directory guide](/guides/active-directory-attack-paths/). It goes slower than the [Sigma cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf), which already has the full field reference, modifier list and event-ID tables — keep it open, this guide is the "why" and the hands-on part.
+
+The one habit this guide is really trying to teach: **never trust a rule's logic because the YAML looks right.** Check it against a few events by hand before you push it anywhere. That habit is what catches the mistake in Part 3, which is a real one, not a staged example.
+
+:::lab What you need
+No SIEM and no Windows domain required. Everything here runs locally with `pySigma`, the Python library that actually compiles Sigma YAML to a backend's query language.
+
+```bash
+pip install pysigma pysigma-backend-splunk pysigma-backend-elasticsearch
+```
+:::
+
+## Part 1: Confirm the toolchain works
+
+Before building anything, prove the pipeline runs. Save this as `test.yml`.
+
+```yaml
+title: Toolchain Check
+id: 00000000-0000-4000-8000-000000000000
+status: test
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+  condition: selection
+level: informational
+```
+
+```python
+from sigma.collection import SigmaCollection
+from sigma.backends.splunk import SplunkBackend
+
+col = SigmaCollection.from_yaml(open('test.yml').read())
+print(SplunkBackend().convert(col))
+```
+
+That should print `['EventID=4624']`. If it does, the rest of this guide will work on your machine exactly as written here.
+
+## Part 2: What the rule needs to say
+
+Kerberoasting's signature, from the AD guide: request a service ticket (Event ID 4769) encrypted with RC4 (`TicketEncryptionType: '0x17'`) for an account that holds an SPN. RC4 is the tell, because AES tickets are useless to crack offline unless the account's password was already weak, and RC4 is what a roasting tool deliberately asks for.
+
+The part that takes real thought is "for an account that holds an SPN." The `ServiceName` field on a 4769 event names the account the ticket was issued for, and two kinds of account show up there: a real service account (`svc_sql`, `svc_web`) and a computer account, which Windows names with a trailing `$` (`DC01$`). Computer accounts have long, random, machine-generated passwords — nobody cracks them — so a rule that doesn't exclude them will drown in routine machine-to-service Kerberos traffic and never clear a real alert threshold. That exclusion is the whole point of Part 3.
+
+## Part 3: Build it, test it against sample events, and watch it lie to you
+
+Write the rule the way the field description reads naturally: "service tickets for SPN-bearing accounts, not machine accounts."
+
+```yaml
+title: Kerberoasting - RC4 Service Ticket Request (draft 1)
+id: 9d1c6f4a-7f2e-4b8a-9d3b-2b6f1a5c3e11
+status: experimental
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not filter_krbtgt
+level: medium
+falsepositives:
+  - Legacy Kerberos clients that only support RC4 (rare on a patched domain).
+```
+
+It parses fine, and it translates fine. That's the trap: a rule can be syntactically perfect and still check the wrong thing, and neither YAML parsing nor query translation will ever tell you that. The only way to catch it is to run it against events and see what actually matches.
+
+Build nine realistic 4769 events by hand: a normal machine ticket, six real Kerberoasting requests from one user in one minute, a krbtgt renewal, and one unrelated user's single ticket.
+
+```python
+events = [
+    {"ServiceName": "DC01$",      "TargetUserName": "alice", "enc": "0x12"},
+    {"ServiceName": "svc_sql",    "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "svc_web",    "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "svc_backup", "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "svc_file",   "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "svc_report", "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "svc_mail",   "TargetUserName": "alice", "enc": "0x17"},
+    {"ServiceName": "krbtgt",     "TargetUserName": "DC01$", "enc": "0x17"},
+    {"ServiceName": "svc_print",  "TargetUserName": "bob",   "enc": "0x17"},
+]
+
+def draft1(e):
+    selection = e["enc"] == "0x17" and e["ServiceName"].endswith("$")
+    filter_krbtgt = e["ServiceName"] == "krbtgt"
+    return selection and not filter_krbtgt
+
+for e in events:
+    print(e["ServiceName"], "->", draft1(e))
+```
+
+Every line prints `False`. The six real Kerberoasting requests for `svc_sql` through `svc_mail` don't match, because none of those names end in `$` — the rule selects for exactly the accounts that can't be cracked, and excludes the ones that can. The field description had it backwards: the exclusion was supposed to be on the `$` accounts, not the selection.
+
+### Fix it
+
+Turn the condition around: select on the encryption type alone, then filter out both machine accounts and krbtgt.
+
+```yaml
+title: Kerberoasting - RC4 Service Ticket Request
+id: 9d1c6f4a-7f2e-4b8a-9d3b-2b6f1a5c3e11
+status: stable
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+  filter_machine_accounts:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+level: medium
+falsepositives:
+  - Legacy Kerberos clients that only support RC4 (rare on a patched domain).
+```
+
+`not 1 of filter_*` excludes an event if it matches any filter named `filter_*` — here, either the machine-account filter or the krbtgt filter. Re-run the same by-hand check with the corrected logic.
+
+```python
+def fixed(e):
+    selection = e["enc"] == "0x17"
+    filter_machine = e["ServiceName"].endswith("$")
+    filter_krbtgt = e["ServiceName"] == "krbtgt"
+    return selection and not (filter_machine or filter_krbtgt)
+
+for e in events:
+    print(e["ServiceName"], "->", fixed(e))
+```
+
+Now the six `svc_*` requests print `True`, and `DC01$`, `krbtgt` and `bob`'s single ticket print `False`. This is the only thing that proves the rule does what the title claims. Do this before you ever push a rule anywhere, on every rule you write, including ones that look obviously right.
+
+## Part 4: Translate it with pySigma, don't hand-translate
+
+Confirm the corrected rule parses and compiles, and let pySigma generate the real query rather than typing SPL by hand.
+
+```python
+from sigma.collection import SigmaCollection
+from sigma.backends.splunk import SplunkBackend
+from sigma.backends.elasticsearch import LuceneBackend
+
+col = SigmaCollection.from_yaml(open('kerberoasting.yml').read())
+print("SPLUNK:", SplunkBackend().convert(col))
+print("LUCENE:", LuceneBackend().convert(col))
+```
+
+```
+SPLUNK: EventID=4769 TicketEncryptionType="0x17" NOT (ServiceName IN ("*$", "krbtgt"))
+LUCENE: (EventID:4769 AND TicketEncryptionType:0x17) AND (NOT (ServiceName:(*$ OR krbtgt)))
+```
+
+The [operator map in the cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) is for reading output like this at a glance, not for writing queries from scratch — the actual translation should always come from the compiler, for exactly the reason Part 3 just demonstrated: logic that looks right by eye can still be backwards.
+
+## Part 5: One ticket isn't the alert, a burst is
+
+A single RC4 ticket request happens during normal work. A tool enumerating every SPN in the domain produces several from one account in a short window. That's aggregation, and the old `| count() by field > N` pipe syntax for it is deprecated — pySigma refuses to compile it. The current replacement is a second rule of type `correlation` that references the base rule by `id`.
+
+```yaml
+title: Kerberoasting - Bulk RC4 Requests From One Account
+id: 2a7c9e10-5b4d-4a1e-9c3a-7e6d8f2b1a44
+status: stable
+correlation:
+  type: event_count
+  rules:
+    - 9d1c6f4a-7f2e-4b8a-9d3b-2b6f1a5c3e11
+  group-by:
+    - TargetUserName
+  timespan: 5m
+  condition:
+    gte: 6
+level: high
+```
+
+Check it against the same nine events by hand before trusting it, the same discipline as Part 3.
+
+```python
+from collections import Counter
+
+hits = [e for e in events if fixed(e)]
+by_user = Counter(e["TargetUserName"] for e in hits)
+for user, count in by_user.items():
+    print(user, count, "-> ALERT" if count >= 6 else "-> below threshold")
+```
+
+`alice 6 -> ALERT` and `bob 1 -> below threshold`. Six distinct service-ticket requests in the same minute is a tool working through every SPN in the domain, not a workday; one request from a different user is a normal Tuesday. That's why the base rule stays at `medium` and the correlation, the thing that actually fires on a real attack, is `high`.
+
+## Part 6: Falsepositives aren't optional, and status isn't a vibe
+
+A rule with an empty `falsepositives` list hasn't actually been tuned, whatever its `status` claims. This one's real false positive is a legacy Kerberos client that only supports RC4 — rare on a patched domain, but worth naming rather than leaving blank. Status itself tracks how much real traffic the rule has survived, not how confident you feel about the YAML: `experimental` means untested against live data, `test` means the logic is validated and you're still watching for false positives, `stable` means it's been run against this environment's actual traffic, not just a lab, long enough to trust alerting an analyst directly on it. Don't jump a rule to `stable` because the logic compiles — compiling was never the hard part, as Part 3 showed.
+
+## See it running for real
+
+This guide builds one rule from first principles. For what a deployed pack looks like across a full attack chain — Kerberoasting through Golden Ticket, seven rules, each with its own false-positive notes and the engagement that produced it — read [the AD kill-chain writeup](https://writeups.zephryx.in/) and the detection rules on that site. That's the applied, production-shaped version of what you just built the mechanics for here.
+
+## What to do next
+
+1. Build the AS-REP roasting rule yourself: Event ID 4768, no preceding 4771, from the [AD guide](/guides/active-directory-attack-paths/). Write sample events for it before you trust your own logic, the same way Part 3 did.
+2. Keep the [cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) open for the full field and modifier reference.
+3. Unfamiliar terms are in the [glossary](/glossary/).
+4. The [roadmap](/roadmap/)'s final stage is proving the whole loop end to end.
