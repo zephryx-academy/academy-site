@@ -1,0 +1,295 @@
+---
+title: 'Recon with Nmap: find what is there, and see what you left behind'
+date: '2026-12-14'
+stage: '01'
+level: 'Beginner'
+cheatsheet: 'nmap-network-recon-quick-reference'
+summary: 'A worked, lab-first walkthrough of Nmap — host discovery, port scanning, service detection, NSE and timing — where every step also shows the traffic and log trail it creates, and ends with a detection rule you can write yourself.'
+---
+
+Recon answers three questions, in this order: **what is alive**, **what is listening**, and **what is it running**. Everything later in an engagement — web testing, Active Directory, privilege escalation — starts from those answers, so a sloppy scan here costs you hours later.
+
+This guide is the long version of the [Nmap cheatsheet](/cheatsheets/nmap-network-recon-quick-reference.pdf). The cheatsheet tells you what a flag does. This guide tells you when to reach for it, how to read the result, and what a defender sees while you do it. That last part is the point: an operator who knows what their scan looks like on the wire makes better decisions about when to be loud.
+
+:::warning Scope first
+Only scan systems you own or have written authorisation to test. Port scanning is not harmless: scans can crash fragile services, trip incident response, and in many jurisdictions unauthorised scanning is an offence. Everything below is meant for your own lab.
+:::
+
+## Set up a lab you are allowed to scan
+
+You need two machines on a network that is not your home or work LAN: an **attacker** (Kali or any Linux with Nmap) and a **target**. Use a virtual host-only or internal network so nothing leaks out.
+
+Good targets: Metasploitable 2, a default Windows or Ubuntu server VM, or a VM you deliberately start services on. The cheatsheet uses `10.10.10.5` as the target, and so does this guide. Substitute your lab address everywhere.
+
+Install Nmap on the attacker if it is missing.
+
+```bash
+sudo apt install nmap
+```
+
+Now the part most tutorials skip. On the **target**, open a second terminal and watch the traffic arrive. Replace `eth0` with your interface and `10.10.10.4` with your attacker's address.
+
+```bash
+sudo tcpdump -ni eth0 'host 10.10.10.4'
+```
+
+Keep this running while you work through the guide. Every scan you run, you will also see from the other side.
+
+## Step 1: Host discovery, what is alive
+
+Before scanning ports you need to know which addresses are worth scanning. `-sn` finds live hosts without scanning any ports.
+
+```bash
+nmap -sn 10.10.10.0/24
+```
+
+On the same subnet, Nmap sends ARP requests, which are fast and hard to block. Across a router it falls back to a different probe set: an ICMP echo request, a TCP SYN to port 443, a TCP ACK to port 80, and an ICMP timestamp request. A host that answers any of them is marked up.
+
+That is also the common failure. **A host that drops all of those probes is reported as down, even when it is up.** Windows firewalls block ICMP echo by default, so a Windows box can look dead. If you already know a host exists, skip discovery and go straight to port scanning with `-Pn`.
+
+```bash
+nmap -Pn 10.10.10.5
+```
+
+Two useful variations. `-n` skips DNS resolution, which is noticeably faster on big ranges. And you can pull a clean list of live hosts straight out of the scan.
+
+```bash
+nmap -sn -n 10.10.10.0/24 -oG - | grep Up
+```
+
+:::detection What a defender sees
+On a local subnet, one source asks "who has" for every address in the range within a second or two. ARP lives below IP, so you will not see it in firewall or `conn.log` data, but a switch, an NDR sensor, or a tool like arpwatch will. Across a router, the signal is the same source touching many addresses with the same probe set. Anything that groups connection logs by source and counts distinct destinations will surface it.
+:::
+
+## Step 2: Port scanning, what is listening
+
+The default scan type when you run as root is the **SYN scan**.
+
+```bash
+sudo nmap -sS 10.10.10.5
+```
+
+It sends a SYN. If the port is open the target answers SYN/ACK, and Nmap sends a RST instead of completing the handshake. If the port is closed the target answers RST/ACK. If a firewall silently drops the packet, nothing comes back.
+
+Those three outcomes are where Nmap's port states come from.
+
+| State | What Nmap saw | What it means |
+| --- | --- | --- |
+| open | SYN/ACK | Something is listening |
+| closed | RST | Reachable, nothing listening |
+| filtered | No reply, or an ICMP error | A firewall is in the way |
+| open\|filtered | No reply (UDP and some TCP scans) | Could be open, could be dropped |
+
+Add `--reason` and Nmap tells you which packet caused each verdict. This is the fastest way to learn what the states mean, so use it while you are learning.
+
+```bash
+sudo nmap -sS --reason 10.10.10.5
+```
+
+**Do not trust the default port list.** Nmap scans the 1,000 most common TCP ports, which is why a service on port 8443 or 31337 goes unnoticed. For anything you care about, scan all 65,535.
+
+```bash
+sudo nmap -p- 10.10.10.5
+```
+
+If you do not have root, `-sT` does a full TCP connect through the operating system. It works everywhere but is slower and more visible to the target application.
+
+**UDP is its own scan and it is slow.** `-sU` is how you find DNS (53), SNMP (161) and DHCP, but many hosts rate-limit the ICMP errors UDP scanning depends on (Linux defaults to roughly one per second), so scan a short list.
+
+```bash
+sudo nmap -sU --top-ports 20 10.10.10.5
+```
+
+:::detection What a defender sees
+This is the one to verify yourself. On the target, run `tcpdump` as above and scan one open and one closed port.
+
+For an open port the capture shows three packets: your SYN, the target's SYN/ACK, then your RST. For a closed port: your SYN, then the target's RST/ACK. No data is ever exchanged.
+
+With a `-sT` connect scan the picture changes. The full handshake completes, then your side closes the connection with a RST without sending a single byte. Applications log that. In a lab capture, a Python web server logged a `ConnectionResetError` for it, and on OpenSSH you will typically see "Did not receive identification string from" followed by your address.
+
+In Zeek, expect closed ports to appear as conn state `REJ`, ports that were silently dropped as `S0`, and open ports under a SYN scan as `RSTO`. Confirm against your own capture, because Zeek version and sensor placement change what you get.
+
+The detection idea that falls out of all this is simple: **one source address touching many distinct destination ports in a short window.** A SYN scan of 100 ports from one source produces 100 distinct destination ports. A legitimate client rarely touches more than a handful.
+:::
+
+## Step 3: Service and version detection, what is running
+
+An open port tells you a number. `-sV` tells you what is behind it by sending probes and matching the replies against a signature database.
+
+```bash
+sudo nmap -sV 10.10.10.5
+```
+
+Version matters because version maps to known vulnerabilities. But treat the output as a claim, not a fact: banners can be edited, and some services run on unexpected ports. When Nmap cannot identify something, connect by hand and read what it says.
+
+```bash
+nc -nv 10.10.10.5 21
+```
+
+Two knobs control how hard `-sV` tries. `--version-intensity` takes 0 to 9, higher is slower and more thorough, and `--version-light` is shorthand for a lower setting. For OS fingerprinting, `-O` compares the target's TCP/IP behaviour against a database, and needs root.
+
+```bash
+sudo nmap -sV -O 10.10.10.5
+```
+
+**`-A` is not a smarter default.** It switches on OS detection, version detection, default scripts and traceroute together. It is useful in a lab where you want everything. On a real engagement it is the loudest reasonable thing you can type, so choose the pieces you need.
+
+:::detection What a defender sees
+Service detection is where Nmap stops looking like a port scan and starts looking like a client with odd habits. Against a web server, a lab capture of `nmap -sV` left these requests in the access log: `GET /` over HTTP/1.0, `POST /sdk`, `GET /evox/about`, and a `GET /nmaplowercheck` followed by a long number. None of those are paths a browser asks for, and the `nmaplowercheck` one is a known probe Nmap uses to test how a server handles a nonexistent page.
+
+OS detection sends a burst of unusual TCP packets (odd option combinations, flag combinations) at one open and one closed port. You will see it as a short, dense spike in `tcpdump`.
+:::
+
+## Step 4: NSE scripts, ask the service questions
+
+The Nmap Scripting Engine runs small Lua scripts against what the scan found. `-sC` runs the `default` category, a curated set that is useful and mostly safe.
+
+```bash
+sudo nmap -sC -sV 10.10.10.5
+```
+
+You can run individual scripts when you know what you are after.
+
+```bash
+nmap --script=http-enum -p80 10.10.10.5
+```
+
+```bash
+nmap --script=smb-enum-shares -p445 10.10.10.5
+```
+
+```bash
+nmap --script=ssl-enum-ciphers -p443 10.10.10.5
+```
+
+Before running a script you have not used, read what it does.
+
+```bash
+nmap --script-help=http-enum
+```
+
+**Know your categories.** `safe` scripts are designed not to disturb a target. `vuln` scripts check for known vulnerabilities, and scripts in the `intrusive` category can crash a service or fill logs. Read the script help before pointing anything at a production system.
+
+:::detection What a defender sees
+HTTP scripts send their own User-Agent. Capturing the request from `http-title` in a lab shows this header exactly.
+
+`User-Agent: Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)`
+
+That string in a web server or proxy log is a reliable, low-false-positive signal. It is also trivial to change with a script argument, so its absence proves nothing. Treat it as a gift when it is there and never as a guarantee.
+
+An example Sigma rule is at the end of this guide.
+:::
+
+## Step 5: Timing, how fast you go
+
+Timing templates run from `-T0` (paranoid) to `-T5` (insane). `-T4` is the usual choice on a fast, reliable lab network.
+
+```bash
+sudo nmap -T4 -p- 10.10.10.5
+```
+
+For large ranges you can set a packet floor with `--min-rate`, which is what makes a full 65,535-port sweep take seconds instead of minutes.
+
+```bash
+sudo nmap -p- --min-rate 1000 -T4 10.10.10.5
+```
+
+The trade-off is accuracy. Push the rate too high on a lossy link and a slow response gets read as "closed" or "filtered" when the port was open. If a fast scan and a slow scan disagree, trust the slow one.
+
+:::detection What a defender sees
+Speed is itself the signal. Thousands of packets per second from one source is easy to threshold on. Slowing down (`-T2` or lower) will slip under a naive rule such as "more than 100 ports in 60 seconds", which is exactly why mature detections also look over long windows, often hours, and count distinct ports per source. If you are the one defending, write your rule for the slow scanner, not the fast one.
+:::
+
+## Step 6: Save everything
+
+Every scan you run is evidence of what you did and what you found. Save all three formats at once with `-oA`.
+
+```bash
+sudo nmap -sS -sV -oA recon/full 10.10.10.5
+```
+
+That writes `full.nmap` (what you read), `full.xml` (what other tools ingest) and `full.gnmap` (what you grep). You will need the first for your report and the last for the next section.
+
+## Put it together: a two-phase workflow
+
+Full-port scans with version detection are slow. The usual answer is to separate finding ports from understanding them. Phase one finds open ports fast.
+
+```bash
+sudo nmap -p- --min-rate 1000 -T4 -oG phase1.gnmap 10.10.10.5
+```
+
+Pull the open ports out into a comma-separated list.
+
+```bash
+ports=$(grep -oP '\d+/open' phase1.gnmap | cut -d/ -f1 | paste -sd,)
+echo "$ports"
+```
+
+Phase two runs the slow, thorough scans only on those ports.
+
+```bash
+sudo nmap -sV -sC -p "$ports" -oA recon/phase2 10.10.10.5
+```
+
+Two caveats from experience. Re-run phase one if the results look thin, because a fast scan can miss ports. And do not forget UDP, which this workflow does not cover.
+
+## Common mistakes
+
+- **Scanning only the default 1,000 ports.** Services on high or unusual ports are the interesting ones.
+- **Trusting "host seems down".** Add `-Pn` before concluding that.
+- **Skipping UDP entirely.** SNMP with a default community string is a classic finding.
+- **Reading `-sV` as truth.** It is a best guess from banners and probes.
+- **Running `-A` everywhere.** You get noise, a long wait and a loud footprint.
+- **Not saving output.** If it is not saved you cannot report it.
+
+## The defender's view: write the detection
+
+Everything above leaves traces. Use them. Here are two exercises that take about ten minutes each.
+
+**Exercise 1: count ports per source.** Capture a scan to a file on the target.
+
+```bash
+sudo tcpdump -ni eth0 -w scan.pcap 'host 10.10.10.4'
+```
+
+Run `sudo nmap -sS --top-ports 100 10.10.10.5` from the attacker, stop the capture, then count distinct destination ports per source.
+
+```bash
+tcpdump -nr scan.pcap 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' | awk '{split($3,s,"."); sub(":","",$5); split($5,d,"."); print s[1]"."s[2]"."s[3]"."s[4], d[5]}' | sort -u | awk '{print $1}' | sort | uniq -c | sort -rn
+```
+
+The filter keeps only packets with SYN set and ACK clear, which is the first packet of a connection. In a lab run of a 100-port SYN scan, the output was a single line: 100 distinct ports from one source. That count, per source, per window, is the core of every port scan detection. Now run it against normal traffic and see how far apart the numbers are.
+
+**Exercise 2: write a Sigma rule.** The NSE User-Agent from step 4 is a good first rule because it is simple and precise.
+
+```yaml
+title: Nmap Scripting Engine User-Agent
+id: a2ed6a1b-fc57-42fa-9c3a-1fbd2da34c26
+status: experimental
+description: Detects the default User-Agent sent by Nmap NSE HTTP scripts.
+references:
+    - https://nmap.org/book/nse.html
+author: Zephryx Academy
+date: 2026/12/14
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-user-agent|contains: 'Nmap Scripting Engine'
+    condition: selection
+falsepositives:
+    - Authorised vulnerability scanning and internal asset discovery
+level: medium
+```
+
+Field names depend on how your log pipeline maps webserver logs, so check your backend's field for the User-Agent before relying on this. The rule is also only as good as your coverage. It catches the default and misses a scanner that changed it, which is exactly why you also want the port count from exercise 1.
+
+## What to do next
+
+1. Finish the lab. Scan with `-sS`, `-sT` and `-sV` while `tcpdump` runs on the target, and write down what each looked like.
+2. Keep the [cheatsheet](/cheatsheets/nmap-network-recon-quick-reference.pdf) open as your reference.
+3. Unknown terms are in the [glossary](/glossary/).
+4. Next stage on the [roadmap](/roadmap/) is web application testing.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import CheatsheetsIndex from '@/components/CheatsheetsIndex';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
+import { getAllGuides } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 export default function CheatsheetsPage() {
   const cheatsheets = getAllCheatsheets();
+  const guideSlugs = Object.fromEntries(getAllGuides().map((g) => [g.cheatsheet, g.slug]));
 
   return (
     <>
@@ -22,13 +24,13 @@ export default function CheatsheetsPage() {
         </h1>
         <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-dim">
           Quick-reference PDFs — command syntax, enumeration one-liners, checklists. Free, no
-          login, no tracker. Click a card to open it. The tracks above build on these; the
-          cheatsheets themselves cost nothing and always will.
+          login, no tracker. Click a card to open it. Where a sheet has a written guide, the card links to
+          that too. The cheatsheets cost nothing.
         </p>
       </div>
 
       <div className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
-        <CheatsheetsIndex cheatsheets={cheatsheets} />
+        <CheatsheetsIndex cheatsheets={cheatsheets} guideSlugs={guideSlugs} />
       </div>
     </>
   );

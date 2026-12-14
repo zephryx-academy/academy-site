@@ -57,6 +57,22 @@ just unused right now.
   standalone client filter (category + local text match); it does not pull in
   `zephryx.in`'s cross-content search machinery, because this site has no
   writeups or detections to cross-link against.
+- `content/guides/` + `src/lib/guides.ts` + `src/lib/guideMarkdown.ts` are the
+  written-guides pipeline (`/guides/`, `/guides/[slug]/`). Each guide is a
+  Markdown file with frontmatter (`title`, `date`, `stage`, `level`,
+  `cheatsheet`, `summary`) and is parsed at build time by a deliberately small
+  Markdown subset parser that emits a typed block tree rendered as React
+  elements, never raw HTML. Anything outside the subset (nested callouts, bad
+  link targets, duplicate heading ids, unknown cheatsheet slug) throws, so the
+  build is the validator. Callouts: `:::detection Title`, `:::warning`,
+  `:::lab`. Every fenced code block gets a copy button (the copy-controls rule
+  above). A guide's `stage` is what attaches it to a roadmap stage, and its
+  `cheatsheet` is what puts a "written guide" link on that cheatsheet's card.
+  Claims about what a technique leaves in logs must be checked against a real
+  capture before they are written; the Nmap guide's were.
+- `src/lib/progress.ts` is learner progress: `localStorage` only
+  (`academy:progress:v1`, ids like `s:01`, `g:<slug>`), validated on read.
+  No server, account or network, so the no-attack-surface posture holds.
 - `public/_headers` carries the CSP and the rest of the security headers,
   applied at the edge because a static export has no server to set them.
 

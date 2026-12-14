@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatDate, formatBytes, truncateWords } from '@/lib/format';
 import { CHEATSHEET_CATEGORIES, type Cheatsheet } from '@/lib/cheatsheetTypes';
@@ -13,7 +14,14 @@ const CATEGORIES = ['All', ...CHEATSHEET_CATEGORIES] as const;
  * node, so there is no injection surface here. Each card links straight to the
  * static PDF in /cheatsheets/ — there is no per-item route to keep in sync.
  */
-export default function CheatsheetsIndex({ cheatsheets }: { cheatsheets: Cheatsheet[] }) {
+export default function CheatsheetsIndex({
+  cheatsheets,
+  guideSlugs = {},
+}: {
+  cheatsheets: Cheatsheet[];
+  /** cheatsheet slug -> slug of the written guide that covers it */
+  guideSlugs?: Record<string, string>;
+}) {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
   const [query, setQuery] = useState('');
 
@@ -86,12 +94,12 @@ export default function CheatsheetsIndex({ cheatsheets }: { cheatsheets: Cheatsh
       {filtered.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((c) => (
+            <div key={c.slug} className="flex h-full flex-col">
             <a
-              key={c.slug}
               href={`/cheatsheets/${c.file}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="panel clip-corner group flex h-full flex-col p-6 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70"
+              className="panel clip-corner group flex flex-1 flex-col p-6 transition-all duration-400 hover:-translate-y-1.5 hover:border-red-deep/70"
             >
               <div className="mb-4 flex flex-wrap items-center gap-2 font-mono text-[10px]">
                 <span className="border border-red-deep/40 bg-red-ash/20 px-2 py-0.5 text-red-blood">
@@ -119,6 +127,16 @@ export default function CheatsheetsIndex({ cheatsheets }: { cheatsheets: Cheatsh
                 </span>
               </div>
             </a>
+            {guideSlugs[c.slug] ? (
+              <Link
+                href={`/guides/${guideSlugs[c.slug]}/`}
+                className="mt-2 flex items-center justify-between border border-signal/40 bg-signal/5 px-4 py-2.5 font-mono text-[12px] text-signal transition-colors hover:bg-signal/10"
+              >
+                <span>Full written guide with lab + log trail</span>
+                <span aria-hidden>→</span>
+              </Link>
+            ) : null}
+            </div>
           ))}
           {category === 'All' && query === '' ? (
             <div className="flex h-full flex-col items-start justify-center border border-dashed border-line p-6 text-ink-faint">

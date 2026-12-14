@@ -12,7 +12,7 @@ export const SITE = {
   url: 'https://academy.zephryx.in',
   tagline: 'Free, hands-on offensive security education, from the person who breaks in for a living.',
   description:
-    'Zephryx Academy is free offensive security and pentesting education — Active Directory attack paths, adversary emulation and detection engineering, taught by a working penetration tester. Cheatsheets, guides and labs, no paywall.',
+    'Zephryx Academy is free offensive security and pentesting education from a working penetration tester: lab-first guides that show each technique and the log trail it leaves, plus cheatsheets, a glossary and a learning roadmap. No paywall, no login.',
   locale: 'en_IN',
 } as const;
 
@@ -49,6 +49,7 @@ export const NETWORK = [
 export const NAV = [
   { href: '/', label: 'Home', cmd: '~' },
   { href: '/roadmap/', label: 'Roadmap', cmd: 'map' },
+  { href: '/guides/', label: 'Guides', cmd: 'read' },
   { href: '/courses/', label: 'Courses', cmd: 'run' },
   { href: '/cheatsheets/', label: 'Cheatsheets', cmd: 'find' },
   { href: '/glossary/', label: 'Glossary', cmd: 'grep' },
