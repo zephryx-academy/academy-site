@@ -38,7 +38,7 @@ export default function About() {
           <a href={SITE.parentUrl} className="text-red-blood hover:underline">
             zephryx.in
           </a>{' '}
-          — a penetration tester and security researcher who spends the week breaking into
+          — an ethical hacker and penetration tester who spends the week breaking into
           networks and the rest of it writing up exactly how, dead ends included.
         </p>
         <p>
