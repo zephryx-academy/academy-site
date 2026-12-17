@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Block, Inline } from '@/lib/guideMarkdown';
+import { SCENES } from '@/lib/scenes';
 import CopyButton from './CopyButton';
+import StepScene from './StepScene';
 
 const CALLOUT_STYLE = {
   detection: { label: 'DEFENDER VIEW', box: 'border-signal/40 bg-signal/5', tag: 'text-signal' },
@@ -130,6 +132,8 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                 </table>
               </div>
             );
+          case 'scene':
+            return <StepScene key={i} scene={SCENES[b.id]} />;
           case 'callout': {
             const s = CALLOUT_STYLE[b.kind];
             return (

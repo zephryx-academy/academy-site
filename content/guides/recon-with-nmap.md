@@ -71,6 +71,10 @@ sudo nmap -sS 10.10.10.5
 
 It sends a SYN. If the port is open the target answers SYN/ACK, and Nmap sends a RST instead of completing the handshake. If the port is closed the target answers RST/ACK. If a firewall silently drops the packet, nothing comes back.
 
+Step through it once before reading the table. The last step is the one a defender cares about.
+
+::scene syn-scan
+
 Those three outcomes are where Nmap's port states come from.
 
 | State | What Nmap saw | What it means |
