@@ -130,6 +130,8 @@ curl -s -b alice.jar http://127.0.0.1:8000/api/notes/3
 
 You get Bob's private note. The server checked that you were logged in but never checked that the note belongs to you. That is **IDOR**, or Insecure Direct Object Reference. It is a missing "does this object belong to this user?" check on the backend.
 
+::scene idor
+
 Walk the whole ID range to see how far it goes. The `-w` flag adds the status code after each response.
 
 ```bash
@@ -227,6 +229,8 @@ The page lists every username and password in the database. The `||` is SQLite's
 
 Also note what the classic `' OR '1'='1` did here: nothing useful, because the query ends with `%'` and breaks the comparison. Payloads are starting points. You adapt them to the query you are actually in.
 
+::scene sql-injection
+
 ### Reflected XSS
 
 The same endpoint echoes your search term into the page without encoding it. Send HTML.
@@ -238,6 +242,8 @@ curl -s -G http://127.0.0.1:8000/search --data-urlencode 'q=<svg onload=alert(1)
 The tag comes back exactly as you sent it, inside the `<h1>`. A browser would parse it as an element and run the `onload` handler. This is **reflected XSS**. Notice the context: the term lands in HTML body text, so you do not need to break out of a quote first. The same input inside an attribute or a script block needs a different payload, so always find out where your input lands.
 
 The page also encodes the result titles but not the search term. A partial fix is the most common kind.
+
+::scene reflected-xss
 
 :::detection What a defender sees
 Both attacks are in the URL, so both are in `access.log`, URL-encoded.
@@ -264,7 +270,7 @@ grep -iE 'union(\+|%20)select|order(\+|%20)by|%27(\+|%20)or' access.log
 grep -iE '%3cscript|%3csvg|onerror%3d|onload%3d' access.log
 ```
 
-Remember the limit: this only catches the lazy attacker. Encoding tricks, case changes and comments inside keywords all bypass a keyword match. It is a tripwire, not a wall, which is why it should sit alongside the error and pattern signals above.
+Remember the limit: this only catches the lazy attacker. Comments inside keywords bypass it: in the lab, `UNION/**/SELECT` still returned every user and the `grep` above did not match it. A case-sensitive match would also miss mixed case such as `UnIoN SeLeCt`, which the case-insensitive `grep` above still catches. It is a tripwire, not a wall, which is why it should sit alongside the error and pattern signals above.
 :::
 
 ### Fix the injection and the XSS
@@ -331,7 +337,7 @@ logsource:
     category: webserver
 detection:
     selection:
-        cs-uri-query|contains:
+        c-uri-query|contains:
             - 'UNION%20SELECT'
             - 'UNION+SELECT'
             - 'ORDER%20BY'
@@ -346,7 +352,7 @@ falsepositives:
 level: medium
 ```
 
-The rule lists both `+` and `%20` because different clients encode spaces differently, and Sigma matches `contains` case-insensitively. Check the field name for the query string against your own log pipeline before using it. Run it mentally against your lab log: it fires on the `UNION` and `ORDER BY` lines and not on the `hello` search. Then think about what it misses (encoding tricks, and anything in a POST body) and write down one other signal that would catch it, such as the `500` plus `sql_error` pairing.
+The rule lists both `+` and `%20` because different clients encode spaces differently, and Sigma matches `contains` case-insensitively. `c-uri-query` is the query-string field name Sigma's own web and proxy mappings use, and the rule converted cleanly with `sigma-cli`. Check the field name for the query string against your own log pipeline before using it. Run it mentally against your lab log: it fires on the `UNION` and `ORDER BY` lines and not on the `hello` search. Then think about what it misses (encoding tricks, and anything in a POST body) and write down one other signal that would catch it, such as the `500` plus `sql_error` pairing.
 
 ## What this guide does not cover
 

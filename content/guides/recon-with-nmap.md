@@ -71,6 +71,10 @@ sudo nmap -sS 10.10.10.5
 
 It sends a SYN. If the port is open the target answers SYN/ACK, and Nmap sends a RST instead of completing the handshake. If the port is closed the target answers RST/ACK. If a firewall silently drops the packet, nothing comes back.
 
+Step through it once before reading the table. The last step is the one a defender cares about.
+
+::scene syn-scan
+
 Those three outcomes are where Nmap's port states come from.
 
 | State | What Nmap saw | What it means |
@@ -103,9 +107,9 @@ sudo nmap -sU --top-ports 20 10.10.10.5
 :::detection What a defender sees
 This is the one to verify yourself. On the target, run `tcpdump` as above and scan one open and one closed port.
 
-For an open port the capture shows three packets: your SYN, the target's SYN/ACK, then your RST. For a closed port: your SYN, then the target's RST/ACK. No data is ever exchanged.
+For an open port the capture shows three packets: your SYN, the target's SYN/ACK, then your RST. For a closed port: your SYN, then the target's RST/ACK. No data is ever exchanged. For a port a firewall silently drops, there is no reply at all, and in a lab capture Nmap sent the SYN a second time before giving up.
 
-With a `-sT` connect scan the picture changes. The full handshake completes, then your side closes the connection with a RST without sending a single byte. Applications log that. In a lab capture, a Python web server logged a `ConnectionResetError` for it, and on OpenSSH you will typically see "Did not receive identification string from" followed by your address.
+With a `-sT` connect scan the picture changes. The full handshake completes, then your side closes the connection with a RST (flags `R.` in `tcpdump`) without sending a single byte. Applications can log that. In a lab capture, a Python web server logged a `ConnectionResetError` for it. Do not count on the SSH daemon, though: OpenSSH 9.6 wrote nothing at all for a `-sT` scan, even at `LogLevel VERBOSE`, so an empty `auth.log` proves nothing. A plain client that connects and closes normally did produce `Connection closed by`. Other OpenSSH versions word these lines differently, so check the one you run.
 
 In Zeek, expect closed ports to appear as conn state `REJ`, ports that were silently dropped as `S0`, and open ports under a SYN scan as `RSTO`. Confirm against your own capture, because Zeek version and sensor placement change what you get.
 
@@ -174,6 +178,8 @@ nmap --script-help=http-enum
 HTTP scripts send their own User-Agent. Capturing the request from `http-title` in a lab shows this header exactly.
 
 `User-Agent: Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)`
+
+One catch if you reproduce this: Nmap only runs the `http-*` scripts against ports it believes are web ports. In a lab, `http-title` did nothing against a Python web server on port 9191 until `-sV` identified the service, and then it ran. Add `-sV` when the web server is on an unusual port.
 
 That string in a web server or proxy log is a reliable, low-false-positive signal. It is also trivial to change with a script argument, so its absence proves nothing. Treat it as a gift when it is there and never as a guarantee.
 
@@ -278,14 +284,14 @@ logsource:
     category: webserver
 detection:
     selection:
-        cs-user-agent|contains: 'Nmap Scripting Engine'
+        c-useragent|contains: 'Nmap Scripting Engine'
     condition: selection
 falsepositives:
     - Authorised vulnerability scanning and internal asset discovery
 level: medium
 ```
 
-Field names depend on how your log pipeline maps webserver logs, so check your backend's field for the User-Agent before relying on this. The rule is also only as good as your coverage. It catches the default and misses a scanner that changed it, which is exactly why you also want the port count from exercise 1.
+`c-useragent` is the User-Agent field name Sigma's own web and proxy mappings use, and the rule converted cleanly with `sigma-cli` and the Splunk backend. Field names still depend on how your log pipeline maps webserver logs, so check your backend's field for the User-Agent before relying on this. The rule is also only as good as your coverage. It catches the default and misses a scanner that changed it, which is exactly why you also want the port count from exercise 1.
 
 ## What to do next
 
