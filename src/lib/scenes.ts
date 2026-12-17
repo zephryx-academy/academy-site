@@ -71,7 +71,7 @@ export const SCENES: Record<string, Scene> = {
       { port: '8080', service: 'http-alt', guarded: true },
     ],
     note:
-      'Packet sequences checked in a lab capture (Nmap 7.94, nmap -sS against a loopback target, tcpdump). Real Nmap picks ports in random order; the scene takes them one at a time for clarity. Zeek conn states and the 100-port figure come from this guide’s own lab notes, so confirm them against your own capture: Zeek version and sensor placement change what you get.',
+      'Packet sequences and the 100-port count checked in a lab capture (Nmap 7.94, nmap -sS against a loopback target, tcpdump). Real Nmap picks ports in random order; the scene takes them one at a time for clarity. Zeek conn states were not re-captured, so confirm them against your own capture: Zeek version and sensor placement change what you get.',
     steps: [
       {
         title: 'Setup: one attacker, one target',
