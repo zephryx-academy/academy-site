@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Inlines } from '@/components/GuideBody';
+import AttackPrimer from '@/components/AttackPrimer';
 import StepScene from '@/components/StepScene';
 import { getAllAttacks, getAttack } from '@/lib/attacks';
 import { formatDate } from '@/lib/format';
@@ -61,7 +62,9 @@ export default async function AttackPage({ params }: { params: Promise<{ slug: s
         <p className="mt-4 text-base leading-relaxed text-ink-dim">{a.info.summary}</p>
       </header>
 
-      <div className="mt-8">
+      {a.primer ? <AttackPrimer primer={a.primer} name={a.info.name} /> : null}
+
+      <div id="walkthrough" className="mt-8 scroll-mt-24">
         <StepScene scene={a.scene} />
       </div>
 
