@@ -1,5 +1,6 @@
 import { ATTACK_CATEGORIES, SCENES, type AttackCategory, type AttackInfo, type Scene } from './scenes';
 import { getAllGuides } from './guides';
+import { PRIMERS, type Primer } from './primers';
 
 /**
  * The /attacks/ library is generated from the scene registry, never written by
@@ -12,6 +13,8 @@ export type Attack = {
   slug: string;
   scene: Scene;
   info: AttackInfo;
+  /** Beginner background for this attack, if one has been written. */
+  primer?: Primer;
   /** Resolved from the linked guide, if any. */
   guide?: { slug: string; title: string; heading: string; headingText: string };
 };
@@ -34,7 +37,10 @@ function build(): Attack[] {
       }
       guide = { slug: g.slug, title: g.title, heading: h.id, headingText: h.text };
     }
-    out.push({ slug: scene.id, scene, info, guide });
+    out.push({ slug: scene.id, scene, info, guide, primer: PRIMERS[scene.id] });
+  }
+  for (const id of Object.keys(PRIMERS)) {
+    if (!out.some((a) => a.slug === id)) throw new Error(`primer "${id}" has no attack with that id.`);
   }
   const order = (c: AttackCategory) => ATTACK_CATEGORIES.indexOf(c);
   return out.sort((a, b) => order(a.info.category) - order(b.info.category) || a.info.name.localeCompare(b.info.name));
