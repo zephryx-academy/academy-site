@@ -6,10 +6,13 @@
  * Anything outside the subset throws. The build is the validator.
  *
  * Supported: ## / ### headings, paragraphs, - and 1. lists, fenced code,
- * tables (cells may escape a pipe as \|), and one level of `:::kind Title`
- * callouts. Inline: `code`, **bold**, [text](href) where href is a site path
+ * tables (cells may escape a pipe as \|), one level of `:::kind Title`
+ * callouts, and `::scene <id>` on its own line to embed a step-through scene
+ * from src/lib/scenes.ts (unknown id throws). Inline: `code`, **bold**, [text](href) where href is a site path
  * or https URL.
  */
+
+import { SCENES } from './scenes';
 
 export type Inline =
   | { t: 'text'; v: string }
@@ -26,7 +29,8 @@ export type Block =
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'code'; lang: string; code: string }
   | { type: 'table'; head: Inline[][]; rows: Inline[][][] }
-  | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] };
+  | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] }
+  | { type: 'scene'; id: string };
 
 const LINK_OK = /^(\/[A-Za-z0-9\-_./#]*|https:\/\/[^\s)]+)$/;
 const INLINE_RE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))/g;
@@ -93,6 +97,19 @@ export function parseGuide(body: string, where: string): Block[] {
       const line = lines[i];
 
       if (line.trim() === '') {
+        i++;
+        continue;
+      }
+
+      // scene embed: single line, no closing marker
+      if (line.startsWith('::scene')) {
+        const sm = /^::scene\s+([a-z0-9-]+)$/.exec(line.trim());
+        if (!sm) throw new Error(`${where}:${i + 1}: expected "::scene <id>", got "${line.trim()}".`);
+        if (inCallout) throw new Error(`${where}:${i + 1}: scenes cannot go inside callouts.`);
+        if (!Object.prototype.hasOwnProperty.call(SCENES, sm[1])) {
+          throw new Error(`${where}:${i + 1}: unknown scene "${sm[1]}". Known: ${Object.keys(SCENES).join(', ')}.`);
+        }
+        blocks.push({ type: 'scene', id: sm[1] });
         i++;
         continue;
       }
@@ -186,6 +203,7 @@ export function parseGuide(body: string, where: string): Block[] {
         i < lines.length &&
         lines[i].trim() !== '' &&
         !lines[i].startsWith(':::') &&
+        !lines[i].startsWith('::scene') &&
         !lines[i].startsWith('```') &&
         !/^#{1,6}\s/.test(lines[i]) &&
         !lines[i].trimStart().startsWith('|') &&

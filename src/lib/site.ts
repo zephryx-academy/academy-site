@@ -50,6 +50,7 @@ export const NAV = [
   { href: '/', label: 'Home', cmd: '~' },
   { href: '/roadmap/', label: 'Roadmap', cmd: 'map' },
   { href: '/guides/', label: 'Guides', cmd: 'read' },
+  { href: '/attacks/', label: 'Attacks', cmd: 'run' },
   { href: '/cheatsheets/', label: 'Cheatsheets', cmd: 'find' },
   { href: '/glossary/', label: 'Glossary', cmd: 'grep' },
   { href: '/about/', label: 'About', cmd: 'whoami' },

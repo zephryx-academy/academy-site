@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getAllAttacks } from '@/lib/attacks';
 import { getAllGuides } from '@/lib/guides';
 import { NAV, SITE } from '@/lib/site';
 
@@ -23,5 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...pages, ...guides];
+  const attacks: MetadataRoute.Sitemap = getAllAttacks().map((a) => ({
+    url: `${SITE.url}/attacks/${a.slug}/`,
+    lastModified: new Date(a.scene.verified.date),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
+  return [...pages, ...guides, ...attacks];
 }
