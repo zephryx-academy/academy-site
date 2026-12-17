@@ -10,7 +10,7 @@ const CALLOUT_STYLE = {
   lab: { label: 'LAB', box: 'border-line bg-surface', tag: 'text-ink-dim' },
 } as const;
 
-function Inlines({ items }: { items: Inline[] }) {
+export function Inlines({ items }: { items: Inline[] }) {
   return (
     <>
       {items.map((x, i) => {

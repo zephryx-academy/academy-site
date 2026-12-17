@@ -1,0 +1,49 @@
+import { ATTACK_CATEGORIES, SCENES, type AttackCategory, type AttackInfo, type Scene } from './scenes';
+import { getAllGuides } from './guides';
+
+/**
+ * The /attacks/ library is generated from the scene registry, never written by
+ * hand: an attack appears here only if it has a scene, and a scene only exists
+ * with a `verified` lab-capture record (enforced in scenes.ts). There is no way
+ * to add a placeholder entry.
+ */
+
+export type Attack = {
+  slug: string;
+  scene: Scene;
+  info: AttackInfo;
+  /** Resolved from the linked guide, if any. */
+  guide?: { slug: string; title: string; heading: string; headingText: string };
+};
+
+let cache: Attack[] | null = null;
+
+function build(): Attack[] {
+  const guides = getAllGuides();
+  const out: Attack[] = [];
+  for (const scene of Object.values(SCENES)) {
+    const info = scene.attack;
+    if (!info) continue;
+    let guide: Attack['guide'];
+    if (info.guide) {
+      const g = guides.find((x) => x.slug === info.guide!.slug);
+      if (!g) throw new Error(`attack "${scene.id}": guide "${info.guide.slug}" does not exist.`);
+      const h = g.blocks.find((b) => b.type === 'heading' && b.id === info.guide!.heading);
+      if (!h || h.type !== 'heading') {
+        throw new Error(`attack "${scene.id}": guide "${g.slug}" has no heading id "${info.guide.heading}".`);
+      }
+      guide = { slug: g.slug, title: g.title, heading: h.id, headingText: h.text };
+    }
+    out.push({ slug: scene.id, scene, info, guide });
+  }
+  const order = (c: AttackCategory) => ATTACK_CATEGORIES.indexOf(c);
+  return out.sort((a, b) => order(a.info.category) - order(b.info.category) || a.info.name.localeCompare(b.info.name));
+}
+
+export function getAllAttacks(): Attack[] {
+  return (cache ??= build());
+}
+
+export function getAttack(slug: string): Attack | undefined {
+  return getAllAttacks().find((a) => a.slug === slug);
+}
