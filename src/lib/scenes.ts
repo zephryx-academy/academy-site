@@ -71,7 +71,7 @@ export const SCENES: Record<string, Scene> = {
       { port: '8080', service: 'http-alt', guarded: true },
     ],
     note:
-      'Zeek conn states and the 100-port figure come from this guide’s lab captures. Confirm against your own capture: Zeek version and sensor placement change what you get.',
+      'Packet sequences checked in a lab capture (Nmap 7.94, nmap -sS against a loopback target, tcpdump). Real Nmap picks ports in random order; the scene takes them one at a time for clarity. Zeek conn states and the 100-port figure come from this guide’s own lab notes, so confirm them against your own capture: Zeek version and sensor placement change what you get.',
     steps: [
       {
         title: 'Setup: one attacker, one target',
@@ -116,9 +116,12 @@ export const SCENES: Record<string, Scene> = {
       {
         title: 'Port 8080: silence means filtered',
         what: 'A firewall drops the SYN. No SYN/ACK, no RST, nothing comes back, and with no reply Nmap can only report the port as filtered.',
-        changed: 'attacker → 8080 : **SYN**, dropped, no reply. Port 8080 verdict: **filtered**.',
-        soc: 'SYN seen, no reply. Zeek conn state: **S0**.',
-        packets: [{ row: 2, dir: 'out', kind: 'SYN', dropAt: 0.62 }],
+        changed: 'attacker → 8080 : **SYN**, dropped, no reply. In the lab capture Nmap sent the SYN a second time, got nothing again, then reported **filtered**.',
+        soc: 'SYN seen, no reply, and the same SYN repeated. Zeek conn state: **S0**.',
+        packets: [
+          { row: 2, dir: 'out', kind: 'SYN', dropAt: 0.62 },
+          { row: 2, dir: 'out', kind: 'SYN', dropAt: 0.62, delay: 1100 },
+        ],
         verdicts: { 0: 'open', 1: 'closed', 2: 'filtered' },
       },
       {
