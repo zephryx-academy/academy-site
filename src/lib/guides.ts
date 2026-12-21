@@ -7,6 +7,8 @@ import { getAllCheatsheets } from './cheatsheets';
 export type Guide = {
   slug: string;
   title: string;
+  /** Short <title>/OG title (aim for <= 42 chars); the page heading keeps `title`. */
+  seoTitle?: string;
   date: string;
   /** Matches the roadmap stage numbering, e.g. '01'. */
   stage: string;
@@ -51,6 +53,7 @@ function readAll(): Guide[] {
       return {
         slug,
         title,
+        seoTitle: data.seoTitle ? String(data.seoTitle).trim() : undefined,
         date: String(data.date),
         stage: String(data.stage),
         level: level as Guide['level'],

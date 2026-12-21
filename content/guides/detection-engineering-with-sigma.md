@@ -1,5 +1,6 @@
 ---
 title: 'Detection engineering with Sigma: write a rule, catch it lying to you, then fix it'
+seoTitle: 'Detection engineering with Sigma'
 date: '2026-12-14'
 stage: '04'
 level: 'Intermediate'
