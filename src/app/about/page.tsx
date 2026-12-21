@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MAILBOX, SITE } from '@/lib/site';
+import { MAILBOX, SITE, SOCIALS } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -65,6 +65,38 @@ export default function About() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section className="mt-16">
+        <h2 className="font-mono text-2xl font-bold tracking-tight text-ink">Follow the academy</h2>
+        <p className="mt-3 text-sm leading-relaxed text-ink-dim">
+          New guides, lab write-ups and short breakdowns go out on these. For the instructor&apos;s own
+          profiles and research, see{' '}
+          <a href={SITE.parentUrl} className="text-red-blood">
+            zephryx.in
+          </a>
+          .
+        </p>
+        <ul className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-3">
+          {SOCIALS.map((s) => (
+            <li key={s.id} className="bg-surface">
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer external"
+                className="group block p-5 transition-colors hover:bg-elevated"
+              >
+                <span className="block font-mono text-[15px] font-semibold text-ink">
+                  {s.label}{' '}
+                  <span className="text-ink-faint transition-colors group-hover:text-red-blood" aria-hidden>
+                    ↗
+                  </span>
+                </span>
+                <span className="mt-1 block font-mono text-[12px] text-ink-dim">{s.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-16 panel clip-corner p-7">

@@ -118,10 +118,12 @@
 
   /* Links inside running text were told apart from it by colour alone, which
      fails WCAG 1.4.1 (link-in-text-block). Underline them at rest; button-like
-     links carry a border and are left alone. */
+     links carry a border and are left alone. Link lists (footer, nav) sit in
+     bare list items, not paragraphs, so they are not affected. */
   p a:not([class*='border']),
-  li a:not([class*='border']),
-  dd a:not([class*='border']) {
+  dd a:not([class*='border']),
+  li > p a:not([class*='border']),
+  a.underline-offset-2 {
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
