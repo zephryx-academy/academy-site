@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { getAllGuides } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 import RoadmapPath from '@/components/RoadmapPath';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Roadmap',
   description:
     'The order to actually learn offensive security in — foundations, recon, web, Active Directory, detection, then proving it. Free, self-paced, no login.',
-  alternates: { canonical: `${SITE.url}/roadmap/` },
-};
+  path: '/roadmap/',
+});
 
 type Stage = {
   n: string;

@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { getAllGuides } from '@/lib/guides';
 import { formatDate } from '@/lib/format';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Guides',
   description:
     'Written, lab-first guides that pair every offensive technique with the traffic and log trail it leaves. Free, no login.',
-  alternates: { canonical: `${SITE.url}/guides/` },
-};
+  path: '/guides/',
+});
 
 export default function GuidesPage() {
   const guides = getAllGuides();
