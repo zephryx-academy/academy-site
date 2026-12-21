@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
-import { SITE } from '@/lib/site';
+import { SITE, SOCIALS } from '@/lib/site';
 import { clampDescription } from '@/lib/seo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
@@ -19,6 +19,7 @@ const orgLd = {
   url: SITE.url,
   description: SITE.description,
   parentOrganization: { '@type': 'Organization', name: SITE.parentName, url: SITE.parentUrl },
+  sameAs: SOCIALS.map((s) => s.href),
   knowsAbout: [
     'Penetration Testing',
     'Active Directory Security',

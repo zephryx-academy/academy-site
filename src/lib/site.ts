@@ -32,7 +32,7 @@ export const NETWORK = [
   {
     href: 'https://zephryx.in/',
     host: 'zephryx.in',
-    blurb: 'portfolio & tooling',
+    blurb: 'instructor & portfolio',
   },
   {
     href: 'https://writeups.zephryx.in/',
@@ -45,6 +45,19 @@ export const NETWORK = [
     blurb: 'pentest services',
   },
 ] as const;
+
+/**
+ * The academy's own accounts. Personal profiles (X, LinkedIn, GitHub,
+ * Mastodon, CTF accounts) live on zephryx.in, which the NETWORK list above
+ * links to, so they are deliberately not repeated here.
+ */
+export type SocialLink = { id: string; label: string; handle: string; href: string };
+
+export const SOCIALS: readonly SocialLink[] = [
+  { id: 'youtube', label: 'YouTube', handle: '@zephryxacademy', href: 'https://www.youtube.com/@zephryxacademy' },
+  { id: 'instagram', label: 'Instagram', handle: '@zephryx.academy', href: 'https://www.instagram.com/zephryx.academy' },
+  { id: 'threads', label: 'Threads', handle: '@zephryx.academy', href: 'https://www.threads.com/@zephryx.academy' },
+];
 
 export const NAV = [
   { href: '/', label: 'Home', cmd: '~' },
