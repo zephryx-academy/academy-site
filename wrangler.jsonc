@@ -37,5 +37,12 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+
+  // Non-production branch builds deploy with `wrangler preview`, which refuses
+  // to run without this block (it can be empty; assets, compatibility settings
+  // and placement stay at the top level). Without it every branch build fails
+  // at the deploy step even though `next build` succeeds, and the PR shows a
+  // red check for a change that is fine.
+  "previews": {}
 }
