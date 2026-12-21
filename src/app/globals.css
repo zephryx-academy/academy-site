@@ -109,6 +109,17 @@
     border-radius: 2px;
   }
 
+  /* Links inside running text were told apart from it by colour alone, which
+     fails WCAG 1.4.1 (link-in-text-block). Underline them at rest; button-like
+     links carry a border and are left alone. */
+  p a:not([class*='border']),
+  li a:not([class*='border']),
+  dd a:not([class*='border']) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
   main[tabindex='-1']:is(:focus, :focus-visible) {
     outline: none;
   }
