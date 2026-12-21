@@ -7,7 +7,7 @@ import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { formatDate } from '@/lib/format';
 import { getAllGuides, getGuide } from '@/lib/guides';
 import { SITE } from '@/lib/site';
-import { clampDescription } from '@/lib/seo';
+import { buildMetadata, clampDescription } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,12 +18,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const guide = getGuide((await params).slug);
   if (!guide) return {};
-  return {
+  return buildMetadata({
     title: guide.seoTitle ?? guide.title,
-    description: clampDescription(guide.summary),
-    alternates: { canonical: `${SITE.url}/guides/${guide.slug}/` },
-    openGraph: { type: 'article', title: guide.seoTitle ?? guide.title, description: clampDescription(guide.summary), publishedTime: guide.date },
-  };
+    description: guide.summary,
+    path: `/guides/${guide.slug}/`,
+    type: 'article',
+    publishedTime: guide.date,
+  });
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {

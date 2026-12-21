@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { MAILBOX, SITE, SOCIALS } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'About',
   description:
     "Who teaches at Zephryx Academy, what the training covers, and the rules it's built on — hands-on offensive security from a working penetration tester.",
-  alternates: { canonical: `${SITE.url}/about/` },
-};
+  path: '/about/',
+});
 
 const FAQ = [
   {

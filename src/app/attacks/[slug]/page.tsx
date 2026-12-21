@@ -7,7 +7,7 @@ import StepScene from '@/components/StepScene';
 import { getAllAttacks, getAttack } from '@/lib/attacks';
 import { formatDate } from '@/lib/format';
 import { parseInline } from '@/lib/guideMarkdown';
-import { SITE } from '@/lib/site';
+import { buildMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,11 +18,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = getAttack((await params).slug);
   if (!a) return {};
-  return {
+  return buildMetadata({
     title: `${a.info.name}, step by step`,
     description: a.info.summary,
-    alternates: { canonical: `${SITE.url}/attacks/${a.slug}/` },
-  };
+    path: `/attacks/${a.slug}/`,
+  });
 }
 
 function Section({ title, tag, text }: { title: string; tag?: string; text: string }) {

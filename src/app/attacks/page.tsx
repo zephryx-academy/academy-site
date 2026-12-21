@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { getAllAttacks } from '@/lib/attacks';
 import { ATTACK_CATEGORIES } from '@/lib/scenes';
 import { formatDate } from '@/lib/format';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Attacks, step by step',
   description:
     'Animated, step-by-step explanations of common attacks, each backed by a real lab capture and paired with what a defender sees and the fix. Free, no login.',
-  alternates: { canonical: `${SITE.url}/attacks/` },
-};
+  path: '/attacks/',
+});
 
 export default function AttacksPage() {
   const attacks = getAllAttacks();

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import GlossaryIndex from '@/components/GlossaryIndex';
 import { GLOSSARY } from '@/lib/glossary';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Glossary',
   description:
     'Plain-language definitions for offensive security and Active Directory terms — Kerberoasting, ACLs, ADCS, Sigma, and more. Free reference, no login.',
-  alternates: { canonical: `${SITE.url}/glossary/` },
-};
+  path: '/glossary/',
+});
 
 export default function GlossaryPage() {
   return (

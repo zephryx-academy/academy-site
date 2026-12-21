@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { buildMetadata } from '@/lib/seo';
 import CheatsheetsIndex from '@/components/CheatsheetsIndex';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { getAllGuides } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Cheatsheets',
   description:
     'Free quick-reference PDF cheatsheets — commands, syntax and one-liners for Active Directory, web app testing, network recon and more. No login, no paywall.',
-  alternates: { canonical: `${SITE.url}/cheatsheets/` },
-};
+  path: '/cheatsheets/',
+});
 
 export default function CheatsheetsPage() {
   const cheatsheets = getAllCheatsheets();
