@@ -73,9 +73,9 @@ export default function AttackPrimer({ primer, name }: { primer: Primer; name: s
       <details open>
         <summary className="cursor-pointer list-none px-5 py-4">
           <span className="font-mono text-[10.5px] tracking-[0.22em] text-red-blood">NEW TO THIS? START HERE</span>
-          <span id="primer-h" className="mt-1 block font-mono text-lg font-semibold text-ink">
+          <h2 id="primer-h" className="mt-1 block font-mono text-lg font-semibold text-ink">
             {primer.terms.length} ideas you need before “{name}”
-          </span>
+          </h2>
           <span className="mt-1 block text-[14px] text-ink-dim">
             Read once, top to bottom. You can fold this away when you are done.
           </span>

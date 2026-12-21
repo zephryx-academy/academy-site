@@ -319,7 +319,10 @@ function FlowStage({
 
 // ----------------------------------------------------------- component
 
-export default function StepScene({ scene }: { scene: Scene }) {
+/** `headingLevel` is 2 where the scene is a top-level page section (attacks), 3 inside a guide's h2. */
+export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const StepHeading = headingLevel === 2 ? 'h3' : 'h4';
   const last = scene.steps.length - 1;
   const [step, setStep] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -413,7 +416,7 @@ export default function StepScene({ scene }: { scene: Scene }) {
     <section ref={root} aria-labelledby={`scene-${scene.id}`} className="mt-7 border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
         <span className="border border-red-blood/40 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.2em] text-red-blood">SCENE</span>
-        <h3 id={`scene-${scene.id}`} className="font-mono text-sm font-semibold text-ink">{scene.title}</h3>
+        <Heading id={`scene-${scene.id}`} className="font-mono text-sm font-semibold text-ink">{scene.title}</Heading>
         <span className="ml-auto font-mono text-xs text-ink-dim" aria-hidden>
           step {step + 1} / {scene.steps.length}
         </span>
@@ -442,9 +445,9 @@ export default function StepScene({ scene }: { scene: Scene }) {
           className="flex min-h-[22rem] flex-col gap-4 p-5"
           aria-live={playing ? 'off' : 'polite'}
         >
-          <h4 className="font-mono text-base font-semibold leading-snug text-ink">
+          <StepHeading className="font-mono text-base font-semibold leading-snug text-ink">
             <span className="text-red-blood">{step + 1}.</span> {s.title}
-          </h4>
+          </StepHeading>
           <p className="text-[14.5px] leading-relaxed text-ink-dim"><Text src={s.what} /></p>
           <div className="border border-line bg-elevated/60 p-3">
             <p className="font-mono text-[10.5px] tracking-[0.18em] text-ink-faint">WHAT CHANGED ON THE WIRE</p>
