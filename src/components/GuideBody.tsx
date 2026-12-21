@@ -81,7 +81,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
                 key={i}
                 className={`mt-4 space-y-2 pl-5 text-[15px] leading-[1.75] text-ink-dim ${
                   b.ordered ? 'list-decimal' : 'list-disc'
-                } marker:text-red-blood/70`}
+                } marker:text-red-blood`}
               >
                 {b.items.map((it, j) => (
                   <li key={j}>

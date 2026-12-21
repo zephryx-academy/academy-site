@@ -95,7 +95,7 @@ export default function RoadmapPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-32 pb-16 sm:px-8">
-      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood/70">GUIDE</p>
+      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood">GUIDE</p>
       <h1 className="mt-3 font-mono text-4xl font-bold tracking-tight text-ink sm:text-5xl">Roadmap</h1>
       <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-dim">
         The order I&apos;d actually learn this in, not a syllabus. Each stage names what to learn

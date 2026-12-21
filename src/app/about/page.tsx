@@ -27,7 +27,7 @@ const FAQ = [
 export default function About() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-32 pb-16 sm:px-8">
-      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood/70">ABOUT</p>
+      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood">ABOUT</p>
       <h1 className="mt-3 font-mono text-4xl font-bold tracking-tight text-ink sm:text-5xl">
         Who is teaching this
       </h1>

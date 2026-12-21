@@ -481,7 +481,7 @@ export default function StepScene({ scene }: { scene: Scene }) {
         <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="border border-line bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-red-deep disabled:opacity-40">
           ← prev
         </button>
-        <button type="button" onClick={toggle} className="border border-red-core bg-red-core px-3 py-1.5 font-mono text-xs text-white hover:bg-red-blood">
+        <button type="button" onClick={toggle} className="border border-red-core bg-red-core px-3 py-1.5 font-mono text-xs text-void hover:bg-red-blood">
           {playing ? 'pause' : step >= last ? 'replay' : 'play'}
         </button>
         <button type="button" onClick={() => go(step + 1)} disabled={step === last} className="border border-line bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-red-deep disabled:opacity-40">
@@ -506,7 +506,7 @@ export default function StepScene({ scene }: { scene: Scene }) {
 
       <details className="border-t border-line px-4 py-3">
         <summary className="cursor-pointer font-mono text-xs text-ink-dim hover:text-ink">read the whole scene as text</summary>
-        <ol className="mt-3 list-decimal space-y-3 pl-5 text-[14px] leading-relaxed text-ink-dim marker:text-red-blood/70">
+        <ol className="mt-3 list-decimal space-y-3 pl-5 text-[14px] leading-relaxed text-ink-dim marker:text-red-blood">
           {scene.steps.map((st, i) => (
             <li key={i}>
               <strong className="font-semibold text-ink">{st.title}.</strong> <Text src={st.what} /> <Text src={st.changed} />{' '}
