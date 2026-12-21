@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/lib/site';
+import { clampDescription } from '@/lib/seo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Backdrop from '@/components/Backdrop';
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     default: `${SITE.name} — Hands-on Offensive Security Training`,
     template: `%s — ${SITE.name}`,
   },
-  description: SITE.description,
+  description: clampDescription(SITE.description),
   applicationName: SITE.name,
   keywords: [
     'offensive security training',
@@ -52,14 +53,14 @@ export const metadata: Metadata = {
     url: SITE.url,
     siteName: SITE.name,
     title: `${SITE.name} — Hands-on Offensive Security Training`,
-    description: SITE.description,
+    description: clampDescription(SITE.description),
   },
   twitter: {
     card: 'summary_large_image',
     site: '@zephryxsec',
     creator: '@zephryxsec',
     title: `${SITE.name} — Hands-on Offensive Security Training`,
-    description: SITE.description,
+    description: clampDescription(SITE.description),
   },
   robots: {
     index: true,
