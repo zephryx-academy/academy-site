@@ -65,7 +65,7 @@ export default async function AttackPage({ params }: { params: Promise<{ slug: s
       {a.primer ? <AttackPrimer primer={a.primer} name={a.info.name} /> : null}
 
       <div id="walkthrough" className="mt-8 scroll-mt-24">
-        <StepScene scene={a.scene} />
+        <StepScene scene={a.scene} headingLevel={2} />
       </div>
 
       <Section tag="ATTACKER" title="What the attacker does" text={a.info.attackerDoes} />
