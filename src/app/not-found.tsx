@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col justify-center px-5 pt-32 pb-16 sm:px-8">
-      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood/70">HTTP 404</p>
+      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood">HTTP 404</p>
       <h1 className="mt-3 font-mono text-4xl font-bold tracking-tight text-ink sm:text-5xl">
         That page doesn&apos;t exist yet
       </h1>

@@ -133,7 +133,7 @@ export default function Home() {
         <div className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2">
           {PRINCIPLES.map((p) => (
             <div key={p.cmd} className="bg-surface p-7 transition-colors duration-300 hover:bg-elevated">
-              <span className="font-mono text-[11px] tracking-[0.3em] text-red-blood/70">{p.cmd}</span>
+              <span className="font-mono text-[11px] tracking-[0.3em] text-red-blood">{p.cmd}</span>
               <h3 className="mt-3 font-mono text-lg font-semibold text-ink">{p.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-dim">{p.body}</p>
             </div>
@@ -147,7 +147,7 @@ export default function Home() {
 function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div>
-      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood/70">{kicker}</p>
+      <p className="font-mono text-[11px] tracking-[0.3em] text-red-blood">{kicker}</p>
       <h2 className="mt-3 font-mono text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
     </div>
   );

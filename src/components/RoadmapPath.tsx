@@ -148,7 +148,7 @@ export default function RoadmapPath({ stages }: { stages: RoadmapStage[] }) {
                     : 'sm:col-start-3 sm:justify-self-start sm:before:left-[-1.5rem]'
                 } ${hasResource ? 'before:bg-signal/50' : ''}`}
               >
-                <p className="font-mono text-[10.5px] tracking-[0.24em] text-red-blood/70">STAGE {stage.n}</p>
+                <p className="font-mono text-[10.5px] tracking-[0.24em] text-red-blood">STAGE {stage.n}</p>
                 <h2 className="mt-2 font-mono text-xl font-semibold text-ink">{stage.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-dim">{stage.summary}</p>
 

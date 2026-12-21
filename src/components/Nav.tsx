@@ -82,7 +82,7 @@ export default function Nav() {
                 {item.label}
                 <span
                   className={`text-[10px] transition-colors duration-300 ${
-                    active ? 'text-red-blood/70' : 'text-ink-faint/60 group-hover:text-red-blood/60'
+                    active ? 'text-red-blood' : 'text-ink-faint/60 group-hover:text-red-blood'
                   }`}
                   aria-hidden
                 >
