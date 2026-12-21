@@ -1,5 +1,6 @@
 ---
 title: 'Active Directory attack paths: from one low-priv account to understanding Domain Admin'
+seoTitle: 'Active Directory attack paths explained'
 date: '2026-12-14'
 stage: '03'
 level: 'Intermediate'

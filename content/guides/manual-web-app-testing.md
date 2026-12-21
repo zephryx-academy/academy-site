@@ -1,5 +1,6 @@
 ---
 title: 'Manual web app testing: break a lab app by hand, then read your own log trail'
+seoTitle: 'Manual web app testing by hand'
 date: '2026-12-14'
 stage: '02'
 level: 'Beginner'

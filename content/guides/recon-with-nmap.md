@@ -1,5 +1,6 @@
 ---
 title: 'Recon with Nmap: find what is there, and see what you left behind'
+seoTitle: 'Recon with Nmap, and what it leaves behind'
 date: '2026-12-14'
 stage: '01'
 level: 'Beginner'

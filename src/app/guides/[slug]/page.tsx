@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const guide = getGuide((await params).slug);
   if (!guide) return {};
   return {
-    title: guide.title,
+    title: guide.seoTitle ?? guide.title,
     description: clampDescription(guide.summary),
     alternates: { canonical: `${SITE.url}/guides/${guide.slug}/` },
-    openGraph: { type: 'article', title: guide.title, description: clampDescription(guide.summary), publishedTime: guide.date },
+    openGraph: { type: 'article', title: guide.seoTitle ?? guide.title, description: clampDescription(guide.summary), publishedTime: guide.date },
   };
 }
 
