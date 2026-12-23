@@ -10,9 +10,9 @@ export const SITE = {
   parentUrl: 'https://zephryx.in',
   domain: 'academy.zephryx.in',
   url: 'https://academy.zephryx.in',
-  tagline: 'Free, hands-on offensive security education, from the person who breaks in for a living.',
+  tagline: 'Free, hands-on offensive security education, from a SOC analyst whose passion is breaking in.',
   description:
-    'Zephryx Academy is free offensive security and pentesting education from a working penetration tester: lab-first guides that show each technique and the log trail it leaves, plus cheatsheets, a glossary and a learning roadmap. No paywall, no login.',
+    'Zephryx Academy is free offensive security and pentesting education from a SOC analyst with a passion for penetration testing: lab-first guides that show each technique and the log trail it leaves, plus cheatsheets, a glossary and a learning roadmap. No paywall, no login.',
   locale: 'en_IN',
 } as const;
 

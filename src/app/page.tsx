@@ -7,7 +7,7 @@ const PRINCIPLES = [
   {
     cmd: '01',
     title: 'Attacks you will actually see',
-    body: "Everything taught here comes out of real engagements — the AD path that keeps working, the misconfiguration that keeps showing up. Not a tour of tools you'll never run again.",
+    body: "Techniques real attackers use — the AD path that keeps working, the misconfiguration that keeps showing up. Not a tour of tools you'll never run again.",
   },
   {
     cmd: '02',
@@ -49,8 +49,9 @@ export default function Home() {
           </h1>
 
           <p className="mt-7 max-w-2xl text-lg leading-relaxed text-ink-dim">
-            {SITE.name} is free offensive security and pentesting education, built by a working
-            penetration tester. Lab-first guides that teach each technique and then show the
+            {SITE.name} is free offensive security and pentesting education, built by a SOC
+            analyst whose passion is penetration testing. Lab-first guides that teach each technique
+            and then show the
             traffic and log trail it leaves, backed by cheatsheets, a glossary and a roadmap for
             the order to learn it in.
           </p>
