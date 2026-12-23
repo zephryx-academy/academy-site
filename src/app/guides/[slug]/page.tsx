@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import GuideBody from '@/components/GuideBody';
+import GuideToc from '@/components/GuideToc';
 import ProgressToggle from '@/components/ProgressToggle';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { formatDate } from '@/lib/format';
@@ -74,6 +75,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <p className="mt-4 text-base leading-relaxed text-ink-dim">{guide.summary}</p>
         <p className="mt-3 font-mono text-[11px] text-ink-faint">Published {formatDate(guide.date)}</p>
       </header>
+
+      <GuideToc toc={toc.map(({ id, text }) => ({ id, text }))} />
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,44rem)_14rem]">
         <article>
