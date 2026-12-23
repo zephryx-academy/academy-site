@@ -22,12 +22,13 @@ For the defender's side at the depth a SOC analyst needs — Sigma rules, the fu
 
 ## Build a lab before you run anything live
 
-Two free, purpose-built options:
+The free, purpose-built option for the offensive side:
 
-- **[GOAD](https://github.com/Orange-Cyberdefense/GOAD)** (Game of Active Directory) spins up a small multi-domain forest with deliberately planted misconfigurations: Kerberoasting, ACL abuse, trust abuse, the works. It is the closest thing to a real engagement you can run at home.
-- **[DetectionLab](https://github.com/clong/DetectionLab)** adds logging and a SIEM in front of a similar domain, which matters if your goal is the defensive side rather than just popping the lab.
+- **[GOAD](https://github.com/Orange-Cyberdefense/GOAD)** (Game of Active Directory) spins up a small multi-domain forest with deliberately planted misconfigurations: Kerberoasting, ACL abuse, trust abuse, the works. It is the closest thing to a real engagement you can run at home. It is also heavy — its own install guide asks for roughly 24 GB of RAM for the full lab, or around 20 GB for the cut-down `GOAD-Light` — so check the project's current sizing before you commit a weekend to it.
 
-Both need a hypervisor and real Windows licenses (trial ISOs work) and take real disk and RAM. Read each project's own setup instructions; they change faster than a guide like this one should try to track.
+If a full domain isn't realistic on your hardware, you don't need one to study the **defensive** side. Pre-captured attack telemetry is published free — [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets), [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) and [Splunk's attack_data](https://github.com/splunk/attack_data) — so you can read the exact events a technique leaves behind without standing up the attack yourself. For how those raw events become tuned Sigma rules, see [writeups.zephryx.in](https://writeups.zephryx.in/).
+
+GOAD needs a hypervisor and real Windows licenses (trial ISOs work) and real disk and RAM. Read the project's own setup instructions; they change faster than a guide like this one should try to track.
 
 ## Part 1: What you're actually attacking
 
@@ -124,7 +125,7 @@ impacket-GetNPUsers corp.local/ -dc-ip 10.10.10.5 -usersfile users.txt -no-pass 
 No username before the slash: this attack needs no valid credentials at all, only the user list from Part 4.
 
 :::detection What this touches
-Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested), especially a burst of RC4 (etype `0x17`) requests, since RC4-encrypted tickets are the ones that crack fastest offline. AS-REP roasting shows up as 4768 (TGT requested) with no preceding 4771 for that account. Neither alone is damning — service accounts request tickets normally — which is exactly why this needs real tuning, covered on [writeups.zephryx.in](https://writeups.zephryx.in/), not a bare Event ID match.
+Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested), especially a burst of RC4 (etype `0x17`) requests, since RC4-encrypted tickets are the ones that crack fastest offline. One 4769 is normal service-account traffic, so the signal is the burst from a single account, not any one event — which is exactly the tuning work covered on [writeups.zephryx.in](https://writeups.zephryx.in/), not a bare Event ID match. AS-REP roasting is a cleaner signal: Event ID 4768 (a TGT was requested) with `PreAuthType` 0 — an account whose Kerberos pre-authentication is disabled, which has almost no legitimate reason to exist in a modern domain. Don't look for "a 4768 with no preceding 4771": 4771 is logged on a pre-authentication *failure*, so a normal, correct logon produces no 4771 either, and its absence proves nothing.
 :::
 
 ## Part 7: Password spraying
@@ -194,8 +195,8 @@ Once you have the `krbtgt` hash, a **Golden Ticket** lets you forge a TGT for an
 
 ## What to do next
 
-1. Stand up [GOAD](https://github.com/Orange-Cyberdefense/GOAD) or [DetectionLab](https://github.com/clong/DetectionLab) and run Parts 3 through 6 against it yourself; this guide's examples are illustrative, your lab's output is real.
+1. Stand up [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and run Parts 3 through 6 against it yourself; this guide's examples are illustrative, so your own lab's captured output is the real thing. No hardware for a domain? Read the free capture sets linked above instead — the events are real even if the lab isn't yours.
 2. Keep the [cheatsheet](/cheatsheets/windows-active-directory-enumeration.pdf) open — it has the full flag-by-flag breakdown and a glossary.
 3. For the detection depth this guide only points at, read [writeups.zephryx.in](https://writeups.zephryx.in/).
 4. Unfamiliar terms are in the [glossary](/glossary/).
-5. Next on the [roadmap](/roadmap/) is detection engineering with Sigma.
+5. Next on the [roadmap](/roadmap/) is post-exploitation — privilege escalation and pivoting.
