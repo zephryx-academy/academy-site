@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { GLOSSARY_CATEGORIES, type GlossaryTerm } from '@/lib/glossary';
+import { slugify } from '@/lib/guideMarkdown';
 
 const CATEGORIES = ['All', ...GLOSSARY_CATEGORIES] as const;
 
@@ -78,7 +79,7 @@ export default function GlossaryIndex({ terms }: { terms: GlossaryTerm[] }) {
       {filtered.length > 0 ? (
         <dl className="space-y-px border border-line bg-line">
           {filtered.map((t) => (
-            <div key={t.term} className="bg-surface p-6">
+            <div key={t.term} id={slugify(t.term)} className="scroll-mt-28 bg-surface p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <dt className="font-mono text-base font-semibold text-ink">{t.term}</dt>
                 <span className="border border-line bg-void/60 px-2.5 py-1 font-mono text-[10px] text-ink-faint">
