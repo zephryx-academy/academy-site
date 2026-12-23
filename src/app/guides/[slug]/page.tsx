@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import GuideBody from '@/components/GuideBody';
 import GuideToc from '@/components/GuideToc';
+import GuideRail from '@/components/GuideRail';
 import ProgressToggle from '@/components/ProgressToggle';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { formatDate } from '@/lib/format';
@@ -34,6 +35,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   const sheet = getAllCheatsheets().find((c) => c.slug === guide.cheatsheet);
   const toc = guide.blocks.flatMap((b) => (b.type === 'heading' && b.level === 2 ? [b] : []));
+
+  // Prev/next in the roadmap reading order (getAllGuides sorts by stage, then date),
+  // so a reader finishing one guide has a one-click path to the next.
+  const all = getAllGuides();
+  const idx = all.findIndex((g) => g.slug === guide.slug);
+  const prev = idx > 0 ? all[idx - 1] : null;
+  const next = idx < all.length - 1 ? all[idx + 1] : null;
+  const shortTitle = (g: (typeof all)[number]) => g.seoTitle ?? g.title;
 
   const ld = {
     '@context': 'https://schema.org',
@@ -91,6 +100,40 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <p className="mt-3 font-mono text-[11px] text-ink-faint">
               Saved in this browser only. Nothing is sent anywhere.
             </p>
+
+            {prev || next ? (
+              <nav aria-label="Guide navigation" className="mt-8 grid gap-3 sm:grid-cols-2">
+                {prev ? (
+                  <Link
+                    href={`/guides/${prev.slug}/`}
+                    className="panel clip-corner group flex flex-col p-4 transition-colors hover:border-red-deep/60"
+                  >
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                      <span aria-hidden>←</span> PREVIOUS · STAGE {prev.stage}
+                    </span>
+                    <span className="mt-1.5 font-mono text-sm leading-snug text-ink group-hover:text-red-blood">
+                      {shortTitle(prev)}
+                    </span>
+                  </Link>
+                ) : (
+                  <span className="hidden sm:block" aria-hidden />
+                )}
+                {next ? (
+                  <Link
+                    href={`/guides/${next.slug}/`}
+                    className="panel clip-corner group flex flex-col p-4 transition-colors hover:border-red-deep/60 sm:items-end sm:text-right"
+                  >
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                      NEXT · STAGE {next.stage} <span aria-hidden>→</span>
+                    </span>
+                    <span className="mt-1.5 font-mono text-sm leading-snug text-ink group-hover:text-red-blood">
+                      {shortTitle(next)}
+                    </span>
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+
             <ul className="mt-8 space-y-2 font-mono text-sm">
               {sheet ? (
                 <li>
@@ -109,18 +152,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </article>
 
         <aside className="hidden lg:block">
-          <nav aria-label="On this page" className="sticky top-24">
-            <p className="font-mono text-[10.5px] tracking-[0.22em] text-ink-faint">ON THIS PAGE</p>
-            <ol className="mt-4 space-y-2.5 border-l border-line pl-4 text-[13px] leading-snug">
-              {toc.map((h) => (
-                <li key={h.id}>
-                  <a href={`#${h.id}`} className="text-ink-dim hover:text-red-blood">
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <GuideRail toc={toc.map(({ id, text }) => ({ id, text }))} />
         </aside>
       </div>
     </div>
