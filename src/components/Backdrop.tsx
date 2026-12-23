@@ -19,8 +19,6 @@ export default function Backdrop() {
         }}
       />
 
-      <div className="absolute inset-x-0 top-[62vh] h-px bg-gradient-to-r from-transparent via-red-deep/45 to-transparent" />
-
       <div
         className="absolute inset-0"
         style={{
