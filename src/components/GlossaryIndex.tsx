@@ -80,12 +80,12 @@ export default function GlossaryIndex({ terms }: { terms: GlossaryTerm[] }) {
         <dl className="space-y-px border border-line bg-line">
           {filtered.map((t) => (
             <div key={t.term} id={slugify(t.term)} className="scroll-mt-28 bg-surface p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <dt className="font-mono text-base font-semibold text-ink">{t.term}</dt>
+              <dt className="flex flex-wrap items-baseline justify-between gap-3">
+                <span className="font-mono text-base font-semibold text-ink">{t.term}</span>
                 <span className="border border-line bg-void/60 px-2.5 py-1 font-mono text-[10px] text-ink-faint">
                   {t.category}
                 </span>
-              </div>
+              </dt>
               <dd className="mt-2.5 max-w-3xl text-sm leading-relaxed text-ink-dim">{t.definition}</dd>
             </div>
           ))}
