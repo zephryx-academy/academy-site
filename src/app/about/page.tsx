@@ -6,7 +6,7 @@ import { MAILBOX, SITE, SOCIALS } from '@/lib/site';
 export const metadata: Metadata = buildMetadata({
   title: 'About',
   description:
-    "Who teaches at Zephryx Academy, what the training covers, and the rules it's built on — hands-on offensive security from a working penetration tester.",
+    "Who teaches at Zephryx Academy, what the training covers, and the rules it's built on — hands-on offensive security from a SOC analyst with a passion for pentesting.",
   path: '/about/',
 });
 
@@ -38,9 +38,10 @@ export default function About() {
           {SITE.name} is run by the same person behind{' '}
           <a href={SITE.parentUrl} className="text-red-blood hover:underline">
             zephryx.in
-          </a>{' '}
-          — an ethical hacker and penetration tester who spends the week breaking into
-          networks and the rest of it writing up exactly how, dead ends included.
+          </a>
+          . I work as a SOC analyst, and penetration testing is my passion: it&apos;s what I like to
+          do outside the job. I practise it in labs and write up exactly how it went, dead ends
+          included.
         </p>
         <p>
           The reason this exists is simple: most security training teaches tools. You finish
