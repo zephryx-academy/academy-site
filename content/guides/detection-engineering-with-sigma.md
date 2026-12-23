@@ -2,7 +2,7 @@
 title: 'Detection engineering with Sigma: write a rule, catch it lying to you, then fix it'
 seoTitle: 'Detection engineering with Sigma'
 date: '2026-12-14'
-stage: '04'
+stage: '05'
 level: 'Intermediate'
 cheatsheet: 'sigma-detection-engineering-quick-reference'
 summary: 'Write a Kerberoasting detection in Sigma from scratch, verify its logic against sample events by hand before you ever trust a generated query, translate it to real SIEM syntax with pySigma, and build the aggregation rule that turns one ticket request into an alert.'
@@ -212,7 +212,7 @@ This guide builds one rule from first principles. For what a deployed pack looks
 
 ## What to do next
 
-1. Build the AS-REP roasting rule yourself: Event ID 4768, no preceding 4771, from the [AD guide](/guides/active-directory-attack-paths/). Write sample events for it before you trust your own logic, the same way Part 3 did.
+1. Build the AS-REP roasting rule yourself: it fires on Event ID 4768 with `PreAuthType` 0 — a TGT request for an account with pre-authentication disabled — from the [AD guide](/guides/active-directory-attack-paths/). Write sample events for it before you trust your own logic, the same way Part 3 did, and prove to yourself why "4768 with no preceding 4771" would be the wrong rule: 4771 only logs a pre-auth *failure*, so its absence is not evidence of anything.
 2. Keep the [cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) open for the full field and modifier reference.
 3. Unfamiliar terms are in the [glossary](/glossary/).
 4. The [roadmap](/roadmap/)'s final stage is proving the whole loop end to end.
