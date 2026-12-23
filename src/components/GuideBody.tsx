@@ -59,12 +59,12 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               <h2
                 key={i}
                 id={b.id}
-                className="mt-14 scroll-mt-28 font-mono text-2xl font-bold tracking-tight text-ink first:mt-0"
+                className="mt-14 scroll-mt-36 lg:scroll-mt-28 font-mono text-2xl font-bold tracking-tight text-ink first:mt-0"
               >
                 {b.text}
               </h2>
             ) : (
-              <h3 key={i} id={b.id} className="mt-9 scroll-mt-28 font-mono text-lg font-semibold text-ink">
+              <h3 key={i} id={b.id} className="mt-9 scroll-mt-36 lg:scroll-mt-28 font-mono text-lg font-semibold text-ink">
                 {b.text}
               </h3>
             );

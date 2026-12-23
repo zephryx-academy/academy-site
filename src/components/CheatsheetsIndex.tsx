@@ -3,10 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatDate, formatBytes, truncateWords } from '@/lib/format';
-import { CHEATSHEET_CATEGORIES, type Cheatsheet } from '@/lib/cheatsheetTypes';
+import { CHEATSHEET_CATEGORIES, type Cheatsheet, type CheatsheetCategory } from '@/lib/cheatsheetTypes';
 import { MAILBOX } from '@/lib/site';
-
-const CATEGORIES = ['All', ...CHEATSHEET_CATEGORIES] as const;
 
 /**
  * Client-side filtering only. The list is a compile-time array of first-party
@@ -22,8 +20,15 @@ export default function CheatsheetsIndex({
   /** cheatsheet slug -> slug of the written guide that covers it */
   guideSlugs?: Record<string, string>;
 }) {
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
+  const [category, setCategory] = useState<'All' | CheatsheetCategory>('All');
   const [query, setQuery] = useState('');
+
+  // Only offer categories that have a sheet; an empty one is a dead end. A new
+  // category's button appears by itself once its first sheet is published.
+  const categories = useMemo(
+    () => ['All' as const, ...CHEATSHEET_CATEGORIES.filter((k) => cheatsheets.some((c) => c.category === k))],
+    [cheatsheets],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,7 +48,7 @@ export default function CheatsheetsIndex({
       {/* controls */}
       <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
-          {CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const active = c === category;
             return (
               <button
