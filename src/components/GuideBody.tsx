@@ -1,5 +1,8 @@
 import Link from 'next/link';
+import type React from 'react';
 import type { Block, Inline } from '@/lib/guideMarkdown';
+import { slugify } from '@/lib/guideMarkdown';
+import { GLOSSARY } from '@/lib/glossary';
 import { SCENES } from '@/lib/scenes';
 import CopyButton from './CopyButton';
 import StepScene from './StepScene';
@@ -9,6 +12,62 @@ const CALLOUT_STYLE = {
   warning: { label: 'SCOPE / SAFETY', box: 'border-warn/40 bg-warn/5', tag: 'text-warn' },
   lab: { label: 'LAB', box: 'border-line bg-surface', tag: 'text-ink-dim' },
 } as const;
+
+
+/**
+ * Glossary auto-linking. The first time a glossary term's surface form appears
+ * in a guide's prose, it becomes a quiet link to its definition on /glossary/.
+ * Only runs over text nodes, so code, headings and author-written links are
+ * never touched; `glossSeen` keeps it to one link per term per guide.
+ *
+ * "C2 (Command and Control)" is reachable as "C2" or the spelled-out form; the
+ * parenthetical itself is never matched. Surfaces are matched longest-first so
+ * "Kerberos" never chops into "Kerberoasting".
+ */
+const escRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function glossarySurfaces(term: string): string[] {
+  const m = term.match(/^(.*?)\s*\(([^)]+)\)$/);
+  const forms = m ? [m[1].trim(), m[2].trim()] : [term.trim()];
+  return forms.filter((f) => f.length >= 2 && !/^(the|and|of)$/i.test(f));
+}
+type GlossHit = { slug: string; def: string };
+const GLOSS_LOOKUP = new Map<string, GlossHit>();
+for (const g of GLOSSARY)
+  for (const f of glossarySurfaces(g.term))
+    if (!GLOSS_LOOKUP.has(f.toLowerCase()))
+      GLOSS_LOOKUP.set(f.toLowerCase(), { slug: slugify(g.term), def: g.definition });
+const GLOSS_RE = new RegExp(
+  '\\b(' + [...GLOSS_LOOKUP.keys()].sort((a, b) => b.length - a.length).map(escRe).join('|') + ')\\b',
+  'gi',
+);
+const glossSeen = new Set<string>();
+
+function linkGlossary(text: string, keyBase: string): React.ReactNode {
+  GLOSS_RE.lastIndex = 0;
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = GLOSS_RE.exec(text))) {
+    const hit = GLOSS_LOOKUP.get(m[0].toLowerCase());
+    if (!hit || glossSeen.has(hit.slug)) continue;
+    glossSeen.add(hit.slug);
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(
+      <Link
+        key={`${keyBase}-${m.index}`}
+        href={`/glossary/#${hit.slug}`}
+        title={hit.def}
+        className="cursor-help border-b border-dotted border-ink-faint/70 text-ink underline-offset-4 transition-colors hover:border-red-blood hover:text-red-blood"
+      >
+        {m[0]}
+      </Link>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (out.length === 0) return text;
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
 
 export function Inlines({ items }: { items: Inline[] }) {
   return (
@@ -43,7 +102,7 @@ export function Inlines({ items }: { items: Inline[] }) {
             </Link>
           );
         }
-        return <span key={i}>{x.v}</span>;
+        return <span key={i}>{linkGlossary(x.v, String(i))}</span>;
       })}
     </>
   );
@@ -153,6 +212,8 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 }
 
 export default function GuideBody({ blocks }: { blocks: Block[] }) {
+  // One guide renders at a time in the static export; reset the per-guide state.
+  glossSeen.clear();
   return (
     <div>
       <Blocks blocks={blocks} />
