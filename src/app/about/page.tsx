@@ -17,7 +17,7 @@ const FAQ = [
   },
   {
     q: 'Who is this for?',
-    a: "People who already have the fundamentals and want to get properly good at internal network and Active Directory work. Not a first-ever-intro-to-Linux course — that ground is well covered elsewhere.",
+    a: "Anyone who wants to learn offensive security by doing it. The roadmap starts with the terminal and basic networking, so you can begin with no background. If you already have that, skip ahead to recon, web or Active Directory.",
   },
   {
     q: 'Do I need my own lab?',
@@ -50,9 +50,9 @@ export default function About() {
           work out the next step on a network nobody wrote a walkthrough for.
         </p>
         <p>
-          The other half is detection. Every attack track has a counterpart that turns the same
-          technique into a Sigma rule and asks what would have caught you. An operator who can
-          answer that is worth considerably more than one who cannot, and it is the part almost
+          The other half is detection. The attack guides also cover what a defender sees, and a
+          separate guide teaches you to turn that into a Sigma rule. An operator who can say what
+          would have caught them is worth considerably more than one who cannot, and it is the part almost
           nobody teaches.
         </p>
       </div>
