@@ -40,8 +40,8 @@ export const NETWORK = [
     blurb: 'research & writeups',
   },
   {
-    href: 'https://security.zephryx.in/',
-    host: 'security.zephryx.in',
+    href: 'https://services.zephryx.in/',
+    host: 'services.zephryx.in',
     blurb: 'pentest services',
   },
 ] as const;
