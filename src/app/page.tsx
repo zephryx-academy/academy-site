@@ -112,9 +112,8 @@ export default function Home() {
               {cheatsheetCount} quick-reference cheatsheets, free right now
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-dim">
-              The learning paths below are still being written, but the reference PDFs already
-              exist — Active Directory enumeration, web app testing, network recon and more. No
-              login, no paywall, no catch.
+              One PDF per topic to keep open while you work: Active Directory enumeration, web app
+              testing, network recon and more. No login, no paywall, no catch.
             </p>
           </div>
           <Link
