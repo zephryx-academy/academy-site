@@ -115,7 +115,7 @@ That access-log line, with the username in the third field, is precisely the raw
 
 - **Dual-boot or bare-metal Kali, cloud labs, and container labs.** They all work; a single VM is just the simplest reversible place to start.
 - **Reading the packets properly.** Here you only watch them appear — decoding a scan from a capture is the [recon stage](/guides/recon-with-nmap/).
-- **The shell itself.** If filesystem navigation, permissions and pipes are still a fight, work the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) alongside this.
+- **The shell itself.** If filesystem navigation, permissions and pipes are still a fight, work through [the terminal and network guide](/guides/terminal-and-network-basics/) and the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) alongside this.
 
 ## What to do next
 
