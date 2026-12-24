@@ -16,6 +16,16 @@ A Linux shell. If you built the VM in [the lab guide](/guides/set-up-your-first-
 
 ## Moving around: the shell is a place
 
+So the commands in this guide have something real to work on, make a small sample directory and move into it. Run these once and every output below will match yours:
+
+```bash
+mkdir -p project/logs
+printf 'alice\nbob\ncarol\n' > project/users.txt
+printf 'GET /login\nPOST /login\nGET /admin\n' > project/logs/access.log
+printf '#!/bin/sh\necho hi\n' > project/run.sh
+cd project
+```
+
 You are always **somewhere** in the filesystem. `pwd` prints where, `ls` shows what is here, `cd` moves you.
 
 ```bash
@@ -31,7 +41,7 @@ drwxr-xr-x 2 root root 4096 Dec 24 01:27 logs
 -rw-r--r-- 1 root root   16 Dec 24 01:27 users.txt
 ```
 
-The first character is the type: `d` for a directory, `-` for a file. The next nine characters are permissions, and they matter more than they look.
+The owner name and date will be yours and today's, not the ones printed here — the parts to read are the first character and the nine after it. The first character is the type: `d` for a directory, `-` for a file. The next nine characters are permissions, and they matter more than they look.
 
 ## Permissions: who can read, write, run
 
@@ -93,11 +103,17 @@ ip -o -4 addr show
 4: eth0  inet 192.0.2.2/24  scope global  eth0
 ```
 
-`lo` is loopback — `127.0.0.1` is always **this machine talking to itself**, which is why the lab app binds there. `eth0` is your real network interface; `192.0.2.2` is this machine's place on its network. The `/24` says which part of the address is the network and which part is the host.
+Your interface names and numbers will differ, but one line is always there: `lo` is loopback — `127.0.0.1` is always **this machine talking to itself**, which is why a service meant only for your own machine binds there. The other line (`eth0` here) is your real network interface, and `192.0.2.2` is this machine's place on its network. The `/24` says which part of the address is the network and which part is the host.
 
 ### A port is a door
 
-An IP gets you to a machine; a **port** gets you to one **service** on it. A web server listens on a port and waits. Start the lab app and look:
+An IP gets you to a machine; a **port** gets you to one **service** on it. A web server listens on a port and waits. Start a tiny one — Python has a web server built in, so you need nothing extra — bound to loopback so it stays on your machine:
+
+```bash
+python3 -m http.server --bind 127.0.0.1 8000
+```
+
+In another terminal, look at what is now listening:
 
 ```bash
 ss -tlnp
@@ -108,7 +124,7 @@ State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port   Process
 LISTEN  0       5        127.0.0.1:8000       0.0.0.0:*           users:(("python3",pid=481,fd=3))
 ```
 
-`-t` TCP, `-l` listening, `-n` numbers not names, `-p` the process. This says: a `python3` process is **listening** on `127.0.0.1:8000`. That is exactly what a port scan looks for — an open door. A request to it answers:
+`-t` TCP, `-l` listening, `-n` numbers not names, `-p` the process. This says: a `python3` process is **listening** on `127.0.0.1:8000` — the `pid` in that last column is this run's process id and will be different for you. That listening socket is exactly what a port scan looks for — an open door. A request to it answers:
 
 ```bash
 curl -s -o /dev/null -w 'HTTP %{http_code} from %{remote_ip}:%{remote_port}\n' http://127.0.0.1:8000/
@@ -117,6 +133,8 @@ curl -s -o /dev/null -w 'HTTP %{http_code} from %{remote_ip}:%{remote_port}\n' h
 ```text
 HTTP 200 from 127.0.0.1:8000
 ```
+
+`Ctrl+C` in the server's terminal stops it when you are done.
 
 ### A name becomes an IP: DNS
 
@@ -146,7 +164,7 @@ Put the three together — a name resolves to an IP, you open a connection to a 
 
 1. **Filter, then count.** Point `grep ... | wc -l` at any log file and answer a question about it — how many lines mention `error`, say — without reading the file.
 2. **Resolve a name yourself.** Run `dig +short` against a domain you use, and say out loud which number is the IP and which part of `ip addr` output it resembles.
-3. **Find the door.** With the lab app running, use `ss -tlnp` to find which port it listens on and which process owns it — the same two facts a scan reports about a real target.
+3. **Find the door.** With that web server still running, use `ss -tlnp` to find which port it listens on and which process owns it — the same two facts a scan reports about a real target.
 
 ## What this guide does not cover
 
