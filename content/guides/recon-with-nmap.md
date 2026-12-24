@@ -3,6 +3,7 @@ title: 'Recon with Nmap: find what is there, and see what you left behind'
 seoTitle: 'Recon with Nmap, and what it leaves behind'
 date: '2026-12-14'
 stage: '01'
+order: 1
 level: 'Beginner'
 cheatsheet: 'nmap-network-recon-quick-reference'
 summary: 'A worked, lab-first walkthrough of Nmap — host discovery, port scanning, service detection, NSE and timing — where every step also shows the traffic and log trail it creates, and ends with a detection rule you can write yourself.'

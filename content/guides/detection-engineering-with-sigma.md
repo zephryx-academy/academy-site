@@ -3,6 +3,7 @@ title: 'Detection engineering with Sigma: write a rule, catch it lying to you, t
 seoTitle: 'Detection engineering with Sigma'
 date: '2026-12-14'
 stage: '05'
+order: 1
 level: 'Intermediate'
 cheatsheet: 'sigma-detection-engineering-quick-reference'
 summary: 'Write a Kerberoasting detection in Sigma from scratch, verify its logic against sample events by hand before you ever trust a generated query, translate it to real SIEM syntax with pySigma, and build the aggregation rule that turns one ticket request into an alert.'

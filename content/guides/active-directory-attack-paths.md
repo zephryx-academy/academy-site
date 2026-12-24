@@ -3,6 +3,7 @@ title: 'Active Directory attack paths: from one low-priv account to understandin
 seoTitle: 'Active Directory attack paths explained'
 date: '2026-12-14'
 stage: '03'
+order: 1
 level: 'Intermediate'
 cheatsheet: 'windows-active-directory-enumeration'
 summary: 'A concept-first walkthrough of how a Windows domain is actually attacked: Kerberos abuse, LDAP enumeration, BloodHound, credential dumping and lateral movement, with every step tied to why it works and what to read before you run anything.'

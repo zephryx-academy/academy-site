@@ -3,6 +3,7 @@ title: 'The terminal and the network, enough to begin'
 seoTitle: 'Terminal and network basics'
 date: '2026-12-24'
 stage: '00'
+order: 1
 level: 'Beginner'
 cheatsheet: 'linux-100-beginners-cheatsheet'
 summary: 'The handful of shell commands and the four networking ideas that every later stage quietly assumes: moving around, permissions, pipes and grep, then what an IP, a port, a name and the handshake actually are — each shown with its real output.'
