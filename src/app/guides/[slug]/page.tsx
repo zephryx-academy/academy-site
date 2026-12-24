@@ -36,7 +36,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const sheet = getAllCheatsheets().find((c) => c.slug === guide.cheatsheet);
   const toc = guide.blocks.flatMap((b) => (b.type === 'heading' && b.level === 2 ? [b] : []));
 
-  // Prev/next in the roadmap reading order (getAllGuides sorts by stage, then date),
+  // Prev/next in the roadmap reading order (getAllGuides sorts by stage, then order),
   // so a reader finishing one guide has a one-click path to the next.
   const all = getAllGuides();
   const idx = all.findIndex((g) => g.slug === guide.slug);

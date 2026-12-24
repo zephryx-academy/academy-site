@@ -29,7 +29,7 @@ lessons to publish, at which point:
   that removed them) for a design to restart from, same as the `/tracks/`
   removal before it.
 - `/roadmap/` points only at cheatsheets and guides. Don't add a
-  `courseId`/course link onto a `Stage` in `roadmap/page.tsx` until a real
+  `courseId`/course link onto a `Stage` in `src/lib/stages.ts` until a real
   course exists.
 - `/tracks/` stays gone too; if courses come back, they live under
   `/courses/`, not `/tracks/`.
@@ -55,17 +55,21 @@ just unused right now.
   writeups or detections to cross-link against.
 - `content/guides/` + `src/lib/guides.ts` + `src/lib/guideMarkdown.ts` are the
   written-guides pipeline (`/guides/`, `/guides/[slug]/`). Each guide is a
-  Markdown file with frontmatter (`title`, `date`, `stage`, `level`,
-  `cheatsheet`, `summary`) and is parsed at build time by a deliberately small
+  Markdown file with frontmatter (`title`, `date`, `stage`, `order`,
+  `level`, `cheatsheet`, `summary`) and is parsed at build time by a deliberately small
   Markdown subset parser that emits a typed block tree rendered as React
   elements, never raw HTML. Anything outside the subset (nested callouts, bad
   link targets, duplicate heading ids, unknown cheatsheet slug) throws, so the
   build is the validator. Callouts: `:::detection Title`, `:::warning`,
   `:::lab`. Every fenced code block gets a copy button (the copy-controls rule
-  above). A guide's `stage` is what attaches it to a roadmap stage, and its
+  above). A guide's `stage` is what attaches it to a roadmap stage, `order`
+  is its reading position inside that stage (from 1; a duplicate or an unknown
+  stage fails the build, and `date` never affects ordering), and its
   `cheatsheet` is what puts a "written guide" link on that cheatsheet's card.
   Claims about what a technique leaves in logs must be checked against a real
   capture before they are written; the Nmap guide's were.
+- `src/lib/stages.ts` is the stage list. `/roadmap/` and `/guides/` both render
+  from it. `/guides/` skips a stage with nothing in it: no "coming soon" cards.
 - `public/labs/vulnlab.py` is a deliberately vulnerable, loopback-only,
   stdlib-only lab app used by the web-testing guide. It is a static download,
   not a service, so it adds no attack surface to this site. Keep it bound to

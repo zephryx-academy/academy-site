@@ -3,6 +3,7 @@ title: 'Set up a lab you can safely break: your first offensive-security environ
 seoTitle: 'Set up your first hacking lab'
 date: '2026-12-23'
 stage: '00'
+order: 2
 level: 'Beginner'
 cheatsheet: 'linux-100-beginners-cheatsheet'
 summary: 'Build a throwaway Linux VM, snapshot it, run a deliberately vulnerable app on loopback, then watch your own traffic with the access log and tcpdump — so every later stage has somewhere to practice that you fully own.'

@@ -3,6 +3,7 @@ title: 'Manual web app testing: break a lab app by hand, then read your own log 
 seoTitle: 'Manual web app testing by hand'
 date: '2026-12-14'
 stage: '02'
+order: 1
 level: 'Beginner'
 cheatsheet: 'web-app-pentest-checklist'
 summary: 'Test a deliberately vulnerable app with nothing but curl and a proxy: user enumeration, IDOR, broken access control, mass assignment, SQL injection and reflected XSS. For each bug you see the exploit, the fix, and the exact log lines it leaves for a defender.'
