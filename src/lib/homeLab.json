@@ -1,0 +1,191 @@
+{
+ "env": "vulnlab.py on 127.0.0.1, Python 3.13.18, curl 8.5.0",
+ "headers": [
+  "Host: 127.0.0.1:8000",
+  "User-Agent: curl/8.5.0",
+  "Accept: */*",
+  "Cookie: sid=(alice's session)"
+ ],
+ "list": {
+  "status": "HTTP/1.0 200 OK",
+  "body": [
+   {
+    "id": 1,
+    "title": "Alice groceries"
+   },
+   {
+    "id": 2,
+    "title": "Alice public hello"
+   }
+  ],
+  "log": "alice \"GET /api/notes HTTP/1.0\" 200 81"
+ },
+ "before": {
+  "1": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 1,
+    "owner": 1,
+    "title": "Alice groceries",
+    "body": "milk, eggs"
+   },
+   "log": "alice \"GET /api/notes/1 HTTP/1.0\" 200 71"
+  },
+  "2": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 2,
+    "owner": 1,
+    "title": "Alice public hello",
+    "body": "hi from alice"
+   },
+   "log": "alice \"GET /api/notes/2 HTTP/1.0\" 200 77"
+  },
+  "3": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 3,
+    "owner": 2,
+    "title": "Bob private plans",
+    "body": "bob-secret-note: the wifi password is hunter2"
+   },
+   "log": "alice \"GET /api/notes/3 HTTP/1.0\" 200 108"
+  },
+  "4": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 4,
+    "owner": 2,
+    "title": "Bob public hello",
+    "body": "hi from bob"
+   },
+   "log": "alice \"GET /api/notes/4 HTTP/1.0\" 200 73"
+  },
+  "5": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 5,
+    "owner": 3,
+    "title": "Admin runbook",
+    "body": "admin-secret-note: backup runs at 02:00"
+   },
+   "log": "alice \"GET /api/notes/5 HTTP/1.0\" 200 98"
+  },
+  "6": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 6,
+    "owner": 3,
+    "title": "Welcome",
+    "body": "welcome to the lab"
+   },
+   "log": "alice \"GET /api/notes/6 HTTP/1.0\" 200 71"
+  },
+  "7": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/7 HTTP/1.0\" 404 22"
+  },
+  "8": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/8 HTTP/1.0\" 404 22"
+  },
+  "0": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/0 HTTP/1.0\" 404 22"
+  },
+  "999": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/999 HTTP/1.0\" 404 22"
+  }
+ },
+ "after": {
+  "1": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 1,
+    "owner": 1,
+    "title": "Alice groceries",
+    "body": "milk, eggs"
+   },
+   "log": "alice \"GET /api/notes/1 HTTP/1.0\" 200 71"
+  },
+  "2": {
+   "status": "HTTP/1.0 200 OK",
+   "body": {
+    "id": 2,
+    "owner": 1,
+    "title": "Alice public hello",
+    "body": "hi from alice"
+   },
+   "log": "alice \"GET /api/notes/2 HTTP/1.0\" 200 77"
+  },
+  "3": {
+   "status": "HTTP/1.0 403 Forbidden",
+   "body": {
+    "error": "forbidden"
+   },
+   "log": "alice \"GET /api/notes/3 HTTP/1.0\" 403 22"
+  },
+  "4": {
+   "status": "HTTP/1.0 403 Forbidden",
+   "body": {
+    "error": "forbidden"
+   },
+   "log": "alice \"GET /api/notes/4 HTTP/1.0\" 403 22"
+  },
+  "5": {
+   "status": "HTTP/1.0 403 Forbidden",
+   "body": {
+    "error": "forbidden"
+   },
+   "log": "alice \"GET /api/notes/5 HTTP/1.0\" 403 22"
+  },
+  "6": {
+   "status": "HTTP/1.0 403 Forbidden",
+   "body": {
+    "error": "forbidden"
+   },
+   "log": "alice \"GET /api/notes/6 HTTP/1.0\" 403 22"
+  },
+  "7": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/7 HTTP/1.0\" 404 22"
+  },
+  "8": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/8 HTTP/1.0\" 404 22"
+  },
+  "0": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/0 HTTP/1.0\" 404 22"
+  },
+  "999": {
+   "status": "HTTP/1.0 404 Not Found",
+   "body": {
+    "error": "not found"
+   },
+   "log": "alice \"GET /api/notes/999 HTTP/1.0\" 404 22"
+  }
+ }
+}

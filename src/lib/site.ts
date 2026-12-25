@@ -60,11 +60,11 @@ export const SOCIALS: readonly SocialLink[] = [
 ];
 
 export const NAV = [
-  { href: '/', label: 'Home', cmd: '~' },
-  { href: '/roadmap/', label: 'Roadmap', cmd: 'map' },
-  { href: '/guides/', label: 'Guides', cmd: 'read' },
-  { href: '/attacks/', label: 'Attacks', cmd: 'run' },
-  { href: '/cheatsheets/', label: 'Cheatsheets', cmd: 'find' },
-  { href: '/glossary/', label: 'Glossary', cmd: 'grep' },
-  { href: '/about/', label: 'About', cmd: 'whoami' },
+  { href: '/', label: 'Home' },
+  { href: '/roadmap/', label: 'Roadmap' },
+  { href: '/guides/', label: 'Guides' },
+  { href: '/attacks/', label: 'Attacks' },
+  { href: '/cheatsheets/', label: 'Cheatsheets' },
+  { href: '/glossary/', label: 'Glossary' },
+  { href: '/about/', label: 'About' },
 ] as const;

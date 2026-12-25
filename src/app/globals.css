@@ -29,15 +29,10 @@
   --font-mono: var(--font-jetbrains), ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-drift: drift 24s ease-in-out infinite alternate;
 }
 
 :root {
   color-scheme: dark;
-  --backdrop-vignette-mid: rgba(6, 7, 10, 0.55);
-  --backdrop-vignette-edge: rgba(6, 7, 10, 0.94);
-  --backdrop-bloom-opacity: 0.4;
 }
 
 /* Theming — dark is the default (no attribute needed). Setting
@@ -65,24 +60,6 @@
   --color-red-core: #cf112d;
   --color-signal: #16704d;
   --color-warn: #7a5410;
-
-  --backdrop-vignette-mid: rgba(120, 110, 108, 0.08);
-  --backdrop-vignette-edge: rgba(90, 82, 80, 0.18);
-  --backdrop-bloom-opacity: 0.16;
-}
-
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(255, 45, 75, 0.45); }
-  70% { box-shadow: 0 0 0 10px rgba(255, 45, 75, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 45, 75, 0); }
-}
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(2%, -3%, 0) scale(1.08); }
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer base {
@@ -155,16 +132,5 @@
 
   .clip-tab {
     clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
-  }
-
-  .grid-bg {
-    background-image:
-      linear-gradient(to right, rgba(255, 45, 75, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 45, 75, 0.08) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  .reveal {
-    animation: rise 0.6s ease-out both;
   }
 }

@@ -4,7 +4,6 @@ import { SITE, SOCIALS } from '@/lib/site';
 import { clampDescription } from '@/lib/seo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import Backdrop from '@/components/Backdrop';
 import './globals.css';
 
 /**
@@ -119,12 +118,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           skip to content
         </a>
 
-        <Backdrop />
         <Nav />
 
         {/* tabIndex lets the skip link move focus here, not just scroll here —
             without it the next Tab lands back in the nav it was meant to skip. */}
-        <main id="main" tabIndex={-1} className="relative z-10">
+        <main id="main" tabIndex={-1} className="relative">
           {children}
         </main>
 
