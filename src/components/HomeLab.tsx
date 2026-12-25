@@ -105,11 +105,11 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
     <section aria-labelledby="lab-title" className="ac-lab" data-ready={ready || undefined}>
       <div className="ac-top">
         <div className="ac-head">
-          <h1 id="lab-title">Read Bob&rsquo;s note.</h1>
-          <p>You are logged in as Alice. Change the number, press Send, and see how far the server lets you go.</p>
+          <h2 id="lab-title">Try your first attack</h2>
+          <p>You are logged in as Alice. Change the number, press Send, and read a note that belongs to Bob.</p>
         </div>
         <div className="ac-goals">
-          <h2>Objectives</h2>
+          <h3>Objectives</h3>
           <ol>
             {list.map((g, i) => (
               <li key={g.text} data-state={g.done ? 'done' : i === current ? 'now' : undefined}>
@@ -127,7 +127,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
       <div className="ac-wire">
         <div>
           <div className="ac-bar">
-            <h2>Request</h2>
+            <h3>Request</h3>
             <span className="ac-js ac-copy">
               <CopyButton text={`curl -s -b alice.jar http://127.0.0.1:8000/api/notes/${id ?? 1}`} label="this request as a curl command" />
             </span>
@@ -168,7 +168,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
         </div>
         <div>
           <div className="ac-bar">
-            <h2>Response</h2>
+            <h3>Response</h3>
             <span className="ac-from">{sent === null ? 'to GET /api/notes' : `to note ${sent}`}</span>
             <span className="ac-status" data-code={status}>
               {answer.status.replace(/^\S+ /, '')}
@@ -187,7 +187,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
       <div className="ac-after">
         <div className="ac-say">
           <div role="status">
-            <h2>{title}</h2>
+            <h3>{title}</h3>
             <p>{text}</p>
           </div>
           <div className="ac-act">
@@ -212,7 +212,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
           ) : null}
         </div>
         <div className="ac-log">
-          <h2>Meanwhile, in access.log</h2>
+          <h3>Meanwhile, in access.log</h3>
           <ol ref={logRef} tabIndex={0} aria-label="Lines the lab wrote to its access log">
             {log.map((e) => (
               <li key={e.key} data-other={e.other || undefined}>
