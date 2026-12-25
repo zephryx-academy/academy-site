@@ -85,7 +85,8 @@
 .ac-how b { font: 800 42px/1 var(--font-mono); letter-spacing: -0.05em; }
 .ac-sec { padding: clamp(44px, 4.5vw, 64px) var(--g); }
 .ac-sec > h2, .ac-lab .ac-head h2 { font-size: clamp(31px, 3vw, 42px); line-height: 1.08; }
-.ac-lab { border-top: 1px solid var(--color-line); }
+/* Code must look the way it is typed: != and not one joined sign. */
+.ac-lab { border-top: 1px solid var(--color-line); font-variant-ligatures: none; }
 .ac-cards { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 26px; border: 1px solid var(--color-line); border-width: 1px 0 0 1px; }
 .ac-cards li { border: 1px solid var(--color-line); border-width: 0 1px 1px 0; }
 .ac-cards li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
