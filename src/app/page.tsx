@@ -1,65 +1,97 @@
 import Link from 'next/link';
 import HomeLab from '@/components/HomeLab';
-import StageStrip from '@/components/StageStrip';
+import StageArt from '@/components/StageArt';
+import StageCards from '@/components/StageCards';
 import { getAllAttacks } from '@/lib/attacks';
 import { getCheatsheetCount } from '@/lib/cheatsheets';
 import { GLOSSARY } from '@/lib/glossary';
 import { getAllGuides } from '@/lib/guides';
-import { STAGES } from '@/lib/stages';
+import { getStageContent } from '@/lib/stageContent';
 import './academy.css';
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const HOW = [
+  'Understand why the attack works',
+  'Do it yourself, in a lab you own',
+  'Find what you left in the logs',
+  'Close the hole and try again',
+];
+
+const count = (n: number, one: string) => (n ? [`${n} ${one}${n === 1 ? '' : 's'}`] : []);
 
 export default function Home() {
   const guides = getAllGuides();
   const web = guides.find((g) => g.slug === 'manual-web-app-testing');
   if (!web) throw new Error('the home page lab needs the manual-web-app-testing guide');
 
-  const stages = STAGES.map((s) => {
-    const g = guides.filter((x) => x.stage === s.n).length;
-    const c = s.cheatsheetSlugs?.length ?? 0;
-    return { n: s.n, title: s.title, has: g ? plural(g, 'guide') : c ? plural(c, 'cheatsheet') : 'Practice' };
-  });
+  const content = getStageContent();
+  const first = content.flatMap((s) => s.guides)[0];
+  const stages = content.map((s) => ({
+    n: s.n,
+    title: s.title,
+    line: s.line,
+    has:
+      [...count(s.guides.length, 'guide'), ...count(s.attacks.length, 'attack'), ...count(s.cheatsheets.length, 'PDF')].join(
+        ', ',
+      ) || 'Practice, no lesson yet',
+    art: <StageArt n={s.n} />,
+  }));
 
   const shelves = [
-    { href: '/guides/', name: 'Guides', count: guides.length, what: 'Run the attack in your own lab, then find it in the logs.' },
-    { href: '/attacks/', name: 'Attacks', count: getAllAttacks().length, what: 'One attack at a time, step by step, both sides on screen.' },
-    { href: '/cheatsheets/', name: 'Cheatsheets', count: getCheatsheetCount(), what: 'PDFs to keep open while you work.' },
-    { href: '/glossary/', name: 'Glossary', count: GLOSSARY.length, what: 'What the words mean, in plain language.' },
+    { href: '/guides/', name: 'Guides', count: guides.length, what: 'Full lessons, start to finish' },
+    { href: '/attacks/', name: 'Attacks', count: getAllAttacks().length, what: 'One step at a time' },
+    { href: '/cheatsheets/', name: 'Cheatsheets', count: getCheatsheetCount(), what: 'PDFs for when you forget' },
+    { href: '/glossary/', name: 'Glossary', count: GLOSSARY.length, what: 'Words in plain language' },
   ];
 
   return (
     <div className="ac">
-      <HomeLab guideHref={`/guides/${web.slug}/`} guideMinutes={web.minutes} />
+      <section className="ac-hero" aria-labelledby="hero">
+        <div>
+          <h1 id="hero">Learn to hack. Then learn to catch it.</h1>
+          <p>
+            A free cybersecurity academy. Hands-on lessons in order, taught from the attacker&rsquo;s side and the
+            defender&rsquo;s. No account needed.
+          </p>
+          <div className="ac-act">
+            <Link href={`/guides/${first.slug}/`} className="ac-go">
+              Start the first lesson
+            </Link>
+            <Link href="/roadmap/" className="ac-link">
+              I know the basics
+            </Link>
+          </div>
+        </div>
+        <div className="ac-how">
+          <h2>How you learn here</h2>
+          <ol>
+            {HOW.map((step, i) => (
+              <li key={step}>
+                <b aria-hidden>{i + 1}</b>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <section className="ac-sec" aria-labelledby="stages">
-        <h2 id="stages">Pick your stage</h2>
-        <StageStrip stages={stages} />
+        <h2 id="stages">What you will learn</h2>
+        <StageCards stages={stages} />
       </section>
 
-      <section className="ac-sec ac-what" aria-labelledby="what">
-        <div>
-          <h2 id="what">Learn to break in. Then learn what catches you.</h2>
-          <p>
-            Zephryx Academy is free pentesting education, written by a SOC analyst whose passion is penetration testing. Every
-            attack comes with the trail it leaves, because the person reading the logs is half of the story.
-          </p>
-          <p>No sign-up, no email, no paywall.</p>
-        </div>
-        <ul className="ac-shelves">
-          {shelves.map((s) => (
-            <li key={s.href}>
-              <Link href={s.href}>
-                <b>{s.count}</b>
-                <span>
-                  <strong>{s.name}</strong>
-                  {s.what}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <HomeLab guideHref={`/guides/${web.slug}/`} guideMinutes={web.minutes} />
+
+      <ul className="ac-shelves" aria-label="Everything in the academy">
+        {shelves.map((s) => (
+          <li key={s.href}>
+            <Link href={s.href}>
+              <b>{s.count}</b>
+              <strong>{s.name}</strong>
+              <span>{s.what}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -42,6 +42,5 @@ npm run deploy       # build + wrangler deploy
 
 Course content is deliberately not modelled yet. When the first track is ready,
 the shape to follow is the sibling repo's: Markdown under `content/`, rendered at
-build time, with the build acting as the validator. `src/lib/site.ts` holds the
-track list that the home and `/tracks/` pages render from — updating a track's
-`status` there is all a "now open" announcement needs.
+build time, with the build acting as the validator. See
+`CLAUDE.md` for what has to be true before `/courses/` comes back.

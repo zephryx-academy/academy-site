@@ -83,12 +83,13 @@ just unused right now.
 - `public/_headers` carries the CSP and the rest of the security headers,
   applied at the edge because a static export has no server to set them.
 
-## Home is a live lab, the roadmap is a map
+## The home page and the roadmap map
 
-The owner picked these two directions in December 2026 ("E, live lab" and "F,
-target map"). Both use `src/app/academy.css` (prefix `ac-`).
+Home has to say "you learn cybersecurity here" at a glance: the owner turned
+down cleverer openings (December 2026) for being puzzles first. The order is what
+this is, the stages, a lab to try, then the shelves. Both pages use `src/app/academy.css` (prefix `ac-`).
 
-- **The home page lab replays real answers.** `HomeLab.tsx` reads
+- **The lab replays real answers.** `HomeLab.tsx` reads
   `src/lib/homeLab.json`, which `scripts/record-home-lab.py` writes by running
   `vulnlab.py`, once as shipped and once with the guide's IDOR fix. Never edit
   that JSON by hand. If the lab or the fix changes, run the script again.
@@ -97,7 +98,10 @@ target map"). Both use `src/app/academy.css` (prefix `ac-`).
 - **The map has one place per stage** (`AT` in `RoadmapMap.tsx`), so adding a
   stage to `stages.ts` needs a new point there or the build throws. An attack
   shows up under the stage of the guide it links to.
-- `/roadmap/#stage-02` opens a stage. The strip on the home page links that way.
+- `/roadmap/#stage-02` opens a stage. The home page cards link that way.
+- What a stage contains comes from `src/lib/stageContent.ts` for both pages, so the
+  counts cannot drift. `StageArt.tsx` holds one drawing per stage; a stage without
+  one shows as text.
 - Without JavaScript every stage is open and the lab hides its buttons.
 - No points, ranks or leaderboards: they would need accounts.
 

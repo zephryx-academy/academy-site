@@ -25,6 +25,10 @@ function answerFor(id: number, fixed: boolean): Answer {
   return { ...miss, log: miss.log.replace('/999 ', `/${id} `) };
 }
 
+// Logs in first, so it works when pasted next to a running lab. -0 is how the recording was made.
+const asCurl = (id: number) =>
+  `curl -s -c alice.jar -d 'username=alice&password=alice123' http://127.0.0.1:8000/login\ncurl -s -0 -b alice.jar http://127.0.0.1:8000/api/notes/${id}\n`;
+
 const code = (a: Answer) => a.status.split(' ')[1];
 
 type Entry = { key: number; line: string; other: boolean };
@@ -34,6 +38,8 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
   const [value, setValue] = useState('1');
   const [answer, setAnswer] = useState<Answer>(recorded.list);
   const [sent, setSent] = useState<number | null>(null);
+  // Whether the fix was in when the answer on screen came back, not whether it is in now.
+  const [sentFixed, setSentFixed] = useState(false);
   const [fixed, setFixed] = useState(false);
   const [log, setLog] = useState<Entry[]>([{ key: 0, line: recorded.list.log, other: false }]);
   const [goals, setGoals] = useState({ own: false, bob: false, end: false, fix: false });
@@ -53,6 +59,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
     const c = code(a);
     setAnswer(a);
     setSent(id);
+    setSentFixed(fixed);
     setLog((l) => [...l, { key: l[l.length - 1].key + 1, line: a.log, other: id > 2 && id <= LAST_NOTE }].slice(-MAX_LOG));
     setGoals((g) => ({
       own: g.own || (c === '200' && id <= 2),
@@ -88,14 +95,14 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
         sent > LAST_NOTE
           ? 'A 404 tells an attacker where to stop counting. Every note before it can be read with Alice’s login.'
           : 'The numbers start at 1. Try counting up instead.';
-      if (fixed) text = 'Nothing there, so this answer is the same with or without the fix.';
+      if (sentFixed) text = 'Nothing there, so this answer is the same with or without the fix.';
     } else if (leaked) {
       title = `Note ${sent} is not Alice’s.`;
       text =
         'The server checked that Alice was logged in. It never checked whose note this is. The bug is called IDOR, and the log shows a normal 200.';
     } else {
       title = 'That one is hers.';
-      text = fixed
+      text = sentFixed
         ? 'The fix did not break anything: Alice can still read her own notes.'
         : 'Nothing wrong here. Owner 1 is Alice. Now change the number.';
     }
@@ -105,11 +112,11 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
     <section aria-labelledby="lab-title" className="ac-lab" data-ready={ready || undefined}>
       <div className="ac-top">
         <div className="ac-head">
-          <h1 id="lab-title">Read Bob&rsquo;s note.</h1>
-          <p>You are logged in as Alice. Change the number, press Send, and see how far the server lets you go.</p>
+          <h2 id="lab-title">Try your first attack</h2>
+          <p>You are logged in as Alice. Change the number, press Send, and read a note that belongs to Bob.</p>
         </div>
         <div className="ac-goals">
-          <h2>Objectives</h2>
+          <h3>Objectives</h3>
           <ol>
             {list.map((g, i) => (
               <li key={g.text} data-state={g.done ? 'done' : i === current ? 'now' : undefined}>
@@ -127,9 +134,9 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
       <div className="ac-wire">
         <div>
           <div className="ac-bar">
-            <h2>Request</h2>
+            <h3>Request</h3>
             <span className="ac-js ac-copy">
-              <CopyButton text={`curl -s -b alice.jar http://127.0.0.1:8000/api/notes/${id ?? 1}`} label="this request as a curl command" />
+              <CopyButton text={asCurl(id ?? 1)} label="this request as curl commands" />
             </span>
             <button type="button" className="ac-send ac-js" onClick={send} disabled={id === null}>
               Send
@@ -168,7 +175,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
         </div>
         <div>
           <div className="ac-bar">
-            <h2>Response</h2>
+            <h3>Response</h3>
             <span className="ac-from">{sent === null ? 'to GET /api/notes' : `to note ${sent}`}</span>
             <span className="ac-status" data-code={status}>
               {answer.status.replace(/^\S+ /, '')}
@@ -187,7 +194,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
       <div className="ac-after">
         <div className="ac-say">
           <div role="status">
-            <h2>{title}</h2>
+            <h3>{title}</h3>
             <p>{text}</p>
           </div>
           <div className="ac-act">
@@ -212,7 +219,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
           ) : null}
         </div>
         <div className="ac-log">
-          <h2>Meanwhile, in access.log</h2>
+          <h3>Meanwhile, in access.log</h3>
           <ol ref={logRef} tabIndex={0} aria-label="Lines the lab wrote to its access log">
             {log.map((e) => (
               <li key={e.key} data-other={e.other || undefined}>
