@@ -160,7 +160,7 @@
 .ac-foot { padding: 36px var(--g) 0; font-size: 17px; color: var(--color-ink-dim); }
 
 @media (max-width: 1000px) {
-  .ac-code .ac-req { padding-right: 4px; font-size: 14px; }
+  .ac-code .ac-req { padding: 0 0 0 calc(var(--g) + 30px); font-size: 14px; }
   .ac-cards { grid-template-columns: repeat(2, 1fr); }
   .ac-cards li:last-child:nth-child(3n + 1) { grid-column: auto; }
   .ac-cards li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -209,4 +209,16 @@
   .ac-shelves li:nth-child(odd) { border-left: 0; }
   .ac-shelves li:nth-last-child(-n + 2) { border-bottom: 0; }
   .ac-shelves a { padding: 20px 14px 22px var(--g); }
+}
+/* Keeps the request on one line on a 360px phone. */
+@media (max-width: 380px) {
+  .ac-code .ac-req, .ac-code > div, .ac-wire > div + div .ac-code > div { padding-left: calc(var(--g) + 22px); }
+  .ac-code .ac-req { font-size: 13px; }
+  .ac-num button { width: 36px; }
+  .ac-num input { width: 38px; }
+  .ac-cards a { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding-inline: 12px; }
+  .ac-cards strong { font-size: 17px; }
+  .ac-shelves strong { font-size: 17px; }
+  .ac-bar { gap: 8px; }
+  .ac-from { font-size: 12px; }
 }

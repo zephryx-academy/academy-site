@@ -37,7 +37,7 @@ export default function Home() {
   }));
 
   const shelves = [
-    { href: '/guides/', name: 'Guides', count: guides.length, what: 'Long lessons with a lab' },
+    { href: '/guides/', name: 'Guides', count: guides.length, what: 'Full lessons, start to finish' },
     { href: '/attacks/', name: 'Attacks', count: getAllAttacks().length, what: 'One step at a time' },
     { href: '/cheatsheets/', name: 'Cheatsheets', count: getCheatsheetCount(), what: 'PDFs for when you forget' },
     { href: '/glossary/', name: 'Glossary', count: GLOSSARY.length, what: 'Words in plain language' },
