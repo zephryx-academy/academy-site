@@ -7,8 +7,10 @@
  *
  * Supported: ## / ### headings, paragraphs, - and 1. lists, fenced code,
  * tables (cells may escape a pipe as \|), one level of `:::kind Title`
- * callouts, and `::scene <id>` on its own line to embed a step-through scene
- * from src/lib/scenes.ts (unknown id throws). Inline: `code`, **bold**, [text](href) where href is a site path
+ * callouts, `::scene <id>` on its own line to embed a step-through scene
+ * from src/lib/scenes.ts (unknown id throws), and a `:::question` block
+ * (prompt, then optional `--cmd` and required `--hint` / `--answer`
+ * sections, then `:::`). Inline: `code`, **bold**, [text](href) where href is a site path
  * or https URL.
  */
 
@@ -30,7 +32,8 @@ export type Block =
   | { type: 'code'; lang: string; code: string }
   | { type: 'table'; head: Inline[][]; rows: Inline[][][] }
   | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] }
-  | { type: 'scene'; id: string };
+  | { type: 'scene'; id: string }
+  | { type: 'question'; prompt: Inline[]; cmd?: string; hint: Inline[]; answer: Inline[] };
 
 const LINK_OK = /^(\/[A-Za-z0-9\-_./#]*|https:\/\/[^\s)]+)$/;
 const INLINE_RE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))/g;
@@ -122,6 +125,42 @@ export function parseGuide(body: string, where: string): Block[] {
           return blocks;
         }
         if (inCallout) throw new Error(`${where}:${i + 1}: callouts cannot be nested.`);
+
+        // question block: prompt, then --cmd / --hint / --answer sections, then :::
+        if (/^:::question\b/.test(line.trim())) {
+          const at = i + 1;
+          i++;
+          const bins: Record<string, string[]> = { prompt: [], cmd: [], hint: [], answer: [] };
+          let cur = 'prompt';
+          while (i < lines.length && lines[i].trim() !== ':::') {
+            const mk = /^--(cmd|hint|answer)\s*$/.exec(lines[i].trim());
+            if (mk) {
+              cur = mk[1];
+            } else {
+              bins[cur].push(lines[i]);
+            }
+            i++;
+          }
+          if (i >= lines.length) throw new Error(`${where}:${at}: unclosed ":::question".`);
+          i++;
+          const joinText = (xs: string[]) => xs.map((s) => s.trim()).filter(Boolean).join(' ');
+          const prompt = joinText(bins.prompt);
+          const hint = joinText(bins.hint);
+          const answer = joinText(bins.answer);
+          const cmd = bins.cmd.join('\n').replace(/^\n+|\n+$/g, '');
+          if (!prompt) throw new Error(`${where}:${at}: a question needs prompt text before the first marker.`);
+          if (!hint) throw new Error(`${where}:${at}: a question needs a "--hint" section.`);
+          if (!answer) throw new Error(`${where}:${at}: a question needs an "--answer" section.`);
+          blocks.push({
+            type: 'question',
+            prompt: parseInline(prompt, where),
+            cmd: cmd || undefined,
+            hint: parseInline(hint, where),
+            answer: parseInline(answer, where),
+          });
+          continue;
+        }
+
         const m = /^:::(\w+)(?:\s+(.+))?$/.exec(line.trim());
         if (!m || !(CALLOUT_KINDS as readonly string[]).includes(m[1])) {
           throw new Error(`${where}:${i + 1}: unknown callout "${line.trim()}".`);
@@ -230,6 +269,7 @@ export function countWords(blocks: Block[]): number {
     else if (b.type === 'list') n += b.items.reduce((s, it) => s + inl(it), 0);
     else if (b.type === 'table') n += [...b.head, ...b.rows.flat()].reduce((s, c) => s + inl(c), 0);
     else if (b.type === 'callout') n += countWords(b.blocks);
+    else if (b.type === 'question') n += inl(b.prompt) + inl(b.hint) + inl(b.answer);
   }
   return n;
 }

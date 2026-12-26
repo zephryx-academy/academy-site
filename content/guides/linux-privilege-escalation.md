@@ -79,6 +79,14 @@ That last command lists only accounts with a real shell, which is your map of wh
 
 One practical note before you dig in: a shell you caught from a reverse connection is often a "dumb" shell with no job control, no arrow keys, and a tendency to die. Stabilise it before you do real work — the [shells and pivoting cheatsheet](/cheatsheets/shells-file-transfer-pivoting.pdf) covers the `python3 pty` upgrade and the `stty` dance. A broken shell will waste more of your time than any enumeration step.
 
+:::question
+You land a shell and `id` shows you are in the `docker` group. Why is that often game over before you even check sudo, SUID or capabilities?
+--hint
+Think about what the `docker` group lets you start, and what you could mount inside the container.
+--answer
+The `docker` group can start a container that mounts the host's `/` and runs as root inside it, so it is effectively root on the host. The `lxd` group is the same. When a group like that shows up in `id`, note it and stop — you are already done.
+:::
+
 ## Step 2: Enumerate by hand
 
 Manual privilege escalation is four questions, asked in order. Each one looks for a different class of mistake. You are not hunting randomly; you are working a checklist, and the win is usually in the first two answers.
@@ -140,6 +148,14 @@ getcap -r / 2>/dev/null
 
 The fourth question is the broad sweep: files and directories you can write that are owned or used by root — a world-writable script a root cron job runs, a writable `/etc/passwd`, a service file you can edit. On this box there is nothing to find, which is the normal result; it is a question you still have to ask, because when it does hit, it is usually a clean root. The cheatsheet lists the exact `find -writable` and cron-inspection commands for this sweep.
 
+:::question
+A SUID-root binary and a `cap_setuid` capability can each hand you root. Which command finds each one, and why will a single command never find both?
+--hint
+They are two different kernel mechanisms, so they need two different tools.
+--answer
+`find / -perm -4000 -type f 2>/dev/null` finds SUID files; `getcap -r / 2>/dev/null` finds capabilities. A capability is not a file-permission bit, so it never appears in a SUID scan. Run both, every time.
+:::
+
 ## Step 3: Abuse the sudo rule
 
 Back to that `sudo -l` answer: `leo` can run `find` as root. The trick is that `find` has an `-exec` flag that runs any command for each file it finds — and if `find` is running as root, so is whatever `-exec` starts. This is the whole idea behind **GTFOBins**, a catalogue of ordinary programs and the one flag each needs to break out into a shell. When you see a binary in `sudo -l`, GTFOBins is the first place you look.
@@ -161,6 +177,14 @@ uid=0(root) gid=0(root) groups=0(root)
 ```
 
 That is a full `uid=0` root shell — not a borrowed privilege, the real thing. The lesson generalises: a sudo rule is only as safe as the program it names. `find`, `vim`, `less`, `awk`, `tar`, `python` and dozens more can all spawn a shell, so `NOPASSWD` on any of them is `NOPASSWD` on root.
+
+:::question
+Your `sudo -l` says you may run `/usr/bin/tar` as root with no password. Turn that one line into a root shell.
+--hint
+`tar` has an option that runs a command of your choice mid-archive. Look it up on GTFOBins under "checkpoint".
+--answer
+`sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh`. The `--checkpoint-action` runs your command as root. The lesson generalises to `find`, `vim`, `awk` and the rest: every program in `sudo -l` is worth one look on GTFOBins.
+:::
 
 ## Step 4: Abuse the SUID binary
 
@@ -188,6 +212,16 @@ uid=30033(leo) gid=30033(leo) euid=0(root) groups=30033(leo)
 
 Now `euid=0(root)`. The real UID is still `leo`, but the *effective* UID is root, and effective is what the kernel checks for permission. From that shell you can read `/etc/shadow`, write anywhere, or call `setuid(0)` to make it a clean `uid=0`. The takeaway: when a SUID exploit "doesn't work," the `-p` flag is the first thing to try, and `euid` is the field to read, not `uid`.
 
+:::question
+You run the SUID-root binary below and it spawns a shell. Predict what `id` prints — and name the one flag that changes the answer.
+--cmd
+/opt/tools/pfind . -maxdepth 0 -exec /bin/sh -c id \;
+--hint
+A shell resets its effective UID back to your real UID on startup, unless you tell it not to.
+--answer
+It prints `uid=30033(leo) gid=30033(leo) groups=30033(leo)` — still you. Add `-p` (`/bin/sh -p -c id`) and `euid=0(root)` appears. With a SUID binary, read `euid`, not `uid`, and reach for `-p` first when a shell seems to "drop" root.
+:::
+
 ## Step 5: Abuse the capability
 
 The capability on `/opt/tools/pcap` is `cap_setuid` — perl is allowed to change its UID to anything. So tell it to become root, then run a command.
@@ -201,6 +235,14 @@ uid=0(root) gid=30033(leo) groups=30033(leo)
 ```
 
 `uid=0(root)`. Note the group is still `leo`: `cap_setuid` changes the user, not the group, which is a reminder that capabilities are narrow by design — this one grants exactly the UID change and nothing else, which happens to be all you need. The same capability on `python3` is the more common sighting in the wild (`python3 -c 'import os; os.setuid(0); os.system("/bin/sh")'`), but the principle is identical: a capability is a labelled piece of root, and `cap_setuid`, `cap_setgid` and `cap_dac_override` each hand you a clean path up.
+
+:::question
+The capability path gave you `uid=0(root)` but your group stayed `leo`. If a task also needed you to become group 0, what would the box have to grant, and why is `cap_setuid` not enough on its own?
+--hint
+There is a sibling capability for the group side of the same idea.
+--answer
+It would need `cap_setgid` (and the program would call `setgid(0)`). `cap_setuid` is exactly one power — change the UID — and nothing else, which is the whole point of capabilities: they are narrow. Here the root UID was all you needed, so it did not matter.
+:::
 
 :::detection What a defender sees
 This is the half of the job your SOC shift pays for: knowing which of the three paths above a defender could actually catch, and which sail past default logging.
@@ -218,6 +260,14 @@ Now the uncomfortable part. Re-read the whole sudo log after running Steps 4 and
 Catching those needs execve-level auditing — the Linux audit daemon (`auditd`) with a rule on the `execve` syscall, or Sysmon for Linux. This lab box runs neither, so there is no line to show you here, and that gap is the point: if you only watch auth logs, SUID and capability abuse are invisible. In [stage 05](/roadmap/#stage-05) you write the rule that closes the gap. Mapped to MITRE ATT&CK, all three paths are **T1548 — Abuse Elevation Control Mechanism**.
 :::
 
+:::question
+You ran all three escalations, but only one appears in the sudo log. Which one, and why do the other two leave it empty?
+--hint
+Only one of the three paths actually calls `sudo`.
+--answer
+Only the sudo-rule path (Step 3) — sudo logs every command it runs. The SUID and capability escalations never touch sudo, and Linux does not record every program execution by default, so they leave no trace in the auth log and need execve auditing (`auditd` or Sysmon for Linux) instead. All three map to ATT&CK **T1548**.
+:::
+
 ## Step 6: Fix every path
 
 Breaking it is half the loop; proving the fix is the other half. Each weakness has a precise fix, and each is an instance of least privilege — give an account exactly what it needs and nothing wider.
@@ -227,6 +277,14 @@ Breaking it is half the loop; proving the fix is the other half. Each weakness h
 - **The capability.** Remove it with `sudo setcap -r /opt/tools/pcap`, then re-run `getcap -r / 2>/dev/null` and confirm it is gone.
 
 Retesting means proving the original hole is closed, not just that your exact command stopped working. After each fix, run the full enumeration from Step 2 again as `leo` and confirm the box gives you nothing.
+
+:::question
+You run `chmod -s` on the SUID binary to fix it. How do you prove it is fixed, instead of assuming it?
+--hint
+Retesting means proving the hole is closed, not just that one command stopped working.
+--answer
+Re-run the enumeration — `find / -perm -4000 -type f` — and confirm the binary has dropped off the SUID list, then run the exploit again and confirm you stay your own user. Proving the whole class of bug is gone is the retest; a payload that merely stopped firing is not.
+:::
 
 ## Step 7: Only now, reach for the scripts
 
