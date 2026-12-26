@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import HomeLab from '@/components/HomeLab';
-import PageSignal from '@/components/PageSignal';
 import StageArt from '@/components/StageArt';
 import StageCards from '@/components/StageCards';
+import StageStairs from '@/components/StageStairs';
 import { getAllAttacks } from '@/lib/attacks';
 import { getCheatsheetCount } from '@/lib/cheatsheets';
 import { GLOSSARY } from '@/lib/glossary';
@@ -47,20 +47,22 @@ export default function Home() {
   return (
     <div className="ac">
       <section className="ac-hero" aria-labelledby="hero">
-        <PageSignal steps={stages.length} caption={`One step up for each of the ${stages.length} stages`} />
-        <h1 id="hero">Learn to hack. Then learn to catch it.</h1>
-        <p>
-          A free cybersecurity academy. Hands-on lessons in order, taught from the attacker&rsquo;s side and the
-          defender&rsquo;s. No account needed.
-        </p>
-        <div className="ac-act">
-          <Link href={`/guides/${first.slug}/`} className="ac-go">
-            Start the first lesson
-          </Link>
-          <Link href="/roadmap/" className="ac-link">
-            I know the basics
-          </Link>
+        <div>
+          <h1 id="hero">Learn to hack. Then learn to catch it.</h1>
+          <p>
+            A free cybersecurity academy. Hands-on lessons in order, taught from the attacker&rsquo;s side and the
+            defender&rsquo;s. No account needed.
+          </p>
+          <div className="ac-act">
+            <Link href={`/guides/${first.slug}/`} className="ac-go">
+              Start the first lesson
+            </Link>
+            <Link href="/roadmap/" className="ac-link">
+              I know the basics
+            </Link>
+          </div>
         </div>
+        <StageStairs stages={stages.map(({ n, title, has }) => ({ n, title, has }))} />
       </section>
 
       <section className="ac-how" aria-labelledby="how">

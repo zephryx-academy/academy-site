@@ -74,11 +74,25 @@
 .ac-lab:not([data-ready]) .ac-js { visibility: hidden; }
 
 /* home: hero, stages, shelves */
-.ac-hero { position: relative; overflow: hidden; padding: clamp(48px, 6vw, 92px) var(--g) clamp(44px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
-.ac-hero > :not(.pg-sig) { position: relative; }
-.ac-hero h1 { max-width: 12ch; }
-.ac-hero > p { margin: 26px 0 28px; max-width: 44ch; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.6; color: var(--color-ink-dim); }
+.ac-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; border-bottom: 1px solid var(--color-line); }
+.ac-hero > div { padding: clamp(40px, 4.6vw, 76px) 24px clamp(40px, 4.4vw, 68px) var(--g); }
+.ac-hero h1 { font-size: clamp(38px, 4.9vw, 78px); line-height: 1; }
+.ac-hero > div > p { margin: 24px 0 26px; max-width: 42ch; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.6; color: var(--color-ink-dim); }
 .ac-hero .ac-go { font-size: 16px; padding: 13px 22px; }
+/* Stage 00 at the bottom, each step one further in. */
+.ac-stairs { --step: clamp(8px, 1.7vw, 30px); display: flex; flex-direction: column-reverse; align-self: stretch; justify-content: center; padding: 36px 0 36px clamp(16px, 2vw, 32px); background: var(--color-abyss); border-left: 1px solid var(--color-line); }
+.ac-stairs li { margin-left: calc(var(--i) * var(--step)); border-left: clamp(8px, 1vw, 14px) solid var(--color-ink-faint); border-top: 1px solid var(--color-line); }
+.ac-stairs li:last-child { border-top: 0; }
+.ac-stairs a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; padding: 14px var(--g) 14px 18px; }
+.ac-stairs a:hover { background: var(--color-elevated); }
+.ac-stairs strong { font: 700 clamp(16px, 1.3vw, 20px)/1.35 var(--font-mono); letter-spacing: -0.02em; }
+.ac-stairs i { margin-right: 6px; font-style: normal; color: var(--color-ink-dim); }
+.ac-stairs small { font: 500 15px/1.5 var(--font-mono); color: var(--color-ink-dim); }
+.ac-stairs [data-state='now'] { border-left-color: var(--color-red-core); }
+.ac-stairs [data-state='now'] :is(i, small) { color: var(--color-red-blood); }
+.ac-stairs [data-state='now'] small { font-weight: 700; }
+.ac-stairs [data-state='done'] { border-left-color: var(--color-signal); }
+.ac-stairs [data-state='done'] :is(i, small) { color: var(--color-signal); }
 .ac-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); border-bottom: 1px solid var(--color-line); background: var(--color-abyss); }
 .ac-how h2 { padding: 28px 20px 30px var(--g); font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
 .ac-how ol { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -185,7 +199,11 @@
   .ac-panel h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ac-panel > p:first-of-type { margin-top: 0; }
 }
-@media (max-width: 899px) { .ac-hero { padding-top: 172px; } }
+@media (max-width: 999px) {
+  .ac-hero { grid-template-columns: minmax(0, 1fr); }
+  .ac-hero > div { padding: 36px var(--g) 36px; }
+  .ac-stairs { border-left: 0; border-top: 1px solid var(--color-line); padding-block: 22px; }
+}
 @media (max-width: 800px) {
   .ac-how h2 { padding-bottom: 14px; }
   .ac-how ol { grid-template-columns: 1fr 1fr; }

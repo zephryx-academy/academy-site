@@ -114,6 +114,11 @@ this site has. Build a new page from `Hero` and `Row` in `src/components/Page.ts
 - **The signal climbs: one step up for each entry in `STAGES`**, then it starts
   again. A guide or an attack climbs only to its own stage. The caption is worked
   out from the same list, so keep it that way. The 404 has only noise.
+- **The home page opens with the site's own job, not the signal** (the owner's call,
+  December 2026: with one big signal on each, the sites looked alike). Here it is
+  the stages as stairs (`StageStairs.tsx`), first one at the bottom, with this
+  browser's progress. Inner pages keep the signal, small enough that the lessons
+  under it are in view.
 - It moves for a few seconds and then stops, so it needs no pause button.
 - Noise is grey and only signal is red. Red is for buttons and small accents, not
   whole sections, and the text on a red button is white.

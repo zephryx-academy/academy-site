@@ -6,7 +6,7 @@
 
 .pg { padding-top: 64px; font-size: 17px; line-height: 1.65; }
 .pg :is(h1, h2, h3) { font-family: var(--font-mono); text-wrap: balance; }
-.pg h1 { font-size: clamp(min(44px, 11vw), 7.3vw, 116px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
+.pg h1 { font-size: clamp(min(40px, 10.5vw), 5.4vw, 84px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
 .pg h2 { font-size: clamp(26px, 2.7vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
 .pg h3 { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
 .pg p { max-width: 64ch; color: var(--color-ink-dim); }
@@ -14,7 +14,7 @@
 .pg a.pg-in { text-decoration: none; color: var(--color-ink); border-bottom: 1px solid var(--color-red-blood); }
 .pg a.pg-in:hover { color: var(--color-red-blood); }
 
-.pg-hero { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 120px) var(--page-g) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
+.pg-hero { position: relative; overflow: hidden; padding: clamp(40px, 4.4vw, 68px) var(--page-g) clamp(36px, 3.8vw, 58px); border-bottom: 1px solid var(--color-line); }
 .pg .pg-lede { max-width: 46ch; margin-top: 26px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.55; }
 
 /* One signal from the home page's band, beside the title. It fades out towards the text. */
@@ -70,9 +70,9 @@
 @media (max-width: 899px) {
   .pg-row { grid-template-columns: minmax(0, 1fr); }
   .pg-row > header h2 { position: static; }
-  .pg-sig { inset: 0 0 auto; width: 100%; height: 150px; mask-image: linear-gradient(#000 60%, transparent); }
-  .pg-hero:has(> .pg-sig) { padding-top: 184px; }
-  :is(.pg, .ac) .pg-sig p { bottom: 34px; font-size: 13px; }
+  .pg-sig { inset: 0 0 auto; width: 100%; height: 100px; mask-image: linear-gradient(#000 60%, transparent); }
+  .pg-hero:has(> .pg-sig) { padding-top: 126px; }
+  :is(.pg, .ac) .pg-sig p { bottom: 22px; font-size: 13px; }
 }
 @media (max-width: 639px) {
   .pg-list:not(.pg-list--num) > li { grid-template-columns: minmax(0, 1fr); }
