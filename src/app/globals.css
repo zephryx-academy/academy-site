@@ -15,7 +15,7 @@
   --color-line-hot: #3a1520;
 
   --color-red-blood: #ff2d4b;
-  --color-red-core: #ec1a40;
+  --color-red-core: #e0183c;
   --color-red-deep: #8f0d24;
   --color-red-ash: #4a0a17;
 
@@ -120,17 +120,5 @@
   }
 }
 
-@layer components {
-  .panel {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-line);
-  }
-
-  .clip-corner {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-  }
-
-  .clip-tab {
-    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
-  }
-}
+/* Pages run edge to edge, so the bar, the footer and every page use the same gutter. */
+:root { --page-g: clamp(20px, 3.5vw, 56px); }

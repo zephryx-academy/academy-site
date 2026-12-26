@@ -31,9 +31,9 @@ export default function CopyButton({ text, label = 'copy' }: { text: string; lab
       type="button"
       onClick={onClick}
       aria-label={state === 'ok' ? 'Copied' : state === 'fail' ? 'Copy failed, select the text manually' : `Copy ${label}`}
-      className="border border-line bg-void/70 px-2.5 py-1 font-mono text-[11px] text-ink-faint transition-colors hover:border-red-deep/60 hover:text-red-blood"
+      className="min-h-9 shrink-0 cursor-pointer border border-line px-3 py-1 font-mono text-[14px] text-ink transition-colors hover:border-ink-faint"
     >
-      {state === 'ok' ? 'copied' : state === 'fail' ? 'press ctrl+c' : 'copy'}
+      {state === 'ok' ? 'Copied' : state === 'fail' ? 'Press Ctrl+C' : 'Copy'}
     </button>
   );
 }

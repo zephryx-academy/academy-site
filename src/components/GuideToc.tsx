@@ -11,11 +11,11 @@ export default function GuideToc({ toc }: { toc: { id: string; text: string }[] 
   if (toc.length < 2) return null;
 
   return (
-    <nav aria-label="On this page" className="sticky top-16 z-40 mt-8 lg:hidden">
+    <nav aria-label="On this page" className="sticky top-16 z-40 mb-10 lg:hidden">
       <details className="group relative border border-line bg-surface">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 font-mono text-[13px] text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 font-mono text-[15px] text-ink [&::-webkit-details-marker]:hidden">
           <span>
-            On this page <span className="text-ink-dim">· {toc.length} sections</span>
+            On this page <span className="text-ink-dim">({toc.length} sections)</span>
           </span>
           <span aria-hidden className="text-red-blood transition-transform group-open:rotate-45">
             +
@@ -27,7 +27,7 @@ export default function GuideToc({ toc }: { toc: { id: string; text: string }[] 
               <a
                 href={`#${h.id}`}
                 onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}
-                className="flex min-h-11 items-center px-4 py-2 text-[14px] leading-snug text-ink-dim hover:text-red-blood"
+                className="flex min-h-11 items-center px-4 py-2 text-[16px] leading-snug text-ink-dim hover:text-ink"
               >
                 {h.text}
               </a>

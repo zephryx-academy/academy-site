@@ -54,9 +54,9 @@ export default function GuideRail({ toc }: { toc: { id: string; text: string }[]
   }, [toc]);
 
   return (
-    <nav aria-label="On this page" className="sticky top-24">
-      <p className="font-mono text-[10.5px] tracking-[0.22em] text-ink-faint">ON THIS PAGE</p>
-      <ol className="mt-4 space-y-2.5 border-l border-line pl-4 text-[13px] leading-snug">
+    <nav aria-label="On this page" className="sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto pl-0.5">
+      <h2 style={{ fontSize: 17, letterSpacing: '-0.02em' }}>On this page</h2>
+      <ol className="mt-4 space-y-3 border-l-2 border-line pl-4 font-mono text-[15px] leading-snug">
         {toc.map((h) => {
           const on = h.id === active;
           return (
@@ -64,13 +64,13 @@ export default function GuideRail({ toc }: { toc: { id: string; text: string }[]
               {on ? (
                 <span
                   aria-hidden
-                  className="absolute -left-4 top-0 h-full w-px bg-red-blood"
+                  className="absolute -left-[18px] top-0 h-full w-0.5 bg-red-blood"
                 />
               ) : null}
               <a
                 href={`#${h.id}`}
                 aria-current={on ? 'location' : undefined}
-                className={`transition-colors ${on ? 'text-red-blood' : 'text-ink-dim hover:text-red-blood'}`}
+                className={`transition-colors ${on ? 'font-semibold text-ink' : 'text-ink-dim hover:text-ink'}`}
               >
                 {h.text}
               </a>

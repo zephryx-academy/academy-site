@@ -105,14 +105,27 @@ this is, the stages, a lab to try, then the shelves. Both pages use `src/app/aca
 - Without JavaScript every stage is open and the lab hides its buttons.
 - No points, ranks or leaderboards: they would need accounts.
 
-## Visual tone: premium, not a terminal emulator
+## The design: the Academy signal
 
-The dark base + red accent + monospace kicker labels are the brand and stay.
-What doesn't belong is anything that reads as a literal terminal widget —
-fake shell prompts (`$ ./cmd`), traffic-light window chrome, blinking
-cursors standing in for a console. The old waitlist form had exactly that
-(a fake `zephryx@academy — ./enroll` title bar); it's gone with the form.
-Keep the technical identity in typography and structure, not in cosplay.
+The same frame as `zephryx.in` (type, gutter, bar, footer, rows, buttons). Inner
+pages use `src/app/pages.css`: prefix `pg-` is the shared part, `st-` is what only
+this site has. Build a new page from `Hero` and `Row` in `src/components/Page.tsx`.
+
+- **The signal climbs: one step up for each entry in `STAGES`**, then it starts
+  again. A guide or an attack climbs only to its own stage. The caption is worked
+  out from the same list, so keep it that way. The 404 has only noise.
+- **The home page opens with the site's own job, not the signal** (the owner's call,
+  December 2026: with one big signal on each, the sites looked alike). Here it is
+  the stages as stairs (`StageStairs.tsx`), first one at the bottom, with this
+  browser's progress. Inner pages keep the signal, small enough that the lessons
+  under it are in view.
+- It moves for a few seconds and then stops, so it needs no pause button.
+- Noise is grey and only signal is red. Red is for buttons and small accents, not
+  whole sections, and the text on a red button is white.
+- Every surface follows the theme, except the lab's log strip, which flips on purpose.
+- No `$` prompts, window dots, blinking cursors, glow, clipped corners or spaced-out
+  capital labels. Keep the technical identity in type and structure.
+- `ServerAnswer` on the 404 prints the status and headers it really got.
 
 ## Other things worth knowing
 

@@ -8,9 +8,9 @@ import CopyButton from './CopyButton';
 import StepScene from './StepScene';
 
 const CALLOUT_STYLE = {
-  detection: { label: 'DEFENDER VIEW', box: 'border-signal/40 bg-signal/5', tag: 'text-signal' },
-  warning: { label: 'SCOPE / SAFETY', box: 'border-warn/40 bg-warn/5', tag: 'text-warn' },
-  lab: { label: 'LAB', box: 'border-line bg-surface', tag: 'text-ink-dim' },
+  detection: { label: 'What the defender sees', box: 'border-l-signal bg-abyss' },
+  warning: { label: 'Stay in scope', box: 'border-l-warn bg-abyss' },
+  lab: { label: 'Lab', box: 'border-l-ink-faint bg-abyss' },
 } as const;
 
 
@@ -57,7 +57,7 @@ function linkGlossary(text: string, keyBase: string): React.ReactNode {
         key={`${keyBase}-${m.index}`}
         href={`/glossary/#${hit.slug}`}
         title={hit.def}
-        className="cursor-help border-b border-dotted border-ink-faint/70 text-ink underline-offset-4 transition-colors hover:border-red-blood hover:text-red-blood"
+        className="st-term"
       >
         {m[0]}
       </Link>,
@@ -75,7 +75,7 @@ export function Inlines({ items }: { items: Inline[] }) {
       {items.map((x, i) => {
         if (x.t === 'code') {
           return (
-            <code key={i} className="border border-line bg-void/70 px-1.5 py-0.5 font-mono text-[0.85em] text-ink [font-variant-ligatures:none] [overflow-wrap:anywhere]">
+            <code key={i} className="border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.87em] text-ink [font-variant-ligatures:none] [overflow-wrap:anywhere]">
               {x.v}
             </code>
           );
@@ -92,12 +92,11 @@ export function Inlines({ items }: { items: Inline[] }) {
               href={x.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-red-blood underline-offset-2 hover:underline"
             >
               {x.v}
             </a>
           ) : (
-            <Link key={i} href={x.href} className="text-red-blood underline-offset-2 hover:underline">
+            <Link key={i} href={x.href}>
               {x.v}
             </Link>
           );
@@ -118,18 +117,18 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               <h2
                 key={i}
                 id={b.id}
-                className="mt-14 scroll-mt-36 lg:scroll-mt-28 font-mono text-2xl font-bold tracking-tight text-ink first:mt-0"
+                className="mt-16 scroll-mt-36 lg:scroll-mt-24"
               >
                 {b.text}
               </h2>
             ) : (
-              <h3 key={i} id={b.id} className="mt-9 scroll-mt-36 lg:scroll-mt-28 font-mono text-lg font-semibold text-ink">
+              <h3 key={i} id={b.id} className="mt-10 scroll-mt-36 lg:scroll-mt-24">
                 {b.text}
               </h3>
             );
           case 'p':
             return (
-              <p key={i} className="mt-4 text-[15px] leading-[1.8] text-ink-dim">
+              <p key={i} className="mt-4">
                 <Inlines items={b.inline} />
               </p>
             );
@@ -138,7 +137,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             return (
               <Tag
                 key={i}
-                className={`mt-4 space-y-2 pl-5 text-[15px] leading-[1.75] text-ink-dim ${
+                className={`mt-4 space-y-2 pl-6 text-ink-dim ${
                   b.ordered ? 'list-decimal' : 'list-disc'
                 } marker:text-red-blood`}
               >
@@ -152,23 +151,23 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           }
           case 'code':
             return (
-              <div key={i} className="mt-5 border border-line bg-void/80">
-                <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
-                  <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
-                    {(b.lang || 'text').toUpperCase()}
+              <div key={i} className="mt-5 border border-line bg-abyss">
+                <div className="flex items-center justify-between border-b border-line py-1.5 pl-4 pr-2">
+                  <span className="font-mono text-[14px] text-ink-dim">
+                    {b.lang || 'text'}
                   </span>
                   <CopyButton text={b.code} />
                 </div>
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
+                <pre className="overflow-x-auto p-4 font-mono text-[15px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
                   <code>{b.code}</code>
                 </pre>
               </div>
             );
           case 'table':
             return (
-              <div key={i} className="mt-5 overflow-x-auto border border-line">
-                <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
-                  <thead className="bg-elevated font-mono text-[11px] tracking-wider text-ink-faint">
+              <div key={i} className="mt-5 overflow-x-auto border border-line" tabIndex={0} role="group" aria-label="Table">
+                <table className="w-full min-w-[32rem] border-collapse text-left text-[16px] leading-relaxed">
+                  <thead className="bg-abyss font-mono text-[15px] text-ink-dim">
                     <tr>
                       {b.head.map((c, j) => (
                         <th key={j} scope="col" className="px-4 py-2.5 font-medium">
@@ -193,12 +192,49 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'scene':
             return <StepScene key={i} scene={SCENES[b.id]} />;
+          case 'question':
+            // Reveal is a native <details>, so hint and answer open and close
+            // with no JavaScript, no account, and full keyboard support.
+            return (
+              <section key={i} className="mt-7 border border-line border-l-[3px] border-l-red-core bg-abyss p-6">
+                <p className="flex items-center gap-2.5 font-mono text-[15px]">
+                  <span className="inline-block h-[7px] w-[7px] bg-red-core" aria-hidden />
+                  Check yourself
+                </p>
+                <p className="mt-3 text-[18px] font-semibold leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+                  <Inlines items={b.prompt} />
+                </p>
+                {b.cmd ? (
+                  <pre className="mt-4 overflow-x-auto border border-line bg-abyss p-3 font-mono text-[15px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
+                    <code>{b.cmd}</code>
+                  </pre>
+                ) : null}
+                <details className="group mt-4">
+                  <summary className="inline-flex w-fit cursor-pointer select-none list-none border border-ink-faint min-h-11 items-center px-4 py-2 font-mono text-[15px] text-ink marker:content-none hover:border-ink group-open:border-warn [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Show hint</span>
+                    <span className="hidden group-open:inline">Hide hint</span>
+                  </summary>
+                  <div className="mt-3 border border-line border-l-[3px] border-l-warn p-4 text-ink-dim">
+                    <Inlines items={b.hint} />
+                  </div>
+                </details>
+                <details className="group mt-3">
+                  <summary className="inline-flex w-fit cursor-pointer select-none list-none border border-ink-faint min-h-11 items-center px-4 py-2 font-mono text-[15px] text-ink marker:content-none hover:border-ink group-open:border-signal [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Show answer</span>
+                    <span className="hidden group-open:inline">Hide answer</span>
+                  </summary>
+                  <div className="mt-3 border border-line border-l-[3px] border-l-signal p-4 text-ink-dim">
+                    <Inlines items={b.answer} />
+                  </div>
+                </details>
+              </section>
+            );
           case 'callout': {
             const s = CALLOUT_STYLE[b.kind];
             return (
-              <aside key={i} className={`mt-7 border p-5 ${s.box}`}>
-                <p className={`font-mono text-[10.5px] tracking-[0.24em] ${s.tag}`}>{s.label}</p>
-                {b.title ? <p className="mt-1.5 font-mono text-sm font-semibold text-ink">{b.title}</p> : null}
+              <aside key={i} className={`mt-8 border border-l-[3px] border-line p-6 ${s.box}`}>
+                <p className="font-mono text-[15px]">{s.label}</p>
+                {b.title ? <p className="mt-1 font-mono text-[18px] font-bold leading-snug text-ink" style={{ color: 'var(--color-ink)' }}>{b.title}</p> : null}
                 <div className="[&>*:first-child]:mt-3">
                   <Blocks blocks={b.blocks} />
                 </div>
@@ -215,7 +251,7 @@ export default function GuideBody({ blocks }: { blocks: Block[] }) {
   // One guide renders at a time in the static export; reset the per-guide state.
   glossSeen.clear();
   return (
-    <div>
+    <div className="st-text">
       <Blocks blocks={blocks} />
     </div>
   );

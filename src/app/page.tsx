@@ -2,6 +2,7 @@ import Link from 'next/link';
 import HomeLab from '@/components/HomeLab';
 import StageArt from '@/components/StageArt';
 import StageCards from '@/components/StageCards';
+import StageStairs from '@/components/StageStairs';
 import { getAllAttacks } from '@/lib/attacks';
 import { getCheatsheetCount } from '@/lib/cheatsheets';
 import { GLOSSARY } from '@/lib/glossary';
@@ -61,17 +62,19 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <div className="ac-how">
-          <h2>How you learn here</h2>
-          <ol>
-            {HOW.map((step, i) => (
-              <li key={step}>
-                <b aria-hidden>{i + 1}</b>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </div>
+        <StageStairs stages={stages.map(({ n, title, has }) => ({ n, title, has }))} />
+      </section>
+
+      <section className="ac-how" aria-labelledby="how">
+        <h2 id="how">How you learn here</h2>
+        <ol>
+          {HOW.map((step, i) => (
+            <li key={step}>
+              <b aria-hidden>{i + 1}</b>
+              {step}
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="ac-sec" aria-labelledby="stages">

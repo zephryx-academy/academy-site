@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import GuideBody from '@/components/GuideBody';
 import GuideToc from '@/components/GuideToc';
 import GuideRail from '@/components/GuideRail';
+import { Hero } from '@/components/Page';
 import ProgressToggle from '@/components/ProgressToggle';
 import { getAllCheatsheets } from '@/lib/cheatsheets';
 import { formatDate } from '@/lib/format';
@@ -59,101 +60,69 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-28 pb-20 sm:px-8">
+    <div className="pg">
       <script
         type="application/ld+json"
         // Escape "<" so content can never close the script element.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
       />
 
-      <nav aria-label="Breadcrumb" className="font-mono text-xs text-ink-faint">
-        <Link href="/guides/" className="hover:text-red-blood">guides</Link>
-        <span aria-hidden> / </span>
-        <span className="text-ink-dim">{guide.slug}</span>
-      </nav>
+      <Hero title={guide.title} stage={guide.stage} article>
+        <p className="pg-lede">{guide.summary}</p>
+        <p className="st-meta">
+          <Link href="/guides/" className="pg-in">
+            All guides
+          </Link>
+          , stage {guide.stage}, {guide.level.toLowerCase()}, about {guide.minutes} min, {formatDate(guide.date)}
+        </p>
+      </Hero>
 
-      <header className="mt-6 max-w-3xl">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.15em]">
-          <span className="border border-line px-2 py-0.5 text-ink-dim">STAGE {guide.stage}</span>
-          <span className="border border-line px-2 py-0.5 text-ink-dim">{guide.level.toUpperCase()}</span>
-          <span className="border border-line px-2 py-0.5 text-ink-dim">~{guide.minutes} MIN READ</span>
-        </div>
-        <h1 className="mt-4 font-mono text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
-          {guide.title}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-ink-dim">{guide.summary}</p>
-        <p className="mt-3 font-mono text-[11px] text-ink-faint">Published {formatDate(guide.date)}</p>
-      </header>
+      <div className="st-body">
+        <GuideToc toc={toc.map(({ id, text }) => ({ id, text }))} />
+        <aside className="hidden lg:block">
+          <GuideRail toc={toc.map(({ id, text }) => ({ id, text }))} />
+        </aside>
 
-      <GuideToc toc={toc.map(({ id, text }) => ({ id, text }))} />
-
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,44rem)_14rem]">
         <article>
           <GuideBody blocks={guide.blocks} />
 
-          <footer className="mt-16 border-t border-line pt-8">
+          <footer className="mt-16 border-t border-line pt-9">
             <ProgressToggle
               id={`g:${guide.slug}`}
               doneLabel="Guide marked as done"
               todoLabel="Mark this guide as done"
             />
-            <p className="mt-3 font-mono text-[11px] text-ink-faint">
-              Saved in this browser only. Nothing is sent anywhere.
-            </p>
+            <p className="mt-3 text-[15px]">Saved in this browser only. Nothing is sent anywhere.</p>
 
             {prev || next ? (
-              <nav aria-label="Guide navigation" className="mt-8 grid gap-3 sm:grid-cols-2">
+              <nav aria-label="Guide navigation" className="st-next">
                 {prev ? (
-                  <Link
-                    href={`/guides/${prev.slug}/`}
-                    className="panel clip-corner group flex flex-col p-4 transition-colors hover:border-red-deep/60"
-                  >
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
-                      <span aria-hidden>←</span> PREVIOUS · STAGE {prev.stage}
-                    </span>
-                    <span className="mt-1.5 font-mono text-sm leading-snug text-ink group-hover:text-red-blood">
-                      {shortTitle(prev)}
-                    </span>
+                  <Link href={`/guides/${prev.slug}/`}>
+                    <span>Previous, stage {prev.stage}</span>
+                    {shortTitle(prev)}
                   </Link>
-                ) : (
-                  <span className="hidden sm:block" aria-hidden />
-                )}
+                ) : null}
                 {next ? (
-                  <Link
-                    href={`/guides/${next.slug}/`}
-                    className="panel clip-corner group flex flex-col p-4 transition-colors hover:border-red-deep/60 sm:items-end sm:text-right"
-                  >
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
-                      NEXT · STAGE {next.stage} <span aria-hidden>→</span>
-                    </span>
-                    <span className="mt-1.5 font-mono text-sm leading-snug text-ink group-hover:text-red-blood">
-                      {shortTitle(next)}
-                    </span>
+                  <Link href={`/guides/${next.slug}/`}>
+                    <span>Next, stage {next.stage}</span>
+                    {shortTitle(next)}
                   </Link>
                 ) : null}
               </nav>
             ) : null}
 
-            <ul className="mt-8 space-y-2 font-mono text-sm">
+            <p className="mt-9 flex flex-wrap gap-x-7 gap-y-3">
               {sheet ? (
-                <li>
-                  <a href={`/cheatsheets/${sheet.file}`} target="_blank" rel="noopener noreferrer" className="text-red-blood hover:underline">
-                    Keep the cheatsheet open: {sheet.title} ↗
-                  </a>
-                </li>
+                <a href={`/cheatsheets/${sheet.file}`} target="_blank" rel="noopener noreferrer" className="pg-in">
+                  Cheatsheet PDF: {sheet.title}
+                </a>
               ) : null}
-              <li>
-                <Link href="/roadmap/" className="text-red-blood hover:underline">
-                  Back to the roadmap →
-                </Link>
-              </li>
-            </ul>
+              <Link href="/roadmap/" className="pg-in">
+                Back to the roadmap
+              </Link>
+            </p>
           </footer>
         </article>
-
-        <aside className="hidden lg:block">
-          <GuideRail toc={toc.map(({ id, text }) => ({ id, text }))} />
-        </aside>
       </div>
     </div>
   );
