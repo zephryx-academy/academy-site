@@ -193,6 +193,43 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'scene':
             return <StepScene key={i} scene={SCENES[b.id]} />;
+          case 'question':
+            // Reveal is a native <details>, so hint and answer open and close
+            // with no JavaScript, no account, and full keyboard support.
+            return (
+              <section key={i} className="mt-7 border border-line border-l-[3px] border-l-red-core bg-abyss p-6">
+                <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-faint">
+                  <span className="inline-block h-[7px] w-[7px] bg-red-core" aria-hidden />
+                  CHECK YOURSELF
+                </p>
+                <p className="mt-3 text-[17px] font-semibold leading-relaxed text-ink">
+                  <Inlines items={b.prompt} />
+                </p>
+                {b.cmd ? (
+                  <pre className="mt-4 overflow-x-auto border border-line bg-void/80 p-3 font-mono text-[13px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
+                    <code>{b.cmd}</code>
+                  </pre>
+                ) : null}
+                <details className="group mt-4">
+                  <summary className="inline-flex w-fit cursor-pointer select-none list-none border border-ink-faint px-4 py-2 font-mono text-[13px] text-ink marker:content-none hover:border-ink group-open:border-warn group-open:text-warn [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Show hint</span>
+                    <span className="hidden group-open:inline">Hide hint</span>
+                  </summary>
+                  <div className="mt-3 border border-line border-l-[3px] border-l-warn p-4 text-[15px] leading-[1.7] text-ink-dim">
+                    <Inlines items={b.hint} />
+                  </div>
+                </details>
+                <details className="group mt-3">
+                  <summary className="inline-flex w-fit cursor-pointer select-none list-none border border-ink-faint px-4 py-2 font-mono text-[13px] text-ink marker:content-none hover:border-ink group-open:border-signal group-open:text-signal [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Show answer</span>
+                    <span className="hidden group-open:inline">Hide answer</span>
+                  </summary>
+                  <div className="mt-3 border border-line border-l-[3px] border-l-signal p-4 text-[15px] leading-[1.7] text-ink-dim">
+                    <Inlines items={b.answer} />
+                  </div>
+                </details>
+              </section>
+            );
           case 'callout': {
             const s = CALLOUT_STYLE[b.kind];
             return (
