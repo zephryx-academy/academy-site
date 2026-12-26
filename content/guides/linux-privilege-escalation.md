@@ -84,7 +84,7 @@ You land a shell and `id` shows you are in the `docker` group. Why is that often
 --hint
 Think about what the `docker` group lets you start, and what you could mount inside the container.
 --answer
-The `docker` group can start a container that mounts the host's `/` and runs as root inside it, so it is effectively root on the host. The `lxd` group is the same. When a group like that shows up in `id`, note it and stop — you are already done.
+The `docker` (or `lxd`) group can mount the host's `/` inside a container and run as root there — root on the box. Note it and stop.
 :::
 
 ## Step 2: Enumerate by hand
@@ -153,7 +153,7 @@ A SUID-root binary and a `cap_setuid` capability can each hand you root. Which c
 --hint
 They are two different kernel mechanisms, so they need two different tools.
 --answer
-`find / -perm -4000 -type f 2>/dev/null` finds SUID files; `getcap -r / 2>/dev/null` finds capabilities. A capability is not a file-permission bit, so it never appears in a SUID scan. Run both, every time.
+`find / -perm -4000 -type f` for SUID, `getcap -r /` for capabilities. A capability is not a file bit, so a SUID scan never shows it. Run both.
 :::
 
 ## Step 3: Abuse the sudo rule
@@ -183,7 +183,7 @@ Your `sudo -l` says you may run `/usr/bin/tar` as root with no password. Turn th
 --hint
 `tar` has an option that runs a command of your choice mid-archive. Look it up on GTFOBins under "checkpoint".
 --answer
-`sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh`. The `--checkpoint-action` runs your command as root. The lesson generalises to `find`, `vim`, `awk` and the rest: every program in `sudo -l` is worth one look on GTFOBins.
+`sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh`. The checkpoint action runs as root.
 :::
 
 ## Step 4: Abuse the SUID binary
@@ -219,7 +219,7 @@ You run the SUID-root binary below and it spawns a shell. Predict what `id` prin
 --hint
 A shell resets its effective UID back to your real UID on startup, unless you tell it not to.
 --answer
-It prints `uid=30033(leo) gid=30033(leo) groups=30033(leo)` — still you. Add `-p` (`/bin/sh -p -c id`) and `euid=0(root)` appears. With a SUID binary, read `euid`, not `uid`, and reach for `-p` first when a shell seems to "drop" root.
+Still you: `uid=30033(leo) gid=30033(leo) groups=30033(leo)`. A shell drops the effective UID on startup; add `-p` and `euid=0(root)` appears. Read `euid`, not `uid`.
 :::
 
 ## Step 5: Abuse the capability
@@ -241,7 +241,7 @@ The capability path gave you `uid=0(root)` but your group stayed `leo`. If a tas
 --hint
 There is a sibling capability for the group side of the same idea.
 --answer
-It would need `cap_setgid` (and the program would call `setgid(0)`). `cap_setuid` is exactly one power — change the UID — and nothing else, which is the whole point of capabilities: they are narrow. Here the root UID was all you needed, so it did not matter.
+`cap_setgid`, then `setgid(0)`. `cap_setuid` only changes the user — capabilities are that narrow.
 :::
 
 :::detection What a defender sees
@@ -265,7 +265,7 @@ You ran all three escalations, but only one appears in the sudo log. Which one, 
 --hint
 Only one of the three paths actually calls `sudo`.
 --answer
-Only the sudo-rule path (Step 3) — sudo logs every command it runs. The SUID and capability escalations never touch sudo, and Linux does not record every program execution by default, so they leave no trace in the auth log and need execve auditing (`auditd` or Sysmon for Linux) instead. All three map to ATT&CK **T1548**.
+Only the sudo path — sudo logs every run. SUID and capability abuse never call sudo, and Linux logs no execution by default, so they need `auditd` instead. All three are ATT&CK **T1548**.
 :::
 
 ## Step 6: Fix every path
@@ -283,7 +283,7 @@ You run `chmod -s` on the SUID binary to fix it. How do you prove it is fixed, i
 --hint
 Retesting means proving the hole is closed, not just that one command stopped working.
 --answer
-Re-run the enumeration — `find / -perm -4000 -type f` — and confirm the binary has dropped off the SUID list, then run the exploit again and confirm you stay your own user. Proving the whole class of bug is gone is the retest; a payload that merely stopped firing is not.
+Re-run `find / -perm -4000 -type f`, confirm the binary is gone, then run the exploit again and confirm you stay yourself. That proves the hole is closed.
 :::
 
 ## Step 7: Only now, reach for the scripts
