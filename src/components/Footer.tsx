@@ -5,15 +5,15 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative mt-24 border-t border-line/70 bg-abyss">
-      <div className="px-[clamp(20px,3.5vw,50px)] py-12">
+    <footer className="border-t border-line">
+      <div className="px-[var(--page-g)] py-12">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.3fr_0.8fr_0.9fr_0.9fr]">
           <div>
             <p className="font-mono text-[17px] font-bold tracking-tight text-ink">{SITE.domain}</p>
             <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-ink-dim">{SITE.tagline}</p>
             <p className="mt-4 font-mono text-[14px] leading-relaxed text-ink-dim">
               A training ground from{' '}
-              <a href={SITE.parentUrl} className="text-red-blood hover:text-red-blood">
+              <a href={SITE.parentUrl} className="text-red-blood">
                 {SITE.parentName}
               </a>
               .
@@ -52,9 +52,6 @@ export default function Footer() {
                   <a href={site.href} target="_blank" rel="noopener noreferrer" className="group block">
                     <span className="flex items-center gap-1.5 font-mono text-[15px] text-ink-dim transition-colors group-hover:text-red-blood">
                       {site.host}
-                      <span className="text-[12px] text-ink-dim" aria-hidden>
-                        ↗
-                      </span>
                     </span>
                     <span className="mt-0.5 block text-[14px] text-ink-dim">{site.blurb}</span>
                   </a>
@@ -71,9 +68,6 @@ export default function Footer() {
                   <a href={s.href} target="_blank" rel="noopener noreferrer external" className="group block">
                     <span className="flex items-center gap-1.5 font-mono text-[15px] text-ink-dim transition-colors group-hover:text-red-blood">
                       {s.label}
-                      <span className="text-[12px] text-ink-dim" aria-hidden>
-                        ↗
-                      </span>
                     </span>
                     <span className="mt-0.5 block text-[14px] text-ink-dim">{s.handle}</span>
                   </a>

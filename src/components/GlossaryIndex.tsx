@@ -28,81 +28,58 @@ export default function GlossaryIndex({ terms }: { terms: GlossaryTerm[] }) {
 
   return (
     <div>
-      <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
-          {CATEGORIES.map((c) => {
-            const active = c === category;
-            return (
-              <button
-                key={c}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setCategory(c)}
-                className={`border px-3.5 py-1.5 font-mono text-[12px] transition-all duration-200 ${
-                  active
-                    ? 'border-red-deep bg-red-ash/25 text-red-blood'
-                    : 'border-line text-ink-faint hover:border-red-deep/50 hover:text-ink-dim'
-                }`}
-              >
-                {c}
-              </button>
-            );
-          })}
+      <div className="st-tools">
+        <div className="st-tabs" role="tablist" aria-label="Filter by category">
+          {CATEGORIES.map((c) => (
+            <button key={c} type="button" role="tab" aria-selected={c === category} onClick={() => setCategory(c)}>
+              {c}
+            </button>
+          ))}
         </div>
-
-        <label className="relative flex w-full max-w-xs items-center md:w-64">
-          <span className="pointer-events-none absolute left-3 font-mono text-[13px] text-red-blood">
-            /
-          </span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value.slice(0, 64))}
-            maxLength={64}
-            placeholder="search terms…"
-            aria-label="Search glossary"
-            spellCheck={false}
-            autoComplete="off"
-            className="w-full border border-line bg-void/60 py-2 pl-6 pr-3 font-mono text-[13px] text-ink placeholder:text-ink-faint focus:border-red-deep/70"
-          />
-        </label>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value.slice(0, 64))}
+          maxLength={64}
+          placeholder="Find a word"
+          aria-label="Search glossary"
+          spellCheck={false}
+          autoComplete="off"
+          className="st-find"
+        />
       </div>
 
-      <p className="mb-6 font-mono text-[11px] text-ink-faint">
-        <span className="text-red-blood"># </span>
-        {filtered.length} {filtered.length === 1 ? 'term' : 'terms'}
+      <p className="st-count" role="status">
+        {filtered.length} {filtered.length === 1 ? 'word' : 'words'}
         {category !== 'All' ? ` in ${category}` : ''}
-        {query ? ` matching "${query}"` : ''}
+        {query ? ` with “${query}”` : ''}
       </p>
 
       {filtered.length > 0 ? (
-        <dl className="space-y-px border border-line bg-line">
+        <dl className="st-items">
           {filtered.map((t) => (
-            <div key={t.term} id={slugify(t.term)} className="scroll-mt-28 bg-surface p-6">
-              <dt className="flex flex-wrap items-baseline justify-between gap-3">
-                <span className="font-mono text-base font-semibold text-ink">{t.term}</span>
-                <span className="border border-line bg-void/60 px-2.5 py-1 font-mono text-[10px] text-ink-faint">
-                  {t.category}
-                </span>
+            <div key={t.term} id={slugify(t.term)}>
+              <dt>
+                {t.term}
+                <span>{t.category}</span>
               </dt>
-              <dd className="mt-2.5 max-w-3xl text-sm leading-relaxed text-ink-dim">{t.definition}</dd>
+              <dd>{t.definition}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <div className="panel clip-corner p-12 text-center">
-          <p className="font-mono text-red-blood">no matches</p>
-          <p className="mt-2 font-mono text-sm text-ink-faint">No terms match that filter. Try a broader search.</p>
+        <div className="st-none">
+          <h2>Nothing matches</h2>
+          <p className="mt-3">Try a shorter word, or clear the filter.</p>
           <button
             type="button"
+            className="pg-btn"
             onClick={() => {
               setCategory('All');
               setQuery('');
             }}
-            className="mt-5 border border-line px-4 py-2 font-mono text-[12px] text-ink-dim transition-colors hover:border-red-deep/60 hover:text-red-blood"
           >
-            reset --all
+            Clear the filter
           </button>
         </div>
       )}

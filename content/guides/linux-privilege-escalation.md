@@ -108,7 +108,7 @@ Read that carefully. `leo` can run `/usr/bin/find` **as any user, with no passwo
 
 ### Question 2: what runs as root that I can touch?
 
-A **SUID** program runs with the privileges of its *owner*, not the user who starts it, whenever the `s` bit is set. A SUID-root binary is a small door into root, and some binaries hold that door open. Find every one on the box.
+A **SUID** program runs with the privileges of its owner, not the user who starts it, whenever the `s` bit is set. A SUID-root binary is a small door into root, and some binaries hold that door open. Find every one on the box.
 
 ```bash
 find / -perm -4000 -type f 2>/dev/null
@@ -142,7 +142,7 @@ getcap -r / 2>/dev/null
 /opt/tools/pcap cap_setuid=ep
 ```
 
-`cap_setuid` is the right to call `setuid()` — to *become any user, including root*. A program that can do that is as good as SUID-root to you, and a pure SUID hunt would have walked straight past it.
+`cap_setuid` is the right to call `setuid()` — to become any user, including root. A program that can do that is as good as SUID-root to you, and a pure SUID hunt would have walked straight past it.
 
 ### Question 4: what is writable that should not be?
 
@@ -210,7 +210,7 @@ Still `leo`. What happened? A SUID binary runs with an elevated **effective** UI
 uid=30033(leo) gid=30033(leo) euid=0(root) groups=30033(leo)
 ```
 
-Now `euid=0(root)`. The real UID is still `leo`, but the *effective* UID is root, and effective is what the kernel checks for permission. From that shell you can read `/etc/shadow`, write anywhere, or call `setuid(0)` to make it a clean `uid=0`. The takeaway: when a SUID exploit "doesn't work," the `-p` flag is the first thing to try, and `euid` is the field to read, not `uid`.
+Now `euid=0(root)`. The real UID is still `leo`, but the effective UID is root, and effective is what the kernel checks for permission. From that shell you can read `/etc/shadow`, write anywhere, or call `setuid(0)` to make it a clean `uid=0`. The takeaway: when a SUID exploit "doesn't work," the `-p` flag is the first thing to try, and `euid` is the field to read, not `uid`.
 
 :::question
 You run the SUID-root binary below and it spawns a shell. Predict what `id` prints — and name the one flag that changes the answer.
@@ -272,7 +272,7 @@ Only the sudo path — sudo logs every run. SUID and capability abuse never call
 
 Breaking it is half the loop; proving the fix is the other half. Each weakness has a precise fix, and each is an instance of least privilege — give an account exactly what it needs and nothing wider.
 
-- **The sudo rule.** `NOPASSWD` on a shell-capable program is the bug. If `leo` genuinely needs to run one task as root, wrap that task in a script that takes no arguments and allow *that*, never a general-purpose tool like `find`. Remove the rule and re-run `sudo -l` to confirm it is gone.
+- **The sudo rule.** `NOPASSWD` on a shell-capable program is the bug. If `leo` genuinely needs to run one task as root, wrap that task in a script that takes no arguments and allow that, never a general-purpose tool like `find`. Remove the rule and re-run `sudo -l` to confirm it is gone.
 - **The SUID binary.** It almost certainly never needed the SUID bit. Strip it with `sudo chmod -s /opt/tools/pfind`, then re-run your SUID scan and confirm `/opt/tools/pfind` has dropped off the list.
 - **The capability.** Remove it with `sudo setcap -r /opt/tools/pcap`, then re-run `getcap -r / 2>/dev/null` and confirm it is gone.
 
@@ -314,7 +314,7 @@ A root shell nobody can reproduce is a story, not a finding. Here is the SUID pa
 
 **Detection:** execution of a non-standard SUID binary, or any `-exec`/`-p` shell spawn from one. Requires `execve` auditing (`auditd` or Sysmon for Linux); auth logs alone will not show it.
 
-That last line is why a SOC background is an edge, not a detour. A finding that tells the client how to *catch* the technique is worth more than one that only says what is broken.
+That last line is why a SOC background is an edge, not a detour. A finding that tells the client how to catch the technique is worth more than one that only says what is broken.
 
 ## What this guide does not cover
 

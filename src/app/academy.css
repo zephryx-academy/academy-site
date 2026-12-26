@@ -2,7 +2,7 @@
    shared tokens in globals.css; only the log strip has its own, because it is
    the defender's side and flips against the page. */
 .ac, .ac-map {
-  --g: clamp(20px, 3.5vw, 50px);
+  --g: var(--page-g);
   --log-bg: #f5f6f8; --log-ink: #14161c; --log-dim: #4b5563; --log-hot: #b01e34;
   padding-top: 64px;
 }
@@ -35,7 +35,7 @@
 .ac-from { font-size: 14px; color: var(--color-ink-dim); }
 .ac-status { margin-left: auto; padding-right: var(--g); font-size: 16px; font-weight: 700; color: var(--color-signal); }
 .ac-status[data-code='403'], .ac-status[data-code='404'] { color: var(--color-warn); }
-.ac-send { align-self: stretch; padding: 0 clamp(22px, 2.6vw, 38px); background: var(--color-red-core); color: var(--color-void); font: 700 16px var(--font-mono); cursor: pointer; }
+.ac-send { align-self: stretch; padding: 0 clamp(22px, 2.6vw, 38px); background: var(--color-red-core); color: #fff; font: 700 16px var(--font-mono); cursor: pointer; }
 .ac-send:hover { background: var(--color-red-blood); }
 .ac-send:disabled { opacity: 0.5; cursor: default; }
 .ac-code { counter-reset: n; padding: 20px 0; min-height: 292px; font: 16px/2.05 var(--font-mono); color: var(--color-ink-dim); }
@@ -48,9 +48,9 @@
 .ac-code .ac-req::before { top: 8px; }
 .ac-num { display: inline-flex; align-items: center; vertical-align: middle; margin: 6px 2px; }
 .ac-num button { width: 36px; height: 36px; border: 1px solid var(--color-red-core); font-size: 18px; line-height: 1; color: var(--color-ink); cursor: pointer; }
-.ac-num button:hover:not(:disabled) { background: var(--color-red-core); color: var(--color-void); }
+.ac-num button:hover:not(:disabled) { background: var(--color-red-core); color: #fff; }
 .ac-num button:disabled { opacity: 0.4; cursor: default; }
-.ac-num input { width: 56px; height: 36px; border-radius: 0; background: var(--color-red-core); color: var(--color-void); font: 800 18px var(--font-mono); text-align: center; }
+.ac-num input { width: 56px; height: 36px; border-radius: 0; background: var(--color-red-core); color: #fff; font: 800 18px var(--font-mono); text-align: center; }
 .ac-num input::selection { background: var(--color-void); color: var(--color-red-blood); }
 
 /* lab: what happened, and what it left behind */
@@ -74,15 +74,16 @@
 .ac-lab:not([data-ready]) .ac-js { visibility: hidden; }
 
 /* home: hero, stages, shelves */
-.ac-hero { display: grid; grid-template-columns: 1.3fr 1fr; border-bottom: 1px solid var(--color-line); }
-.ac-hero > div:first-child { padding: clamp(40px, 5vw, 72px) var(--g) clamp(40px, 4.5vw, 64px); }
-.ac-hero > div:first-child p { margin: 24px 0 28px; max-width: 46ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: var(--color-ink-dim); }
+.ac-hero { position: relative; overflow: hidden; padding: clamp(48px, 6vw, 92px) var(--g) clamp(44px, 5vw, 72px); border-bottom: 1px solid var(--color-line); }
+.ac-hero > :not(.pg-sig) { position: relative; }
+.ac-hero h1 { max-width: 12ch; }
+.ac-hero > p { margin: 26px 0 28px; max-width: 44ch; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.6; color: var(--color-ink-dim); }
 .ac-hero .ac-go { font-size: 16px; padding: 13px 22px; }
-.ac-how { display: flex; flex-direction: column; padding: 40px var(--g) 26px; background: var(--color-red-core); color: var(--color-void); }
-.ac-how h2 { margin-bottom: 16px; font-size: clamp(25px, 2.1vw, 30px); }
-.ac-how ol { flex: 1; display: flex; flex-direction: column; }
-.ac-how li { flex: 1; display: grid; grid-template-columns: 58px 1fr; align-items: center; padding: 13px 0; border-top: 2px solid color-mix(in srgb, var(--color-void) 35%, transparent); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.4; }
-.ac-how b { font: 800 42px/1 var(--font-mono); letter-spacing: -0.05em; }
+.ac-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); border-bottom: 1px solid var(--color-line); background: var(--color-abyss); }
+.ac-how h2 { padding: 28px 20px 30px var(--g); font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
+.ac-how ol { display: grid; grid-template-columns: repeat(4, 1fr); }
+.ac-how li { padding: 28px 22px 30px; border-left: 1px solid var(--color-line); font-size: 17px; line-height: 1.45; }
+.ac-how b { display: block; margin-bottom: 6px; font: 800 30px/1 var(--font-mono); letter-spacing: -0.05em; color: var(--color-red-blood); }
 .ac-sec { padding: clamp(44px, 4.5vw, 64px) var(--g); }
 .ac-sec > h2, .ac-lab .ac-head h2 { font-size: clamp(31px, 3vw, 42px); line-height: 1.08; }
 .ac-lab { border-top: 1px solid var(--color-line); }
@@ -143,7 +144,7 @@
 .ac-node:hover { background: var(--color-surface); }
 .ac-node[data-state='done'] { border-color: var(--color-signal); }
 .ac-node[data-state='done'] small { color: var(--color-signal); }
-.ac-node[data-state='now'], .ac-node[data-state='now'] small { background: var(--color-red-core); border-color: var(--color-red-core); color: var(--color-void); }
+.ac-node[data-state='now'], .ac-node[data-state='now'] small { background: var(--color-red-core); border-color: var(--color-red-core); color: #fff; }
 .ac-node[aria-expanded='true'] { outline: 2px solid var(--color-ink); outline-offset: 4px; }
 .ac-panel { grid-area: 1 / 2; padding: 44px var(--g) 44px 32px; background: var(--color-abyss); border-left: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
 .ac-panel[data-shut] { display: none; }
@@ -155,9 +156,9 @@
 .ac-use a:hover span { color: var(--color-red-blood); }
 .ac-use b { flex: none; font: 500 14px var(--font-mono); color: var(--color-ink-dim); }
 .ac-use b[data-done] { color: var(--color-signal); }
-.ac-go { min-height: 46px; padding: 11px 20px; background: var(--color-red-core); color: var(--color-void); font: 700 15px/1.6 var(--font-mono); }
+.ac-go { min-height: 46px; padding: 11px 20px; background: var(--color-red-core); color: #fff; font: 700 15px/1.6 var(--font-mono); }
 .ac-go:hover { background: var(--color-red-blood); }
-.ac-foot { padding: 36px var(--g) 0; font-size: 17px; color: var(--color-ink-dim); }
+.ac-foot { padding: 36px var(--page-g) 44px; font-size: 17px; color: var(--color-ink-dim); }
 
 /* Code must look the way it is typed: != and not one joined sign. On every
    element, because each `font:` above switches the joining back on. */
@@ -181,11 +182,16 @@
   .ac-node { position: relative; display: block; left: auto; top: auto; transform: none; width: 100%; min-height: 0; font-size: 17px; scroll-margin-top: 84px; }
   .ac-node[aria-expanded='true'] { outline: 0; }
   .ac-panel { position: relative; padding: 22px 20px 26px; border: 1px solid var(--color-line); border-top: 0; }
-  .ac-panel h2 { display: none; }
+  .ac-panel h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ac-panel > p:first-of-type { margin-top: 0; }
 }
+@media (max-width: 899px) { .ac-hero { padding-top: 172px; } }
 @media (max-width: 800px) {
-  .ac-top, .ac-wire, .ac-after, .ac-hero { grid-template-columns: minmax(0, 1fr); }
+  .ac-how h2 { padding-bottom: 14px; }
+  .ac-how ol { grid-template-columns: 1fr 1fr; }
+  .ac-how li { padding: 16px 14px 18px var(--g); border-top: 1px solid var(--color-line); }
+  .ac-how li:nth-child(odd) { border-left: 0; }
+  .ac-top, .ac-wire, .ac-after, .ac-how { grid-template-columns: minmax(0, 1fr); }
   .ac-top .ac-head { padding-block: 32px 28px; }
   .ac-goals { order: 2; padding: 22px var(--g); border-left: 0; border-top: 1px solid var(--color-line); }
   .ac-wire > div + div { border-left: 0; border-top: 1px solid var(--color-line); }
@@ -224,5 +230,5 @@
   .ac-cards strong { font-size: 17px; }
   .ac-shelves strong { font-size: 17px; }
   .ac-bar { gap: 8px; }
-  .ac-from { font-size: 12px; }
+  .ac-from { font-size: 13px; }
 }

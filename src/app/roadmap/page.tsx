@@ -21,7 +21,7 @@ export default function RoadmapPage() {
         <style>{`.ac-panel[data-shut]{display:block!important}.ac-panel{grid-column:1/-1!important;grid-row:auto!important}.ac-map .ac-js{display:none}`}</style>
       </noscript>
       <RoadmapMap stages={stages} />
-      <p className="ac-foot" style={{ '--g': 'clamp(20px, 3.5vw, 50px)' } as React.CSSProperties}>
+      <p className="ac-foot">
         A word you don&rsquo;t know? The <Link href="/glossary/">glossary</Link> explains it in plain language.
       </p>
     </>

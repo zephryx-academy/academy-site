@@ -10,16 +10,12 @@ export default function ProgressToggle({ id, doneLabel, todoLabel }: { id: strin
       type="button"
       onClick={() => toggle(id)}
       aria-pressed={isDone}
-      className={`inline-flex items-center gap-2.5 border px-5 py-3 font-mono text-sm transition-colors ${
-        isDone
-          ? 'border-signal/60 bg-signal/10 text-signal'
-          : 'border-line text-ink-dim hover:border-red-deep/60 hover:text-red-blood'
-      }`}
+      className={`pg-btn gap-3 ${isDone ? 'pg-btn--line' : ''}`}
     >
       <span
         aria-hidden
-        className={`flex h-4 w-4 items-center justify-center border text-[11px] leading-none ${
-          isDone ? 'border-signal bg-signal text-void' : 'border-ink-faint'
+        className={`flex h-5 w-5 items-center justify-center border text-[14px] leading-none ${
+          isDone ? 'border-signal bg-signal text-void' : 'border-white'
         }`}
       >
         {isDone ? '✓' : ''}

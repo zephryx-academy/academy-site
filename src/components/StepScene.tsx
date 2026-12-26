@@ -91,11 +91,11 @@ function Code({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-line bg-void/70">
       <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-1">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-ink-faint">{label.toUpperCase()}</span>
+        <span className="font-mono text-[15px] text-ink-dim">{label}</span>
         <CopyButton text={value} />
       </div>
       <pre
-        className="max-h-40 overflow-auto p-2.5 font-mono text-[12px] leading-relaxed text-ink [font-variant-ligatures:none]"
+        className="max-h-40 overflow-auto p-2.5 font-mono text-[15px] leading-relaxed text-ink [font-variant-ligatures:none]"
         tabIndex={0}
       >
         <code>{value}</code>
@@ -320,7 +320,7 @@ function FlowStage({
 // ----------------------------------------------------------- component
 
 /** `headingLevel` is 2 where the scene is a top-level page section (attacks), 3 inside a guide's h2. */
-export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; headingLevel?: 2 | 3 }) {
+export default function StepScene({ scene, headingLevel = 3, wide = false }: { scene: Scene; headingLevel?: 2 | 3; /** Edge to edge, as its own section of a page. */ wide?: boolean }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const StepHeading = headingLevel === 2 ? 'h3' : 'h4';
   const last = scene.steps.length - 1;
@@ -413,11 +413,10 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
   const blockRows = Math.ceil(Math.max(0, ...scene.steps.map(blockCount)) / 2);
 
   return (
-    <section ref={root} aria-labelledby={`scene-${scene.id}`} className="mt-7 border border-line bg-surface">
+    <section ref={root} aria-labelledby={`scene-${scene.id}`} className={wide ? 'st-scene border-b border-line' : 'mt-8 border border-line'}>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-        <span className="border border-red-blood/40 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.2em] text-red-blood">SCENE</span>
         <Heading id={`scene-${scene.id}`} className="font-mono text-sm font-semibold text-ink">{scene.title}</Heading>
-        <span className="ml-auto font-mono text-xs text-ink-dim" aria-hidden>
+        <span className="ml-auto font-mono text-[15px] text-ink-dim" aria-hidden>
           step {step + 1} / {scene.steps.length}
         </span>
       </div>
@@ -448,19 +447,19 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
           <StepHeading className="font-mono text-base font-semibold leading-snug text-ink">
             <span className="text-red-blood">{step + 1}.</span> {s.title}
           </StepHeading>
-          <p className="text-[14.5px] leading-relaxed text-ink-dim"><Text src={s.what} /></p>
-          <div className="border border-line bg-elevated/60 p-3">
-            <p className="font-mono text-[10.5px] tracking-[0.18em] text-ink-faint">WHAT CHANGED ON THE WIRE</p>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-dim"><Text src={s.changed} /></p>
+          <p className="text-[16px] leading-relaxed text-ink-dim"><Text src={s.what} /></p>
+          <div className="border border-line p-4">
+            <p className="font-mono text-[15px] text-ink-dim">What changed on the wire</p>
+            <p className="mt-1.5 text-[16px] leading-relaxed text-ink-dim"><Text src={s.changed} /></p>
           </div>
-          <div className="border border-red-blood/30 bg-red-blood/5 p-3">
-            <p className="font-mono text-[10.5px] tracking-[0.18em] text-red-blood">WHAT THE SOC SEES</p>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-dim"><Text src={s.soc} /></p>
+          <div className="border border-line border-l-[3px] border-l-red-core p-4">
+            <p className="font-mono text-[15px] text-red-blood">What the SOC sees</p>
+            <p className="mt-1.5 text-[16px] leading-relaxed text-ink-dim"><Text src={s.soc} /></p>
           </div>
           {sweep ? (
             <p className="font-mono text-ink">
               <span className="text-4xl tracking-tight">{sweepCount}</span>
-              <span className="ml-2 text-xs text-ink-dim">{sweep.label}</span>
+              <span className="ml-2 text-[15px] text-ink-dim">{sweep.label}</span>
             </p>
           ) : null}
         </div>
@@ -470,7 +469,7 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
         <div className="border-t border-line p-4" style={{ minHeight: `${blockRows * 8.5}rem` }}>
           {blockCount(s) > 0 ? (
             <>
-              <p className="mb-3 font-mono text-[10.5px] tracking-[0.18em] text-ink-faint">EXACT VALUES FROM THE LAB RUN</p>
+              <p className="mb-3 font-mono text-[15px] text-ink-dim">Exact values from the lab run</p>
               <div className="grid gap-3 md:grid-cols-2">
                 {s.data?.map((d, i) => <Code key={`d${i}`} label={d.label} value={d.value} />)}
                 {s.logs?.map((l, i) => <Code key={`l${i}`} label={l.file} value={l.line} />)}
@@ -481,17 +480,17 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
-        <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="border border-line bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-red-deep disabled:opacity-40">
-          ← prev
+        <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="border border-line min-h-11 cursor-pointer px-4 py-1.5 font-mono text-[15px] text-ink hover:border-ink-faint disabled:opacity-40">
+          Previous
         </button>
-        <button type="button" onClick={toggle} className="border border-red-core bg-red-core px-3 py-1.5 font-mono text-xs text-void hover:bg-red-blood">
-          {playing ? 'pause' : step >= last ? 'replay' : 'play'}
+        <button type="button" onClick={toggle} className="border border-red-core bg-red-core min-h-11 min-w-20 cursor-pointer px-4 py-1.5 font-mono text-[15px] text-white hover:opacity-90">
+          {playing ? 'Pause' : step >= last ? 'Replay' : 'Play'}
         </button>
-        <button type="button" onClick={() => go(step + 1)} disabled={step === last} className="border border-line bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-red-deep disabled:opacity-40">
-          next →
+        <button type="button" onClick={() => go(step + 1)} disabled={step === last} className="border border-line min-h-11 cursor-pointer px-4 py-1.5 font-mono text-[15px] text-ink hover:border-ink-faint disabled:opacity-40">
+          Next
         </button>
-        <button type="button" onClick={replay} className="border border-line bg-elevated px-3 py-1.5 font-mono text-xs text-ink hover:border-red-deep">
-          restart
+        <button type="button" onClick={replay} className="border border-line min-h-11 cursor-pointer px-4 py-1.5 font-mono text-[15px] text-ink hover:border-ink-faint">
+          Restart
         </button>
         <div className="ml-auto flex items-center gap-1.5" role="group" aria-label="Jump to step">
           {scene.steps.map((st, i) => (
@@ -508,8 +507,8 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
       </div>
 
       <details className="border-t border-line px-4 py-3">
-        <summary className="cursor-pointer font-mono text-xs text-ink-dim hover:text-ink">read the whole scene as text</summary>
-        <ol className="mt-3 list-decimal space-y-3 pl-5 text-[14px] leading-relaxed text-ink-dim marker:text-red-blood">
+        <summary className="cursor-pointer font-mono text-[15px] text-ink-dim hover:text-ink">Read the whole scene as text</summary>
+        <ol className="mt-3 list-decimal space-y-3 pl-5 text-[16px] leading-relaxed text-ink-dim marker:text-red-blood">
           {scene.steps.map((st, i) => (
             <li key={i}>
               <strong className="font-semibold text-ink">{st.title}.</strong> <Text src={st.what} /> <Text src={st.changed} />{' '}
@@ -519,7 +518,7 @@ export default function StepScene({ scene, headingLevel = 3 }: { scene: Scene; h
         </ol>
       </details>
 
-      <div className="space-y-1.5 border-t border-line px-4 py-3 font-mono text-[11px] leading-relaxed text-ink-faint">
+      <div className="space-y-1.5 border-t border-line px-4 py-3 font-mono text-[15px] leading-relaxed text-ink-dim">
         <p>
           <span className="text-ink-dim">Checked in a lab capture, {v.date}:</span> {v.env}.
         </p>

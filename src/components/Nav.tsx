@@ -73,7 +73,7 @@ export default function Nav() {
           scrolled || open ? 'border-line bg-void' : 'border-transparent'
         }`}
       >
-        <div className="flex h-16 items-center gap-6 px-[clamp(20px,3.5vw,50px)]">
+        <div className="flex h-16 items-center gap-6 px-[var(--page-g)]">
           <Link
             href="/"
             className="mr-auto py-2 font-mono text-[17px] font-bold tracking-tight text-ink"
@@ -133,7 +133,7 @@ export default function Nav() {
           {/* Scrolls on its own: on a phone held sideways the list is taller than the
               screen, and the page behind it is locked. */}
           <nav
-            className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-t border-line px-[clamp(20px,3.5vw,50px)] py-2"
+            className="flex max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain border-t border-line px-[var(--page-g)] py-2"
             aria-label="Mobile"
             aria-hidden={!open}
             // The route does not change when the tapped link is the page already open.
