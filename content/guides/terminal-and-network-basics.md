@@ -3,7 +3,7 @@ title: 'The terminal and the network, enough to begin'
 seoTitle: 'Terminal and network basics'
 date: '2026-12-24'
 stage: '00'
-order: 1
+order: 2
 level: 'Beginner'
 cheatsheet: 'linux-100-beginners-cheatsheet'
 summary: 'The handful of shell commands and the four networking ideas that every later stage quietly assumes: moving around, permissions, pipes and grep, then what an IP, a port, a name and the handshake actually are — each shown with its real output.'
@@ -17,7 +17,16 @@ A Linux shell. If you built the VM in [the lab guide](/guides/set-up-your-first-
 
 ## The shell is a place {#moving-around-the-shell-is-a-place}
 
-So the commands in this guide have something real to work on, make a small sample directory and move into it. Run these once and the outputs in this guide will match yours:
+You are always **somewhere** in the filesystem. `pwd` prints where you are, and `ls` shows what is in that folder. Open a terminal and try them:
+
+```bash
+pwd
+ls
+```
+
+Those two answer "where am I" and "what is here" — the questions you will ask most often.
+
+Now, so the rest of this guide has something real to work on, make a small practice folder and move into it. You do not need to understand `mkdir` and `printf` yet — they only create a few files to practice on, and `cd` moves you inside:
 
 ```bash
 mkdir -p project/logs
@@ -27,10 +36,9 @@ printf '#!/bin/sh\necho hi\n' > project/run.sh
 cd project
 ```
 
-You are always **somewhere** in the filesystem. `pwd` prints where, `ls` shows what is here, `cd` moves you.
+Now run `ls -la`:
 
 ```bash
-pwd
 ls -la
 ```
 
@@ -211,7 +219,6 @@ SYN, then SYN-ACK, then ACK. Only after those three does the first byte of data 
 
 ## What to do next
 
-1. If you have not built it yet, [set up your first lab](/guides/set-up-your-first-lab/) — the environment you will run everything in.
-2. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open until these commands are muscle memory.
-3. Unfamiliar terms are in the [glossary](/glossary/).
-4. With Foundations behind you, the next stage is [recon with Nmap](/guides/recon-with-nmap/).
+1. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open until these commands are muscle memory.
+2. Unfamiliar terms are in the [glossary](/glossary/).
+3. With Foundations behind you, the next stage is [recon with Nmap](/guides/recon-with-nmap/).

@@ -321,7 +321,7 @@ curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh
 But treat it the way you would treat `sqlmap` on a web test: a fast second pass, not a replacement for judgement. The script will flag the sudo rule, the SUID binary and the capability in red — and you will know exactly what each one means and how to turn it into root, because you did it by hand first. A tool that finds a thing you cannot exploit has found you nothing. Read what you have never read before you run code off the internet as a shell pipe into `sh`, too; that command trusts the server completely.
 
 :::question
-Why run an automated enumerator like LinPEAS only *after* checking by hand, and what is the risk in `curl ... | sh`?
+Why run an automated enumerator like LinPEAS only **after** checking by hand, and what is the risk in `curl ... | sh`?
 --hint
 A tool that finds a thing you cannot exploit has found you nothing.
 --answer

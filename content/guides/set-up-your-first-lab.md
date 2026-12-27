@@ -3,7 +3,7 @@ title: 'Set up a lab you can safely break: your first offensive-security environ
 seoTitle: 'Set up your first hacking lab'
 date: '2026-12-23'
 stage: '00'
-order: 2
+order: 1
 level: 'Beginner'
 cheatsheet: 'linux-100-beginners-cheatsheet'
 summary: 'Build a throwaway Linux VM, snapshot it, run a deliberately vulnerable app on loopback, then watch your own traffic with the access log and tcpdump — so every later stage has somewhere to practice that you fully own.'
@@ -64,7 +64,7 @@ NAT. The VM shares your host's connection and is invisible from outside, so a ta
 This is the habit that makes a lab fearless. A **snapshot** freezes the whole VM's state so you can return to it exactly, however badly a later step goes. Take one now, with the VM clean and named so you know what it is. When an exploit corrupts the box or an install breaks it, you roll back to this instead of rebuilding from scratch.
 
 :::question
-You take a snapshot of the clean VM, and a later exploit corrupts the box. What do you do instead of rebuilding, and why take the snapshot *before* touching anything?
+You take a snapshot of the clean VM, and a later exploit corrupts the box. What do you do instead of rebuilding, and why take the snapshot **before** touching anything?
 --hint
 A snapshot freezes the whole state so you can return to it exactly.
 --answer
@@ -169,4 +169,4 @@ The third field is the username. It fills in once you log in, and that single fi
 1. Snapshot the clean VM now, then snapshot again once your tools are installed — two restore points, five seconds of work.
 2. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open while the terminal is still unfamiliar.
 3. Unfamiliar terms are in the [glossary](/glossary/).
-4. Next is [recon with Nmap](/guides/recon-with-nmap/) — finding what is there, and seeing what you left behind.
+4. Next, [the terminal and the network](/guides/terminal-and-network-basics/) — the shell commands and four networking ideas every later stage quietly assumes.

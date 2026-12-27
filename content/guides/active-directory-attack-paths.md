@@ -56,7 +56,7 @@ A service ticket (TGS) is encrypted with the service account's own password hash
 --hint
 Any domain user can request one, and the cracking happens off the wire.
 --answer
-Any domain user can request a ticket for any SPN account and take it home to crack offline, with no more domain traffic and no lockouts. The hash protecting it is the password you are trying to recover.
+Any domain user can request a ticket for any SPN account and take it home to crack offline, with no more domain traffic and no lockouts. You guess passwords one by one until one unlocks the ticket, so a service account with a weak, old password falls.
 :::
 
 ## Build your toolkit {#part-2-build-your-toolkit}
@@ -180,7 +180,7 @@ Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested
 :::
 
 :::question
-Both Kerberoasting and AS-REP roasting end in offline cracking. What is the big difference in what you need to *start* each one?
+Both Kerberoasting and AS-REP roasting end in offline cracking. What is the big difference in what you need to **start** each one?
 --hint
 One needs a valid account; the other needs none.
 --answer
