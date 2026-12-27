@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Inlines } from '@/components/GuideBody';
+import IdorLab from '@/components/IdorLab';
 import AttackPrimer from '@/components/AttackPrimer';
 import { Hero, Row } from '@/components/Page';
 import StepScene from '@/components/StepScene';
@@ -10,6 +11,7 @@ import { getGuide } from '@/lib/guides';
 import { formatDate } from '@/lib/format';
 import { parseInline } from '@/lib/guideMarkdown';
 import { buildMetadata } from '@/lib/seo';
+import '../../lab.css';
 
 export const dynamicParams = false;
 
@@ -60,6 +62,8 @@ export default async function AttackPage({ params }: { params: Promise<{ slug: s
         <StepScene scene={a.scene} headingLevel={2} wide />
       </div>
 
+      {a.slug === 'idor' && a.guide ? <IdorLab lessonHref={a.guide.href} /> : null}
+
       <Row title="What the attacker does">
         <Prose text={a.info.attackerDoes} />
       </Row>
@@ -95,11 +99,11 @@ export default async function AttackPage({ params }: { params: Promise<{ slug: s
         <section className="pg-end">
           <h2>The long version, with every command</h2>
           <p>
-            {a.guide.title}: {a.guide.headingText}
+            {a.guide.title}: {a.guide.chapter}
           </p>
           <div className="pg-actions">
-            <Link href={`/guides/${a.guide.slug}/#${a.guide.heading}`} className="pg-btn">
-              Open the guide
+            <Link href={a.guide.href} className="pg-btn">
+              Open the lesson
             </Link>
           </div>
         </section>

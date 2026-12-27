@@ -26,7 +26,7 @@ export default function AttacksPage() {
           An attack is listed only after it was run in a lab and the requests, responses and log lines were copied from
           that run. Every page says what was checked and what was not. For the long version, see the{' '}
           <Link href="/guides/" className="pg-in">
-            guides
+            lessons
           </Link>
           .
         </p>

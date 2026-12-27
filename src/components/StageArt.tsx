@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * One small drawing per stage. Each shows the thing the stage teaches, so keep
- * them true: a SYN scan ends in RST, and note 3 is Bob's. On a phone the
- * labels (`text`) are hidden and only the shapes stay, see .ac-art.
+ * them true: a SYN scan ends in RST, and note 3 is Bob's.
  */
 const Box = ({ x, y, w, h, c = 'line' }: { x: number; y: number; w: number; h: number; c?: string }) => (
   <rect x={x} y={y} width={w} height={h} className={c} />
@@ -86,10 +85,7 @@ const ART: Record<string, ReactNode> = {
   '05': (
     <>
       {[1, 2, 3, 4, 5].map((n) => (
-        <g key={n}>
-          <path d={`M20 ${7 + n * 30}H232`} className={`bar ${n > 2 ? 'hot' : 'line'}`} />
-          <T x={20} y={12 + n * 30} c={n > 2 ? 'hot small' : 'dim small'}>{`alice GET /api/notes/${n} 200`}</T>
-        </g>
+        <T key={n} x={20} y={12 + n * 30} c={n > 2 ? 'hot small' : 'small'}>{`alice GET /api/notes/${n} 200`}</T>
       ))}
       <Box x={264} y={16} w={116} h={160} c="hot" />
       <T x={322} y={92} c="hot small" mid>one user,</T>
@@ -102,7 +98,7 @@ export default function StageArt({ n }: { n: string }) {
   const art = ART[n];
   if (!art) return null;
   return (
-    <svg viewBox="0 0 400 200" className="ac-art" aria-hidden>
+    <svg viewBox="0 0 400 200" className="ln-art" aria-hidden>
       {art}
     </svg>
   );

@@ -22,7 +22,7 @@ Only ever attack systems you own or have **written** permission to test. A lab y
 - Python 3 inside the VM. It is already installed on all three of those.
 :::
 
-## What you're actually building
+## What you are building {#what-you-re-actually-building}
 
 Two pieces, nothing more to start:
 
@@ -43,13 +43,17 @@ A **hypervisor** runs virtual machines. Install VirtualBox, then create a VM and
 
 Start on **NAT**. It is the hardest to make a mistake with.
 
-## Snapshot before you touch anything
+## Snapshot before you touch it {#snapshot-before-you-touch-anything}
 
 This is the habit that makes a lab fearless. A **snapshot** freezes the whole VM's state so you can return to it exactly, however badly a later step goes. Take one now, with the VM clean and named so you know what it is. When an exploit corrupts the box or an install breaks it, you roll back to this instead of rebuilding from scratch.
 
 ## Run your first target
 
-This site ships a small, deliberately vulnerable app for the web-testing stage. It is one Python file, standard library only, and it binds to `127.0.0.1` with no flag to change that. [Download it](/labs/vulnlab.py), and **read it before you run it** — never run code you have not read, and it is short enough to read in a few minutes.
+This site ships a small, deliberately vulnerable app for the web-testing stage. It is one Python file, standard library only, and it binds to `127.0.0.1` with no flag to change that.
+
+::do
+
+[Download it](/labs/vulnlab.py), and **read it before you run it** — never run code you have not read, and it is short enough to read in a few minutes.
 
 ```bash
 curl -O https://academy.zephryx.in/labs/vulnlab.py
@@ -68,6 +72,8 @@ Leave it running in one terminal. Because it listens on loopback only, nothing o
 ## See your own traffic
 
 Half of what makes this path different is that every action also leaves a trace. You cannot read traces you have never watched, so start watching now, with two views of the same request.
+
+::do
 
 **The application's own view.** The app writes an `access.log` in the folder you started it from. Open a second terminal there and follow it:
 
@@ -107,7 +113,7 @@ The first three packets are the TCP handshake: `[S]` (SYN), `[S.]` (SYN-ACK), `[
 That access-log line, with the username in the third field, is precisely the raw material every detection later in this path is written against. A SOC does not watch you type — it reads lines like this one. Getting used to reading your own trace now is what makes "what it leaves behind" mean something when you reach the detection stage.
 :::
 
-## Exercises
+## Lab exercises {#exercises}
 
 1. **Count the handshake.** With `tcpdump` running, make one request and confirm you see the `[S]`, `[S.]`, `[.]` sequence before any data moves. That three-packet handshake is on every TCP connection you will ever scan or attack.
 2. **Prove the snapshot works.** Take a snapshot, then deliberately break the VM — delete the app's files, or remove a package. Roll back to the snapshot and confirm the box is exactly as it was. Do this once on purpose now, so you trust it when it is not on purpose later.
@@ -123,4 +129,4 @@ That access-log line, with the username in the third field, is precisely the raw
 1. Snapshot the clean VM now, then snapshot again once your tools are installed — two restore points, five seconds of work.
 2. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open while the terminal is still unfamiliar.
 3. Unfamiliar terms are in the [glossary](/glossary/).
-4. Next on the [roadmap](/roadmap/) is recon with Nmap — finding what is there, and seeing what you left behind.
+4. Next is [recon with Nmap](/guides/recon-with-nmap/) — finding what is there, and seeing what you left behind.

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Record the answers the home page lab replays.
+"""Record the answers the lab on /attacks/idor/ replays.
 
 Runs public/labs/vulnlab.py for real, twice: as shipped, and with the IDOR fix
 from the web testing guide applied. Asks for the same notes as Alice each time
 and writes what came back, plus the access.log line each request left, to
-src/lib/homeLab.json. Nothing in that file is typed by hand.
+src/lib/idorLab.json. Nothing in that file is typed by hand.
 
-Needs port 8000 free and curl installed:  python3 scripts/record-home-lab.py
+Needs port 8000 free and curl installed:  python3 scripts/record-idor-lab.py
 """
 import json, os, platform, re, subprocess, sys, tempfile, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAB = os.path.join(ROOT, 'public', 'labs', 'vulnlab.py')
-OUT = os.path.join(ROOT, 'src', 'lib', 'homeLab.json')
+OUT = os.path.join(ROOT, 'src', 'lib', 'idorLab.json')
 BASE = 'http://127.0.0.1:8000'
 IDS = [1, 2, 3, 4, 5, 6, 7, 8, 0, 999]
 FIX = ["            if r[1] != me[0]:\n", "                return self.j(403, {'error': 'forbidden'})\n"]

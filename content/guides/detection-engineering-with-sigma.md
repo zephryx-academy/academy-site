@@ -13,7 +13,7 @@ A writeup tells you how an attack works. It doesn't tell you what it leaves behi
 
 This guide builds one real rule end to end, for the Kerberoasting technique from the [Active Directory guide](/guides/active-directory-attack-paths/). It goes slower than the [Sigma cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf), which already has the full field reference, modifier list and event-ID tables — keep it open, this guide is the "why" and the hands-on part.
 
-The one habit this guide is really trying to teach: **never trust a rule's logic because the YAML looks right.** Check it against a few events by hand before you push it anywhere. That habit is what catches the mistake in Part 3, which is a real one, not a staged example.
+The one habit this guide is really trying to teach: **never trust a rule's logic because the YAML looks right.** Check it against a few events by hand before you push it anywhere. That habit is what catches the mistake in [Build it and test it](/guides/detection-engineering-with-sigma/build-it-and-test-it/), which is a real one, not a staged example.
 
 :::lab What you need
 No SIEM and no Windows domain required. Everything here runs locally with `pySigma`, the Python library that actually compiles Sigma YAML to a backend's query language.
@@ -23,7 +23,7 @@ pip install pysigma pysigma-backend-splunk pysigma-backend-elasticsearch
 ```
 :::
 
-## Part 1: Confirm the toolchain works
+## Confirm the toolchain {#part-1-confirm-the-toolchain-works}
 
 Before building anything, prove the pipeline runs. Save this as `test.yml`.
 
@@ -51,13 +51,15 @@ print(SplunkBackend().convert(col))
 
 That should print `['EventID=4624']`. If it does, the rest of this guide will work on your machine exactly as written here.
 
-## Part 2: What the rule needs to say
+## What the rule needs to say {#part-2-what-the-rule-needs-to-say}
 
 Kerberoasting's signature, from the AD guide: request a service ticket (Event ID 4769) encrypted with RC4 (`TicketEncryptionType: '0x17'`) for an account that holds an SPN. RC4 is the tell, because AES tickets are useless to crack offline unless the account's password was already weak, and RC4 is what a roasting tool deliberately asks for.
 
-The part that takes real thought is "for an account that holds an SPN." The `ServiceName` field on a 4769 event names the account the ticket was issued for, and two kinds of account show up there: a real service account (`svc_sql`, `svc_web`) and a computer account, which Windows names with a trailing `$` (`DC01$`). Computer accounts have long, random, machine-generated passwords — nobody cracks them — so a rule that doesn't exclude them will drown in routine machine-to-service Kerberos traffic and never clear a real alert threshold. That exclusion is the whole point of Part 3.
+The part that takes real thought is "for an account that holds an SPN." The `ServiceName` field on a 4769 event names the account the ticket was issued for, and two kinds of account show up there: a real service account (`svc_sql`, `svc_web`) and a computer account, which Windows names with a trailing `$` (`DC01$`). Computer accounts have long, random, machine-generated passwords — nobody cracks them — so a rule that doesn't exclude them will drown in routine machine-to-service Kerberos traffic and never clear a real alert threshold. That exclusion is the whole point of the next chapter.
 
-## Part 3: Build it, test it against sample events, and watch it lie to you
+## Build it and test it {#part-3-build-it-test-it-against-sample-events-and-watch-it-lie-to-you}
+
+::do
 
 Write the rule the way the field description reads naturally: "service tickets for SPN-bearing accounts, not machine accounts."
 
@@ -116,7 +118,7 @@ Turn the condition around: select on the encryption type alone, then filter out 
 ```yaml
 title: Kerberoasting - RC4 Service Ticket Request
 id: 9d1c6f4a-7f2e-4b8a-9d3b-2b6f1a5c3e11
-status: stable
+status: test
 logsource:
   product: windows
   service: security
@@ -147,9 +149,9 @@ for e in events:
     print(e["ServiceName"], "->", fixed(e))
 ```
 
-Now the six `svc_*` requests print `True`, and `DC01$`, `krbtgt` and `bob`'s single ticket print `False`. This is the only thing that proves the rule does what the title claims. Do this before you ever push a rule anywhere, on every rule you write, including ones that look obviously right.
+Now all seven `svc_*` requests print `True`: Alice's six, and Bob's single ticket. `DC01$` and `krbtgt` print `False`. Bob's match is correct, because the rule describes one RC4 ticket and Bob asked for one. Telling Bob apart from Alice is the job of [A burst is the alert](/guides/detection-engineering-with-sigma/a-burst-is-the-alert/). This check is the only thing that proves the rule does what the title claims. Do this before you ever push a rule anywhere, on every rule you write, including ones that look obviously right.
 
-## Part 4: Translate it with pySigma, don't hand-translate
+## Translate it with pySigma {#part-4-translate-it-with-pysigma-don-t-hand-translate}
 
 Confirm the corrected rule parses and compiles, and let pySigma generate the real query rather than typing SPL by hand.
 
@@ -168,16 +170,18 @@ SPLUNK: EventID=4769 TicketEncryptionType="0x17" NOT (ServiceName IN ("*$", "krb
 LUCENE: (EventID:4769 AND TicketEncryptionType:0x17) AND (NOT (ServiceName:(*$ OR krbtgt)))
 ```
 
-The [operator map in the cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) is for reading output like this at a glance, not for writing queries from scratch — the actual translation should always come from the compiler, for exactly the reason Part 3 just demonstrated: logic that looks right by eye can still be backwards.
+The [operator map in the cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) is for reading output like this at a glance, not for writing queries from scratch — the actual translation should always come from the compiler, for exactly the reason the chapter before this one showed: logic that looks right by eye can still be backwards.
 
-## Part 5: One ticket isn't the alert, a burst is
+## A burst is the alert {#part-5-one-ticket-isn-t-the-alert-a-burst-is}
 
 A single RC4 ticket request happens during normal work. A tool enumerating every SPN in the domain produces several from one account in a short window. That's aggregation, and the old `| count() by field > N` pipe syntax for it is deprecated — pySigma refuses to compile it. The current replacement is a second rule of type `correlation` that references the base rule by `id`.
+
+::do
 
 ```yaml
 title: Kerberoasting - Bulk RC4 Requests From One Account
 id: 2a7c9e10-5b4d-4a1e-9c3a-7e6d8f2b1a44
-status: stable
+status: test
 correlation:
   type: event_count
   rules:
@@ -190,7 +194,7 @@ correlation:
 level: high
 ```
 
-Check it against the same nine events by hand before trusting it, the same discipline as Part 3.
+Check it against the same nine events by hand before trusting it, the same discipline as in [Build it and test it](/guides/detection-engineering-with-sigma/build-it-and-test-it/). `events` and `fixed` are the ones you wrote there.
 
 ```python
 from collections import Counter
@@ -203,9 +207,9 @@ for user, count in by_user.items():
 
 `alice 6 -> ALERT` and `bob 1 -> below threshold`. Six distinct service-ticket requests in the same minute is a tool working through every SPN in the domain, not a workday; one request from a different user is a normal Tuesday. That's why the base rule stays at `medium` and the correlation, the thing that actually fires on a real attack, is `high`.
 
-## Part 6: Falsepositives aren't optional, and status isn't a vibe
+## False positives and status {#part-6-falsepositives-aren-t-optional-and-status-isn-t-a-vibe}
 
-A rule with an empty `falsepositives` list hasn't actually been tuned, whatever its `status` claims. This one's real false positive is a legacy Kerberos client that only supports RC4 — rare on a patched domain, but worth naming rather than leaving blank. Status itself tracks how much real traffic the rule has survived, not how confident you feel about the YAML: `experimental` means untested against live data, `test` means the logic is validated and you're still watching for false positives, `stable` means it's been run against this environment's actual traffic, not just a lab, long enough to trust alerting an analyst directly on it. Don't jump a rule to `stable` because the logic compiles — compiling was never the hard part, as Part 3 showed.
+A rule with an empty `falsepositives` list hasn't actually been tuned, whatever its `status` claims. This one's real false positive is a legacy Kerberos client that only supports RC4 — rare on a patched domain, but worth naming rather than leaving blank. Status itself tracks how much real traffic the rule has survived, not how confident you feel about the YAML: `experimental` means untested against live data, `test` means the logic is validated and you're still watching for false positives, `stable` means it's been run against this environment's actual traffic, not just a lab, long enough to trust alerting an analyst directly on it. Don't jump a rule to `stable` because the logic compiles — compiling was never the hard part. The rules in this guide say `test` for that reason: they passed nine events written by hand, not real traffic.
 
 ## See it running for real
 
@@ -213,7 +217,7 @@ This guide builds one rule from first principles. For what a deployed pack looks
 
 ## What to do next
 
-1. Build the AS-REP roasting rule yourself: it fires on Event ID 4768 with `PreAuthType` 0 — a TGT request for an account with pre-authentication disabled — from the [AD guide](/guides/active-directory-attack-paths/). Write sample events for it before you trust your own logic, the same way Part 3 did, and prove to yourself why "4768 with no preceding 4771" would be the wrong rule: 4771 only logs a pre-auth **failure**, so its absence is not evidence of anything.
+1. Build the AS-REP roasting rule yourself: it fires on Event ID 4768 with `PreAuthType` 0 — a TGT request for an account with pre-authentication disabled — from the [AD guide](/guides/active-directory-attack-paths/). Write sample events for it before you trust your own logic, the same way [Build it and test it](/guides/detection-engineering-with-sigma/build-it-and-test-it/) did, and prove to yourself why "4768 with no preceding 4771" would be the wrong rule: 4771 only logs a pre-auth **failure**, so its absence is not evidence of anything.
 2. Keep the [cheatsheet](/cheatsheets/sigma-detection-engineering-quick-reference.pdf) open for the full field and modifier reference.
 3. Unfamiliar terms are in the [glossary](/glossary/).
-4. The [roadmap](/roadmap/)'s final stage is proving the whole loop end to end.
+4. The [final stage](/guides/#stage-06) is proving the whole loop end to end.

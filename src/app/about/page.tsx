@@ -21,7 +21,7 @@ const FAQ = [
   },
   {
     q: 'Do I need my own lab?',
-    a: "Yes — the roadmap is written around a lab you build yourself, and the build is part of the material. Hosted labs are being considered, not promised.",
+    a: "Yes — the lessons are written around a lab you build yourself, and the build is part of the material. Hosted labs are being considered, not promised.",
   },
 ];
 

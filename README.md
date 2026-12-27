@@ -3,16 +3,17 @@
 The site behind [academy.zephryx.in](https://academy.zephryx.in) — Zephryx Academy,
 a hands-on offensive security training ground.
 
-Free offensive security education: cheatsheets are live now, and the learning
-paths on `/tracks/` are being written in public. No waitlist, no signup, no
-paywall — whether anything paid gets added is a separate decision for later.
+Free offensive security education in seven stages: lessons on `/guides/`, attacks
+step by step, cheatsheets and a glossary. No waitlist, no signup, no paywall —
+whether anything paid gets added is a separate decision for later.
 
 ## Stack
 
 - **Next.js 15** (App Router), built as a fully static export to `out/`
 - **Tailwind CSS 4** via `@tailwindcss/postcss`
 - **Cloudflare Workers** serving `out/` as static assets — `worker/index.ts`
-  has no API surface right now, it just forwards to the static assets
+  has no API surface right now: it redirects old addresses and forwards the rest
+  to the static assets
 
 Same shape as [zephryx.in](https://github.com/zephryxsec/zephryx.in), deployed as
 its own Worker so a bad push here can't take the main site down.
@@ -38,9 +39,9 @@ and verification steps.
 npm run deploy       # build + wrangler deploy
 ```
 
-## Adding a course later
+## Adding a lesson
 
-Course content is deliberately not modelled yet. When the first track is ready,
-the shape to follow is the sibling repo's: Markdown under `content/`, rendered at
-build time, with the build acting as the validator. See
-`CLAUDE.md` for what has to be true before `/courses/` comes back.
+Lessons are Markdown files in `content/guides/`. Each `##` heading becomes a
+chapter with its own page, and the build stops if something in a file is wrong.
+See `CLAUDE.md` for the format, and for what has to be true before `/courses/`
+comes back.

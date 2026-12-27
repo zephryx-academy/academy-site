@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import CopyButton from '@/components/CopyButton';
-import recorded from '@/lib/homeLab.json';
+import recorded from '@/lib/idorLab.json';
 
 type Answer = { status: string; body: unknown; log: string };
 type Notes = Record<string, Answer>;
@@ -12,7 +12,7 @@ const LAST_NOTE = 6;
 const MAX_LOG = 40;
 
 /**
- * Replays answers recorded from the real lab app (scripts/record-home-lab.py).
+ * Replays answers recorded from the real lab app (scripts/record-idor-lab.py).
  * Nothing is sent anywhere. An id outside the recording gets the recorded
  * "not found" with its own number in the log line, which is what the lab does
  * for every id that has no note.
@@ -33,7 +33,7 @@ const code = (a: Answer) => a.status.split(' ')[1];
 
 type Entry = { key: number; line: string; other: boolean };
 
-export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string; guideMinutes: number }) {
+export default function IdorLab({ lessonHref }: { lessonHref: string }) {
   const [ready, setReady] = useState(false);
   const [value, setValue] = useState('1');
   const [answer, setAnswer] = useState<Answer>(recorded.list);
@@ -109,13 +109,13 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
   }
 
   return (
-    <section aria-labelledby="lab-title" className="ac-lab" data-ready={ready || undefined}>
-      <div className="ac-top">
-        <div className="ac-head">
-          <h2 id="lab-title">Try your first attack</h2>
+    <section aria-labelledby="lab-title" className="lab" data-ready={ready || undefined}>
+      <div className="lab-top">
+        <div className="lab-head">
+          <h2 id="lab-title">Try it yourself</h2>
           <p>You are logged in as Alice. Change the number, press Send, and read a note that belongs to Bob.</p>
         </div>
-        <div className="ac-goals">
+        <div className="lab-goals">
           <h3>Objectives</h3>
           <ol>
             {list.map((g, i) => (
@@ -131,22 +131,22 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
         </div>
       </div>
 
-      <div className="ac-wire">
+      <div className="lab-wire">
         <div>
-          <div className="ac-bar">
+          <div className="lab-bar">
             <h3>Request</h3>
-            <span className="ac-js ac-copy">
+            <span className="lab-js lab-copy">
               <CopyButton text={asCurl(id ?? 1)} label="this request as curl commands" />
             </span>
-            <button type="button" className="ac-send ac-js" onClick={send} disabled={id === null}>
+            <button type="button" className="lab-send lab-js" onClick={send} disabled={id === null}>
               Send
             </button>
           </div>
-          <div className="ac-code">
-            <div className="hot ac-req">
+          <div className="lab-code">
+            <div className="hot lab-req">
               GET /api/notes/
-              <span className="ac-num">
-                <button type="button" className="ac-js" onClick={() => step(-1)} aria-label="One note down" disabled={id === 0}>
+              <span className="lab-num">
+                <button type="button" className="lab-js" onClick={() => step(-1)} aria-label="One note down" disabled={id === 0}>
                   −
                 </button>
                 <input
@@ -162,7 +162,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
                   }}
                   onKeyDown={(e) => e.key === 'Enter' && send()}
                 />
-                <button type="button" className="ac-js" onClick={() => step(1)} aria-label="One note up" disabled={id === 999}>
+                <button type="button" className="lab-js" onClick={() => step(1)} aria-label="One note up" disabled={id === 999}>
                   +
                 </button>
               </span>{' '}
@@ -174,14 +174,14 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
           </div>
         </div>
         <div>
-          <div className="ac-bar">
+          <div className="lab-bar">
             <h3>Response</h3>
-            <span className="ac-from">{sent === null ? 'to GET /api/notes' : `to note ${sent}`}</span>
-            <span className="ac-status" data-code={status}>
+            <span className="lab-from">{sent === null ? 'to GET /api/notes' : `to note ${sent}`}</span>
+            <span className="lab-status" data-code={status}>
               {answer.status.replace(/^\S+ /, '')}
             </span>
           </div>
-          <div className="ac-code" tabIndex={0} role="group" aria-label="Response body">
+          <div className="lab-code" tabIndex={0} role="group" aria-label="Response body">
             {readable.map((l, i) => (
               <div key={i} className={l.hot ? 'hot' : undefined}>
                 {l.text}
@@ -191,34 +191,34 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
         </div>
       </div>
 
-      <div className="ac-after">
-        <div className="ac-say">
+      <div className="lab-after">
+        <div className="lab-say">
           <div role="status">
             <h3>{title}</h3>
             <p>{text}</p>
           </div>
-          <div className="ac-act">
+          <div className="lab-act">
             {goals.bob ? (
               <button
                 type="button"
-                className="ac-ghost ac-js"
+                className="lab-ghost lab-js"
                 aria-pressed={fixed}
                 onClick={() => setFixed((f) => !f)}
               >
                 {fixed ? 'Fix is on. Take it out' : 'Put the fix in'}
               </button>
             ) : null}
-            <Link href={guideHref} className="ac-link">
-              Do it for real, {guideMinutes} min guide
+            <Link href={lessonHref} className="lab-link">
+              Do it for real in the lesson
             </Link>
           </div>
           {fixed ? (
-            <pre className="ac-fix" tabIndex={0} aria-label="The fix, two lines of Python">
+            <pre className="lab-fix" tabIndex={0} aria-label="The fix, two lines of Python">
               <code>{"if r[1] != me[0]:\n    return self.j(403, {'error': 'forbidden'})"}</code>
             </pre>
           ) : null}
         </div>
-        <div className="ac-log">
+        <div className="lab-log">
           <h3>Meanwhile, in access.log</h3>
           <ol ref={logRef} tabIndex={0} aria-label="Lines the lab wrote to its access log">
             {log.map((e) => (
@@ -229,7 +229,7 @@ export default function HomeLab({ guideHref, guideMinutes }: { guideHref: string
           </ol>
         </div>
       </div>
-      <p className="ac-note">
+      <p className="lab-note">
         These are recorded answers from the academy&rsquo;s own practice app. Nothing you type leaves this page.{' '}
         <a href="/labs/vulnlab.py">Read or download the app</a> to run it yourself.
       </p>

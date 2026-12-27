@@ -39,8 +39,8 @@ curl -I https://academy.zephryx.in/nope/               # 404 from out/404.html
 - `public/_headers` carries the CSP and the rest of the security headers, applied
   at the edge to every static asset. Adding an external script, font or analytics
   origin means widening that policy — `default-src 'self'` blocks it otherwise.
-- The Worker runs first on every request (`run_worker_first: true`), but does
-  no request handling of its own right now — everything falls through to the
-  static assets. That is the seam to use if this site ever needs an API again.
+- The Worker runs first on every request (`run_worker_first: true`), but it
+  only redirects old addresses (`REDIRECTS` in `worker/index.ts`) and lets everything
+  else fall through to the static assets. That is the seam to use if this site ever needs an API again.
 - To roll back, `npx wrangler rollback` or redeploy from an earlier commit. The
   static assets are versioned with the Worker.

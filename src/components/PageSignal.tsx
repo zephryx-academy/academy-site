@@ -13,7 +13,7 @@ const STEP = 9;
 
 /**
  * The Academy signal: it climbs. It holds one frequency, steps up to the next,
- * and starts again at the bottom. There is one step for each roadmap stage, and
+ * and starts again at the bottom. There is one step for each stage, and
  * `steps` is how far this page climbs. With no steps there is only noise. It
  * scrolls for a few seconds, then holds still.
  */

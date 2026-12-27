@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type React from 'react';
+import type { Part } from '@/lib/chapters';
 import type { Block, Inline } from '@/lib/guideMarkdown';
 import { slugify } from '@/lib/guideMarkdown';
 import { GLOSSARY } from '@/lib/glossary';
@@ -8,17 +9,18 @@ import CopyButton from './CopyButton';
 import StepScene from './StepScene';
 
 const CALLOUT_STYLE = {
-  detection: { label: 'What the defender sees', box: 'border-l-signal bg-abyss' },
   warning: { label: 'Stay in scope', box: 'border-l-warn bg-abyss' },
   lab: { label: 'Lab', box: 'border-l-ink-faint bg-abyss' },
 } as const;
 
+/** What a code block is, in words a beginner knows. Any other fence language shows as it is. */
+const CODE_LABEL: Record<string, string> = { bash: 'Command', text: 'Output', yaml: 'YAML', python: 'Python', '': 'Text' };
 
 /**
  * Glossary auto-linking. The first time a glossary term's surface form appears
- * in a guide's prose, it becomes a quiet link to its definition on /glossary/.
+ * on a lesson page, it becomes a quiet link to its definition on /glossary/.
  * Only runs over text nodes, so code, headings and author-written links are
- * never touched; `glossSeen` keeps it to one link per term per guide.
+ * never touched; `glossSeen` keeps it to one link per term per page.
  *
  * "C2 (Command and Control)" is reachable as "C2" or the spelled-out form; the
  * parenthetical itself is never matched. Surfaces are matched longest-first so
@@ -112,20 +114,6 @@ function Blocks({ blocks }: { blocks: Block[] }) {
     <>
       {blocks.map((b, i) => {
         switch (b.type) {
-          case 'heading':
-            return b.level === 2 ? (
-              <h2
-                key={i}
-                id={b.id}
-                className="mt-16 scroll-mt-36 lg:scroll-mt-24"
-              >
-                {b.text}
-              </h2>
-            ) : (
-              <h3 key={i} id={b.id} className="mt-10 scroll-mt-36 lg:scroll-mt-24">
-                {b.text}
-              </h3>
-            );
           case 'p':
             return (
               <p key={i} className="mt-4">
@@ -151,14 +139,12 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           }
           case 'code':
             return (
-              <div key={i} className="mt-5 border border-line bg-abyss">
-                <div className="flex items-center justify-between border-b border-line py-1.5 pl-4 pr-2">
-                  <span className="font-mono text-[14px] text-ink-dim">
-                    {b.lang || 'text'}
-                  </span>
+              <div key={i} className="ln-code" data-kind={b.lang === 'bash' ? 'command' : undefined}>
+                <div>
+                  <span>{CODE_LABEL[b.lang] ?? b.lang}</span>
                   <CopyButton text={b.code} />
                 </div>
-                <pre className="overflow-x-auto p-4 font-mono text-[15px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
+                <pre tabIndex={0}>
                   <code>{b.code}</code>
                 </pre>
               </div>
@@ -196,12 +182,8 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             // Reveal is a native <details>, so hint and answer open and close
             // with no JavaScript, no account, and full keyboard support.
             return (
-              <section key={i} className="mt-7 border border-line border-l-[3px] border-l-red-core bg-abyss p-6">
-                <p className="flex items-center gap-2.5 font-mono text-[15px]">
-                  <span className="inline-block h-[7px] w-[7px] bg-red-core" aria-hidden />
-                  Check yourself
-                </p>
-                <p className="mt-3 text-[18px] font-semibold leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+              <section key={i} className="mt-5 border border-line bg-abyss p-6">
+                <p className="font-semibold">
                   <Inlines items={b.prompt} />
                 </p>
                 {b.cmd ? (
@@ -230,29 +212,58 @@ function Blocks({ blocks }: { blocks: Block[] }) {
               </section>
             );
           case 'callout': {
+            // A log trail is a part of its own, see chapters.ts.
+            if (b.kind === 'detection') throw new Error('A :::detection block belongs in a chapter, not in a guide intro.');
             const s = CALLOUT_STYLE[b.kind];
             return (
               <aside key={i} className={`mt-8 border border-l-[3px] border-line p-6 ${s.box}`}>
-                <p className="font-mono text-[15px]">{s.label}</p>
-                {b.title ? <p className="mt-1 font-mono text-[18px] font-bold leading-snug text-ink" style={{ color: 'var(--color-ink)' }}>{b.title}</p> : null}
+                <h2>{b.title || s.label}</h2>
                 <div className="[&>*:first-child]:mt-3">
                   <Blocks blocks={b.blocks} />
                 </div>
               </aside>
             );
           }
+          case 'heading':
+          case 'do':
+            return null; // these cut a chapter into parts, see chapters.ts
         }
       })}
     </>
   );
 }
 
+/** A guide's text outside its chapters. */
 export default function GuideBody({ blocks }: { blocks: Block[] }) {
-  // One guide renders at a time in the static export; reset the per-guide state.
+  // One page renders at a time in the static export; reset the per-page state.
   glossSeen.clear();
   return (
-    <div className="st-text">
+    <div className="ln-text">
       <Blocks blocks={blocks} />
     </div>
+  );
+}
+
+/** One chapter: its parts, numbered when there is more than one. */
+export function ChapterBody({ parts }: { parts: Part[] }) {
+  glossSeen.clear();
+  const named = parts.filter((p) => p.title);
+  return (
+    <>
+      {parts.map((p) => (
+        <section key={p.id} className="ln-part" aria-labelledby={p.title ? p.id : undefined}>
+          {p.title ? (
+            <h2 id={p.id}>
+              {named.length > 1 ? <span aria-hidden>{named.indexOf(p) + 1}</span> : null}
+              {p.title}
+            </h2>
+          ) : null}
+          {p.sub ? <p className="ln-meta">{p.sub}</p> : null}
+          <div className="ln-text">
+            <Blocks blocks={p.blocks} />
+          </div>
+        </section>
+      ))}
+    </>
   );
 }

@@ -17,7 +17,7 @@ export default function NotFound() {
         message="The link is old, or there is a typo in it. Every lesson is on the guides page."
         actions={[
           { href: '/', label: 'Go to the home page' },
-          { href: '/guides/', label: 'All guides' },
+          { href: '/guides/', label: 'All lessons' },
         ]}
       />
     </div>

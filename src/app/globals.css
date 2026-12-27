@@ -9,6 +9,8 @@
 @theme {
   --color-void: #06070a;
   --color-abyss: #0a0c11;
+  /* The sheet a card or a lesson is written on. */
+  --color-pane: #0e1117;
   --color-surface: #0e1117;
   --color-elevated: #131822;
   --color-line: #1c2230;
@@ -43,6 +45,7 @@
 
   --color-void: #f5f6f8;
   --color-abyss: #eef0f3;
+  --color-pane: #ffffff;
   --color-surface: #e6e9ed;
   --color-elevated: #dde1e7;
   --color-line: #d7dae1;

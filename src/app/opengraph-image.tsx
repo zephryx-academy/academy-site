@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site';
 import { STAGES } from '@/lib/stages';
 
 /**
- * Static share card: the name, under one step up for each roadmap stage, the
+ * Static share card: the name, under one step up for each stage, the
  * way PageSignal draws it.
  * `output: 'export'` bakes it into a PNG at build time. The font is read from
  * the repo because next/og can't use next/font.

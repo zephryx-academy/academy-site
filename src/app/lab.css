@@ -1,0 +1,104 @@
+/* The IDOR lab on /attacks/idor/ (IdorLab.tsx). Prefix lab-. Colours and fonts are
+   the shared tokens in globals.css; only the log strip has its own, because it is
+   the defender's side and flips against the page. */
+.lab {
+  --g: var(--page-g);
+  --log-bg: #f5f6f8; --log-ink: #14161c; --log-dim: #4b5563; --log-hot: #b01e34;
+}
+:root[data-theme='light'] .lab { --log-bg: #14161c; --log-ink: #f5f6f8; --log-dim: #aeb6c2; --log-hot: #ff6b81; }
+.lab :is(h2, h3) { font-family: var(--font-mono); font-weight: 800; letter-spacing: -0.03em; }
+.lab-head h2 { font-size: clamp(31px, 3vw, 42px); line-height: 1.08; }
+.lab-head p { margin-top: 18px; max-width: 52ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: var(--color-ink-dim); }
+
+/* lab: mission */
+.lab-top { display: grid; grid-template-columns: 1fr minmax(320px, 400px); border-bottom: 1px solid var(--color-line); }
+.lab-top .lab-head { padding: 44px var(--g) 40px; }
+.lab-goals { padding: 32px var(--g) 28px 32px; border-left: 1px solid var(--color-line); background: var(--color-abyss); }
+.lab-goals h3 { font-size: 20px; margin-bottom: 12px; }
+.lab-goals li { display: grid; grid-template-columns: 30px 1fr; padding: 10px 0; border-top: 1px solid var(--color-line); color: var(--color-ink-dim); }
+.lab-goals li > span:first-child { font: 700 16px/1.5 var(--font-mono); }
+.lab-goals li[data-state='done'] > span:first-child { color: var(--color-signal); }
+.lab-goals li[data-state='now'] { color: var(--color-ink); }
+.lab-goals li[data-state='now'] > span:first-child { color: var(--color-red-blood); }
+
+/* lab: request and response */
+.lab-wire { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--color-line); }
+.lab-wire > div + div { border-left: 1px solid var(--color-line); }
+.lab-bar { display: flex; align-items: center; gap: 14px; height: 58px; padding-left: var(--g); background: var(--color-abyss); border-bottom: 1px solid var(--color-line); font-family: var(--font-mono); }
+.lab-wire > div + div .lab-bar { padding-left: 24px; }
+.lab-bar h3 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.lab-copy { margin-left: auto; }
+.lab-copy button { min-height: 38px; padding-inline: 14px; font-size: 14px; }
+.lab-from { font-size: 14px; color: var(--color-ink-dim); }
+.lab-status { margin-left: auto; padding-right: var(--g); font-size: 16px; font-weight: 700; color: var(--color-signal); }
+.lab-status[data-code='403'], .lab-status[data-code='404'] { color: var(--color-warn); }
+.lab-send { align-self: stretch; padding: 0 clamp(22px, 2.6vw, 38px); background: var(--color-red-core); color: #fff; font: 700 16px var(--font-mono); cursor: pointer; }
+.lab-send:hover { background: var(--color-red-blood); }
+.lab-send:disabled { opacity: 0.5; cursor: default; }
+.lab-code { counter-reset: n; padding: 20px 0; min-height: 292px; font: 16px/2.05 var(--font-mono); color: var(--color-ink-dim); }
+.lab-code > div { position: relative; padding: 0 20px 0 calc(var(--g) + 38px); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-code > div::before { counter-increment: n; content: counter(n); position: absolute; left: var(--g); color: var(--color-ink-faint); }
+.lab-wire > div + div .lab-code > div { padding-left: 62px; }
+.lab-wire > div + div .lab-code > div::before { left: 24px; }
+.lab-code .hot { background: color-mix(in srgb, var(--color-red-core) 15%, transparent); color: var(--color-ink); }
+/* The number box makes this row taller than the others. */
+.lab-code .lab-req::before { top: 8px; }
+.lab-num { display: inline-flex; align-items: center; vertical-align: middle; margin: 6px 2px; }
+.lab-num button { width: 36px; height: 36px; border: 1px solid var(--color-red-core); font-size: 18px; line-height: 1; color: var(--color-ink); cursor: pointer; }
+.lab-num button:hover:not(:disabled) { background: var(--color-red-core); color: #fff; }
+.lab-num button:disabled { opacity: 0.4; cursor: default; }
+.lab-num input { width: 56px; height: 36px; border-radius: 0; background: var(--color-red-core); color: #fff; font: 800 18px var(--font-mono); text-align: center; }
+.lab-num input::selection { background: var(--color-void); color: var(--color-red-blood); }
+
+/* lab: what happened, and what it left behind */
+.lab-after { display: grid; grid-template-columns: 1fr 1fr; }
+.lab-say { padding: 30px var(--g) 34px; }
+.lab-say [role='status'] { min-height: 128px; }
+.lab-say h3 { font-size: 26px; line-height: 1.2; }
+.lab-say p { margin-top: 10px; max-width: 54ch; line-height: 1.6; color: var(--color-ink-dim); }
+.lab-act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 18px; }
+.lab-ghost { min-height: 46px; padding: 10px 18px; border: 1px solid var(--color-ink-faint); font: 600 15px var(--font-mono); color: var(--color-ink); cursor: pointer; }
+.lab-ghost:hover { border-color: var(--color-ink); }
+.lab-ghost[aria-pressed='true'] { border-color: var(--color-signal); color: var(--color-signal); }
+.lab-link { padding: 10px 0; font: 600 15px var(--font-mono); color: var(--color-red-blood); text-decoration: underline; text-underline-offset: 5px; }
+.lab-link:hover { text-decoration-thickness: 2px; }
+.lab-fix { margin-top: 20px; padding: 14px 18px; overflow-x: auto; background: var(--color-abyss); border: 1px solid var(--color-line); font: 14.5px/1.8 var(--font-mono); color: var(--color-signal); }
+.lab-log { padding: 30px var(--g) 30px 24px; background: var(--log-bg); color: var(--log-ink); }
+.lab-log h3 { font-size: 20px; margin-bottom: 10px; }
+.lab-log ol { height: 196px; overflow-y: auto; font: 14.5px/1.95 var(--font-mono); color: var(--log-dim); overflow-wrap: anywhere; }
+.lab-log li[data-other] { color: var(--log-hot); font-weight: 700; }
+.lab .lab-note { max-width: none; padding: 16px var(--g); border-block: 1px solid var(--color-line); font-size: 15px; color: var(--color-ink-dim); }
+.lab:not([data-ready]) .lab-js { visibility: hidden; }
+
+/* Code must look the way it is typed: != and not one joined sign. On every
+   element, because each `font:` above switches the joining back on. */
+:root .lab * { font-variant-ligatures: none; }
+
+@media (max-width: 1000px) {
+  .lab-code .lab-req { padding: 0 0 0 calc(var(--g) + 30px); font-size: 14px; }
+}
+@media (max-width: 800px) {
+  .lab-top, .lab-wire, .lab-after { grid-template-columns: minmax(0, 1fr); }
+  .lab-top .lab-head { padding-block: 32px 28px; }
+  .lab-goals { order: 2; padding: 22px var(--g); border-left: 0; border-top: 1px solid var(--color-line); }
+  .lab-wire > div + div { border-left: 0; border-top: 1px solid var(--color-line); }
+  .lab-wire > div + div .lab-bar { padding-left: var(--g); }
+  .lab-code { min-height: 0; font-size: 15px; padding: 12px 0; }
+  .lab-code > div, .lab-wire > div + div .lab-code > div { padding-left: calc(var(--g) + 30px); }
+  .lab-wire > div + div .lab-code > div::before { left: var(--g); }
+  .lab-wire > div + div .lab-code { min-height: 206px; }
+  .lab-code .lab-req { padding-right: 4px; font-size: 14px; }
+  .lab-code .lab-req::before { top: 12px; }
+  .lab-num button { width: 40px; height: 44px; }
+  .lab-num input { height: 44px; width: 44px; }
+  .lab-log { padding: 24px var(--g); }
+}
+/* Keeps the request on one line on a 360px phone. */
+@media (max-width: 380px) {
+  .lab-code .lab-req, .lab-code > div, .lab-wire > div + div .lab-code > div { padding-left: calc(var(--g) + 22px); }
+  .lab-code .lab-req { font-size: 13px; }
+  .lab-num button { width: 36px; }
+  .lab-num input { width: 38px; }
+  .lab-bar { gap: 8px; }
+  .lab-from { font-size: 13px; }
+}

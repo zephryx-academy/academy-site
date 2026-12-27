@@ -320,7 +320,7 @@ function FlowStage({
 // ----------------------------------------------------------- component
 
 /** `headingLevel` is 2 where the scene is a top-level page section (attacks), 3 inside a guide's h2. */
-export default function StepScene({ scene, headingLevel = 3, wide = false }: { scene: Scene; headingLevel?: 2 | 3; /** Edge to edge, as its own section of a page. */ wide?: boolean }) {
+export default function StepScene({ scene, headingLevel = 3, wide = false }: { scene: Scene; headingLevel?: 2 | 3; /** Edge to edge, as its own section of a page. In a lesson's narrow column the text goes under the diagram. */ wide?: boolean }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const StepHeading = headingLevel === 2 ? 'h3' : 'h4';
   const last = scene.steps.length - 1;
@@ -421,9 +421,9 @@ export default function StepScene({ scene, headingLevel = 3, wide = false }: { s
         </span>
       </div>
 
-      <div className="grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className={wide ? 'grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]' : undefined}>
         <div
-          className="border-b border-line bg-abyss outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-blood md:border-b-0 md:border-r"
+          className={`border-b border-line bg-abyss outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-blood ${wide ? 'md:border-b-0 md:border-r' : ''}`}
           tabIndex={0}
           role="group"
           aria-label="Animated diagram. Left and right arrow keys change step, space plays or pauses. The same content is in the text panel."

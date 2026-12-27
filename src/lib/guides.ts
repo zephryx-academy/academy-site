@@ -1,17 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { parseGuide, countWords, type Block } from './guideMarkdown';
+import { splitGuide, type SplitGuide } from './chapters';
+import { parseGuide, countWords } from './guideMarkdown';
 import { getAllCheatsheets } from './cheatsheets';
 import { STAGES } from './stages';
 
-export type Guide = {
+export type Guide = SplitGuide & {
   slug: string;
   title: string;
   /** Short <title>/OG title (aim for <= 42 chars); the page heading keeps `title`. */
   seoTitle?: string;
   date: string;
-  /** Matches the roadmap stage numbering, e.g. '01'. */
+  /** The stage it belongs to, e.g. '01'. */
   stage: string;
   /** Reading position within the stage, starting at 1. Unique per stage. */
   order: number;
@@ -20,7 +21,6 @@ export type Guide = {
   /** Slug of the companion cheatsheet. */
   cheatsheet: string;
   minutes: number;
-  blocks: Block[];
 };
 
 const GUIDES_DIR = path.join(process.cwd(), 'content', 'guides');
@@ -45,7 +45,7 @@ function readAll(): Guide[] {
       if (!title || !summary) throw new Error(`${where}: "title" and "summary" are required.`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))) throw new Error(`${where}: "date" must be YYYY-MM-DD.`);
       if (!/^\d{2}$/.test(String(data.stage))) throw new Error(`${where}: "stage" must be a two-digit string like '01'.`);
-      if (!STAGES.some((s) => s.n === String(data.stage))) throw new Error(`${where}: stage "${data.stage}" is not a roadmap stage (see src/lib/stages.ts).`);
+      if (!STAGES.some((s) => s.n === String(data.stage))) throw new Error(`${where}: stage "${data.stage}" is not a stage (see src/lib/stages.ts).`);
       const order: unknown = data.order;
       if (typeof order !== 'number' || !Number.isInteger(order) || order < 1) throw new Error(`${where}: "order" must be a whole number from 1, its reading position within the stage.`);
       const level = String(data.level);
@@ -54,7 +54,6 @@ function readAll(): Guide[] {
       if (!sheetSlugs.has(cheatsheet)) throw new Error(`${where}: cheatsheet "${cheatsheet}" does not exist.`);
 
       const blocks = parseGuide(content, where);
-      if (!blocks.some((b) => b.type === 'heading')) throw new Error(`${where}: guide has no ## headings.`);
 
       return {
         slug,
@@ -67,7 +66,7 @@ function readAll(): Guide[] {
         summary,
         cheatsheet,
         minutes: Math.max(1, Math.round(countWords(blocks) / 200)),
-        blocks,
+        ...splitGuide(blocks, where),
       };
     })
     .sort((a, b) => (a.stage === b.stage ? a.order - b.order : a.stage < b.stage ? -1 : 1));

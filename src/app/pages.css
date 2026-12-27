@@ -1,7 +1,7 @@
 /* ============================================================
    Every page. The same type, gutter, rows and buttons as zephryx.in, with this
    site's own signal at the top (PageSignal). Prefix `pg-`; what only this site
-   has is at the end, prefix `st-`. Home and the roadmap are in academy.css.
+   has is at the end, prefix `st-`. Home and the lessons are in learn.css.
    ============================================================ */
 
 .pg { padding-top: 64px; font-size: 17px; line-height: 1.65; }
@@ -20,7 +20,7 @@
 /* One signal from the home page's band, beside the title. It fades out towards the text. */
 .pg-sig { position: absolute; inset: 0 0 0 auto; width: 58%; mask-image: linear-gradient(90deg, transparent, #000 55%); }
 .pg-sig canvas { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
-:is(.pg, .ac) .pg-sig p { position: absolute; right: var(--page-g); bottom: 18px; max-width: none; padding: 4px 10px; background: var(--color-void); font: 500 14px/1.5 var(--font-mono); color: var(--color-ink-dim); }
+.pg .pg-sig p { position: absolute; right: var(--page-g); bottom: 18px; max-width: none; padding: 4px 10px; background: var(--color-void); font: 500 14px/1.5 var(--font-mono); color: var(--color-ink-dim); }
 .pg-hero > :not(.pg-sig) { position: relative; }
 @media (min-width: 900px) { .pg-hero:has(.pg-sig) > h1 { max-width: 62%; } }
 
@@ -72,7 +72,7 @@
   .pg-row > header h2 { position: static; }
   .pg-sig { inset: 0 0 auto; width: 100%; height: 100px; mask-image: linear-gradient(#000 60%, transparent); }
   .pg-hero:has(> .pg-sig) { padding-top: 126px; }
-  :is(.pg, .ac) .pg-sig p { bottom: 22px; font-size: 13px; }
+  .pg .pg-sig p { bottom: 22px; font-size: 13px; }
 }
 @media (max-width: 639px) {
   .pg-list:not(.pg-list--num) > li { grid-template-columns: minmax(0, 1fr); }

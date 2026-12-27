@@ -9,7 +9,7 @@ export function Hero({ title, stage, article, children }: { title: string; stage
     <section className={article ? 'pg-hero st-hero' : 'pg-hero'}>
       <PageSignal
         steps={at}
-        caption={stage ? `Climbs to stage ${stage} of the roadmap` : `One step up for each of the ${STAGES.length} stages`}
+        caption={stage ? `Climbs to stage ${stage}` : `One step up for each of the ${STAGES.length} stages`}
       />
       <h1>{title}</h1>
       {children}

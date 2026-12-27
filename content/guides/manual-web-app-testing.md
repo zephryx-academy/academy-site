@@ -13,15 +13,19 @@ A scanner can tell you a page reflects input. It cannot tell you that user A can
 
 This guide teaches that loop on a lab app built to be broken. You will find six bugs by hand, fix two of them, and read the access log the whole time, because the best way to learn what a defender can see is to be the one reading the log.
 
-It covers part of the [web app checklist](/cheatsheets/web-app-pentest-checklist.pdf): recon, authentication, access control, injection and XSS. CSRF, SSRF, file upload, business logic, JWT and GraphQL are not covered here. The last section says what is missing.
+It covers part of the [web app checklist](/cheatsheets/web-app-pentest-checklist.pdf): recon, authentication, access control, injection and XSS. CSRF, SSRF, file upload, business logic, JWT and GraphQL are not covered here. The end of this page says what is missing.
 
 :::warning Scope first
-Everything below targets an app you run yourself on your own machine. Do not point any of these payloads at a site you do not have written permission to test. SQL injection in particular can modify or destroy data on a real system.
+Everything in this guide targets an app you run yourself on your own machine. Do not point any of these payloads at a site you do not have written permission to test. SQL injection in particular can modify or destroy data on a real system.
 :::
 
 ## Set up the lab
 
-The lab is one Python file, about 220 lines, mostly comments and data, standard library only. It listens on `127.0.0.1:8000` and nowhere else, keeps its data in memory, and has the bugs on purpose. [Download vulnlab.py](/labs/vulnlab.py), then **read it before you run it**. You should never run code you have not read, and it is short enough to read in a few minutes.
+The lab is one Python file, about 220 lines, mostly comments and data, standard library only. It listens on `127.0.0.1:8000` and nowhere else, keeps its data in memory, and has the bugs on purpose.
+
+::do
+
+[Download vulnlab.py](/labs/vulnlab.py), then **read it before you run it**. You should never run code you have not read, and it is short enough to read in a few minutes.
 
 ```bash
 curl -O https://academy.zephryx.in/labs/vulnlab.py
@@ -41,13 +45,17 @@ The accounts are `alice` / `alice123` and `bob` / `bob123`. There is also an `ad
 
 ### Use a proxy as well
 
-Everything below works with `curl`. In a real assessment you would also run traffic through an intercepting proxy such as Burp Suite so every request lands in a searchable history, and you can replay any of them from Repeater. The [Burp field guide](/cheatsheets/burp-suite-field-guide-quick-reference.pdf) covers the tool. Everything in it that you need here is in the free Community edition.
+Everything in this guide works with `curl`. In a real assessment you would also run traffic through an intercepting proxy such as Burp Suite so every request lands in a searchable history, and you can replay any of them from Repeater. The [Burp field guide](/cheatsheets/burp-suite-field-guide-quick-reference.pdf) covers the tool. Everything in it that you need here is in the free Community edition.
 
 One gotcha: browsers typically skip the proxy for `localhost` and `127.0.0.1`. Use Burp's built-in browser, or add a line `127.0.0.1 lab.test` to `/etc/hosts` and browse `http://lab.test:8000`. A hostname that is not loopback goes through the proxy. Check this on your own setup, because browser behaviour varies.
 
-## Step 1: Map before you attack
+## Map before you attack {#step-1-map-before-you-attack}
 
-The mistake that costs the most hours is testing before you know what exists. Start by looking at the app the way a browser would. First the front page and its headers.
+The mistake that costs the most hours is testing before you know what exists. Start by looking at the app the way a browser would.
+
+::do
+
+First the front page and its headers.
 
 ```bash
 curl -s -D - http://127.0.0.1:8000/ -o /dev/null
@@ -72,7 +80,9 @@ The front page lists the endpoints, which is generous. On a real app you build t
 | /search | GET | no | q |
 | /api/admin/users | GET | yes | none |
 
-## Step 2: Authentication, can you learn who exists?
+## Authentication {#step-2-authentication-can-you-learn-who-exists}
+
+::do
 
 Try a username that does not exist, then one that does with a wrong password.
 
@@ -94,7 +104,7 @@ curl -si -X POST http://127.0.0.1:8000/login -d 'username=alice&password=alice12
 
 Look at the `Set-Cookie` line. It reads `sid=...; Path=/` with nothing after it. There is no `HttpOnly`, so any script on the page could read it, no `Secure`, so it travels over plain HTTP, and no `SameSite`, so other sites can trigger requests that carry it. Each flag closes a different hole, and this cookie has none of them.
 
-Save a session for Alice to a cookie jar so the next steps can reuse it.
+Save a session for Alice to a cookie jar so the next chapters can reuse it.
 
 ```bash
 curl -s -c alice.jar -X POST http://127.0.0.1:8000/login -d 'username=alice&password=alice123'
@@ -116,9 +126,11 @@ awk '$6=="\"POST" && $7=="/login" && $9==401 {print $1}' access.log | sort | uni
 A real defence should also count distinct usernames per source, since an attacker spraying one password across many accounts will not trip a per-account lockout.
 :::
 
-## Step 3: Access control, the bug scanners miss
+## Access control {#step-3-access-control-the-bug-scanners-miss}
 
-This is the section to spend the most time on. You are logged in as Alice. List her notes.
+::do
+
+This is the chapter to spend the most time on. You are logged in as Alice. List her notes.
 
 ```bash
 curl -s -b alice.jar http://127.0.0.1:8000/api/notes
@@ -167,7 +179,7 @@ curl -s -b alice.jar -X PATCH http://127.0.0.1:8000/api/me -H 'Content-Type: app
 The response now says `"role": "admin"`. The endpoint was meant to let a user change a display name, but it writes every field it is given, including `role`. This is **mass assignment**: the framework binds the whole request body onto the record. Test it on every endpoint that accepts JSON by adding fields such as `role`, `isAdmin` and `balance`, then check whether they stuck.
 
 :::detection What a defender sees
-Read the log for this whole step.
+Read the log for this whole chapter.
 
 `alice` requested `/api/notes/1` to `/api/notes/7` in under a second, then `/api/admin/users`, then `PATCH /api/me`. Every request returned `200`, so no alert fires on status codes. The **pattern** is the signal: one user touching many object IDs, most of them not theirs.
 
@@ -193,7 +205,9 @@ Break it, then fix it. This is the whole loop. In `vulnlab.py`, find the note ro
 
 Restart the lab, log in as Alice again, and re-run your exploit. Note 1 should still return `200`, and note 3 should now return `403`. Retesting means proving the original bug is gone, not that your exact payload stopped working. Try the other IDs too. The same check, applied to every object lookup, is the whole fix for IDOR.
 
-## Step 4: Injection, when input becomes code
+## Injection {#step-4-injection-when-input-becomes-code}
+
+::do
 
 Go to the search endpoint. Normal use first.
 
@@ -291,15 +305,15 @@ Fix the XSS by encoding output for the context it lands in. For HTML body text, 
 
 Encoding on output is the primary fix. A Content-Security-Policy is a good second layer, not a replacement.
 
-## Step 5: Put the tools in the right place
+## Put the tools in the right place {#step-5-put-the-tools-in-the-right-place}
 
-Now you know what you are looking for, the tools make sense. Repeater is for the manual work above: load one request, change one thing, send it, compare. Intruder runs the same request with a list of values, which is how you would walk object IDs at scale. Comparer diffs two responses, which makes the `25` versus `27` byte difference in the enumeration test obvious. The free Community edition throttles Intruder, so for large ID ranges a short shell loop like the one above is often quicker.
+Now you know what you are looking for, the tools make sense. Repeater is for the manual work you just did: load one request, change one thing, send it, compare. Intruder runs the same request with a list of values, which is how you would walk object IDs at scale. Comparer diffs two responses, which makes the `25` versus `27` byte difference in the enumeration test obvious. The free Community edition throttles Intruder, so for large ID ranges a short shell loop like the one in [Access control](/guides/manual-web-app-testing/access-control/) is often quicker.
 
 Extensions such as Autorize automate the "replay every request as a second user" check. Use them only after you have done it by hand, because you need to know what a true positive looks like to trust the output.
 
-Do not rely on `sqlmap` or any scanner in place of this. It will find the injection above in seconds, and it will also tell you nothing about the IDOR, the admin endpoint or the mass assignment, because none of those are malformed input.
+Do not rely on `sqlmap` or any scanner in place of this. It will find the injection in this lab in seconds, and it will also tell you nothing about the IDOR, the admin endpoint or the mass assignment, because none of those are malformed input.
 
-## Step 6: Write the finding
+## Write the finding {#step-6-write-the-finding}
 
 A bug nobody can reproduce is an opinion. Here is the IDOR from this lab written the way a client would need it.
 
@@ -321,9 +335,9 @@ A bug nobody can reproduce is an opinion. Here is the IDOR from this lab written
 
 Notice the last line. A finding that includes how to detect it is worth more to the client than one that only says what is broken. If you work in a SOC, this is where your day job pays off.
 
-## Step 7: Write the detection
+## Write the detection {#step-7-write-the-detection}
 
-Turn what you saw into a rule. The SQL injection probe from step 4 is a good first one.
+Turn what you saw into a rule. The probe from [Injection](/guides/manual-web-app-testing/injection/) is a good first one.
 
 ```yaml
 title: SQL Injection Keywords in Web Request Query String
@@ -373,4 +387,4 @@ You have done authentication, access control, SQL injection and reflected XSS. A
 1. Do the two fixes yourself, then re-run every exploit and note which now fail.
 2. Fix the remaining four bugs in the lab (enumeration, cookie flags, vertical access, mass assignment) and confirm each exploit stops working.
 3. Look up unfamiliar terms in the [glossary](/glossary/).
-4. Next on the [roadmap](/roadmap/) is Active Directory.
+4. The next stage is [Active Directory](/guides/active-directory-attack-paths/).
