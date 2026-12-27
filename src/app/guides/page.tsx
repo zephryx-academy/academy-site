@@ -6,7 +6,6 @@ import { getCheatsheetCount } from '@/lib/cheatsheets';
 import { getCourse } from '@/lib/course';
 import { GLOSSARY } from '@/lib/glossary';
 import { buildMetadata } from '@/lib/seo';
-import '../learn.css';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Learn, stage by stage',

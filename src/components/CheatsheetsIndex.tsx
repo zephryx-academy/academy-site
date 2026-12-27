@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { formatDate, formatBytes } from '@/lib/format';
+import Finder from '@/components/Finder';
 import { CHEATSHEET_CATEGORIES, type Cheatsheet, type CheatsheetCategory } from '@/lib/cheatsheetTypes';
-import { MAILBOX } from '@/lib/site';
 
 /**
  * Client-side filtering only. The list is a compile-time array of first-party
@@ -26,107 +25,50 @@ export default function CheatsheetsIndex({
   // Only offer categories that have a sheet; an empty one is a dead end. A new
   // category's button appears by itself once its first sheet is published.
   const categories = useMemo(
-    () => ['All' as const, ...CHEATSHEET_CATEGORIES.filter((k) => cheatsheets.some((c) => c.category === k))],
+    () => CHEATSHEET_CATEGORIES.filter((k) => cheatsheets.some((c) => c.category === k)),
     [cheatsheets],
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return cheatsheets.filter((c) => {
-      if (category !== 'All' && c.category !== category) return false;
-      if (!q) return true;
-      return (
-        c.title.toLowerCase().includes(q) ||
-        c.excerpt.toLowerCase().includes(q) ||
-        c.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    });
+    return cheatsheets.filter(
+      (c) =>
+        (category === 'All' || c.category === category) &&
+        (!q || [c.title, c.line, c.excerpt, ...c.tags].some((t) => t.toLowerCase().includes(q))),
+    );
   }, [cheatsheets, category, query]);
 
   return (
-    <div>
-      <div className="st-tools">
-        <div className="st-tabs" role="tablist" aria-label="Filter by category">
-          {categories.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={c === category} onClick={() => setCategory(c)}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value.slice(0, 64))}
-          maxLength={64}
-          placeholder="Find a cheatsheet"
-          aria-label="Search cheatsheets"
-          spellCheck={false}
-          autoComplete="off"
-          className="st-find"
-        />
-      </div>
-
-      <p className="st-count" role="status">
-        {filtered.length} {filtered.length === 1 ? 'cheatsheet' : 'cheatsheets'}
-        {category !== 'All' ? ` in ${category}` : ''}
-        {query ? ` with “${query}”` : ''}
-      </p>
-
-      {filtered.length > 0 ? (
-        <ul className="st-items">
+    <Finder
+      categories={categories}
+      category={category}
+      setCategory={setCategory}
+      query={query}
+      setQuery={setQuery}
+      find="a cheatsheet"
+      count={`${filtered.length} ${filtered.length === 1 ? 'cheatsheet' : 'cheatsheets'}`}
+    >
+      {filtered.length ? (
+        <ul className="ln-grid">
           {filtered.map((c) => (
-            <li key={c.slug}>
-              <p className="st-meta">
-                <b>{c.category}</b>
-                PDF, {formatBytes(c.sizeBytes)}
-                <br />
-                {formatDate(c.date)}
-              </p>
-              <div>
+            <li key={c.slug} className="ln-card">
+              <img src={`/cheatsheets/${c.cover}`} width={800} height={400} alt="" loading="lazy" />
+              <div className="ln-card-text">
                 <h2>
                   <a href={`/cheatsheets/${c.file}`} target="_blank" rel="noopener noreferrer">
                     {c.title}
                   </a>
                 </h2>
-                <p>{c.excerpt}</p>
-                {guideSlugs[c.slug] ? (
-                  <p>
-                    <Link href={`/guides/${guideSlugs[c.slug]}/`} className="pg-in">
-                      The full lesson, with a lab and the log trail
-                    </Link>
-                  </p>
-                ) : null}
+                <p>{c.line}</p>
+                <div className="ln-card-foot">
+                  <span>PDF, {c.pages} pages</span>
+                  {guideSlugs[c.slug] ? <Link href={`/guides/${guideSlugs[c.slug]}/`}>Read the lesson</Link> : null}
+                </div>
               </div>
             </li>
           ))}
         </ul>
-      ) : (
-        <div className="st-none">
-          <h2>Nothing matches</h2>
-          <p className="mt-3">Try a shorter word, or clear the filter.</p>
-          <button
-            type="button"
-            className="pg-btn"
-            onClick={() => {
-              setCategory('All');
-              setQuery('');
-            }}
-          >
-            Clear the filter
-          </button>
-        </div>
-      )}
-
-      <section className="pg-end">
-        <h2>Missing a topic?</h2>
-        <p>
-          Email{' '}
-          <a href={`mailto:${MAILBOX.address}`} className="pg-in">
-            {MAILBOX.address}
-          </a>{' '}
-          and tell me what you want covered.
-        </p>
-      </section>
-    </div>
+      ) : null}
+    </Finder>
   );
 }

@@ -37,13 +37,13 @@ export default function ServerAnswer({ code }: { code: number }) {
   const { path, status, headers } = answer;
 
   return (
-    <section className="pg-row" aria-labelledby="answer-title">
+    <section className="ln-main ln-row" aria-labelledby="answer-title">
       <header>
         <h2 id="answer-title">What the server said</h2>
         <p>Your browser just asked for this address again. This is the answer, with a few of its headers.</p>
       </header>
       <div>
-        <pre className="pg-out">
+        <pre className="ln-out">
           HEAD {path}
           {'\n\n'}
           <b>{status}</b>
@@ -51,9 +51,9 @@ export default function ServerAnswer({ code }: { code: number }) {
           {headers.map(([k, v]) => `${k}: ${v}\n`).join('')}
         </pre>
         {status === 410 ? (
-          <p className="pg-note">The real answer is 410, not 404. It means gone: there was a page here, I deleted it, and it isn&apos;t coming back.</p>
+          <p className="ln-note">The real answer is 410, not 404. It means gone: there was a page here, I deleted it, and it isn&apos;t coming back.</p>
         ) : status !== code ? (
-          <p className="pg-note">
+          <p className="ln-note">
             It says {status}, not {code}, because you opened this error page by its own address.
           </p>
         ) : null}

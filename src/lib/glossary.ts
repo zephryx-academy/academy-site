@@ -134,7 +134,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'Golden Ticket',
     category: 'Active Directory',
-    definition: 'A forged Kerberos Ticket Granting Ticket, built using the krbtgt account\'s hash, that grants access to the domain as any user for as long as the attacker chooses.',
+    definition: 'A forged Kerberos Ticket Granting Ticket, built with the krbtgt account\'s hash. It lets the attacker act as any user in the domain, and it keeps working until the krbtgt password has been changed twice.',
   },
   {
     term: 'Silver Ticket',
@@ -184,7 +184,7 @@ export const GLOSSARY: GlossaryTerm[] = [
   {
     term: 'ADCS (Active Directory Certificate Services)',
     category: 'Active Directory',
-    definition: "AD's built-in PKI role. Misconfigured certificate templates — the ESC1 through ESC8 family of issues — are one of the most reliable modern domain-escalation paths.",
+    definition: "AD's built-in PKI role. Mistakes in its certificate templates, its CA settings or its web enrollment can take a normal user to Domain Admin. These mistakes have numbers, from ESC1 up.",
   },
 
   // ---------------------------------------------------------------------- Web

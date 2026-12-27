@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { buildMetadata } from '@/lib/seo';
 import GlossaryIndex from '@/components/GlossaryIndex';
-import { Hero } from '@/components/Page';
+import PageTop from '@/components/PageTop';
 import { GLOSSARY } from '@/lib/glossary';
 
 export const metadata: Metadata = buildMetadata({
@@ -13,13 +13,13 @@ export const metadata: Metadata = buildMetadata({
 
 export default function GlossaryPage() {
   return (
-    <div className="pg">
-      <Hero title="Glossary">
-        <p className="pg-lede">
-          If a lesson or a cheatsheet uses a word you don&apos;t know, it&apos;s probably here, in plain language.
-        </p>
-      </Hero>
-      <GlossaryIndex terms={GLOSSARY} />
+    <div className="ln ln-page">
+      <PageTop title="Glossary">
+        <p>If a lesson or a cheatsheet uses a word you don&apos;t know, it&apos;s probably here, in plain language.</p>
+      </PageTop>
+      <div className="ln-main">
+        <GlossaryIndex terms={GLOSSARY} />
+      </div>
     </div>
   );
 }

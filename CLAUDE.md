@@ -49,10 +49,14 @@ just unused right now.
   pipeline, ported from `zephryx.in`'s: frontmatter-only `.md` files, each
   naming a PDF under `public/cheatsheets/`. The build throws if a cheatsheet's
   `file` field is malformed or the PDF is missing — the build is the
-  validator, same rule as the sibling repo. `CheatsheetsIndex.tsx` is a
-  standalone client filter (category + local text match); it does not pull in
-  `zephryx.in`'s cross-content search machinery, because this site has no
-  writeups or detections to cross-link against.
+  validator, same rule as the sibling repo. `line` is the one short sentence on the
+  card; `excerpt` is longer and only the search reads it. The picture on the card is
+  the top of the PDF's real first page: run `python3 scripts/cheatsheet-covers.py`
+  after adding or changing a PDF. The build stops if a cover is missing, but it cannot
+  tell an old one. Cards are in the order of the stages (`cheatsheetSlugs`).
+- `CheatsheetsIndex.tsx` and `GlossaryIndex.tsx` filter in the browser through
+  `Finder.tsx`. They do not pull in `zephryx.in`'s cross-content search machinery,
+  because this site has no writeups or detections to cross-link against.
 - `content/guides/` + `src/lib/guides.ts` + `src/lib/guideMarkdown.ts` are the
   written-guides pipeline. Each guide is a Markdown file with frontmatter
   (`title`, `date`, `stage`, `order`, `level`, `cheatsheet`, `summary`) and is
@@ -101,14 +105,13 @@ just unused right now.
 
 ## Home, Learn and the lessons
 
-The owner picked these three designs in December 2026, after finding busier ones
-"little complex": one simple shape that repeats, and structure you can see. They
-share `src/app/learn.css` (prefix `ln-`). Headings here are Inter, not mono.
+The owner picked these designs in December 2026, after finding busier ones
+"little complex": one simple shape that repeats, and structure you can see. Every
+page uses `src/app/learn.css` (prefix `ln-`). Headings are Inter, not mono.
 
 - **Home** has to say "you learn cybersecurity here" at a glance; cleverer openings
   were turned down for being puzzles first. One box starts or continues, then one
-  card for each stage, grouped by level. One drawing per stage (`StageArt.tsx`),
-  and each must stay true.
+  card for each stage, grouped by level.
 - **`/guides/` is Learn**: the stages on the left, one stage's chapters on the right.
   `/guides/#stage-02` opens a stage. It replaced `/roadmap/`, which
   `worker/index.ts` sends here. Every stage is in the HTML, so without JavaScript all
@@ -122,9 +125,11 @@ share `src/app/learn.css` (prefix `ln-`). Headings here are Inter, not mono.
 - "Continue" is the first unfinished chapter after the one finished last (`whereNext`
   in `src/lib/courseTypes.ts`). A guide starts on its own page, never in chapter 1,
   so nobody misses the scope.
-- Attacks, Cheatsheets, Glossary and About still have the older look (`pages.css`).
-  Attacks and Cheatsheets are to get the home page's cards, Glossary and About a plain
-  page with no list on the left.
+- **Attacks and Cheatsheets** use the home page's cards. **Glossary, About and one
+  attack's page** are plain pages. Only Learn and the lessons have a list on the left,
+  so do not add one elsewhere.
+- `Art.tsx` has one drawing for each stage and each attack, and each must stay true. A
+  new attack without a drawing stops the build.
 - No points, ranks or leaderboards: they would need accounts.
 
 **The lab on `/attacks/idor/` replays real answers.** `IdorLab.tsx` reads
@@ -137,20 +142,18 @@ a real endpoint. Its styles are in `src/app/lab.css`.
 `public/teacher.webp` is `public/whoami/portrait.webp` from `zephryx.in`, made
 smaller. If that picture changes, make this one again.
 
-## The design: the Academy signal
+## The look
 
-The same frame as `zephryx.in` (type, gutter, bar, footer, rows, buttons). The pages
-other than home and the lessons use `src/app/pages.css`: prefix `pg-` is the shared
-part, `st-` is what only this site has. Build a new page from `Hero` and `Row` in `src/components/Page.tsx`.
+Partly the same as `zephryx.in`: its colours, bar, footer and noise. Build a new page
+from `PageTop.tsx` and an `ln-main` block, inside `ln ln-page`. `ln-page` also makes
+the bar and the footer line up with the narrower page.
 
-- **The signal climbs: one step up for each entry in `STAGES`**, then it starts
-  again. A guide or an attack climbs only to its own stage. The caption is worked
-  out from the same list, so keep it that way. The 404 has only noise.
-- Home and the lessons have no signal, only the progress strip. The other pages keep it
-  small enough that what is under it is in view.
-- It moves for a few seconds and then stops, so it needs no pause button.
-- Noise is grey and only signal is red. Red is for buttons and small accents, not
-  whole sections, and the text on a red button is white.
+- **Noise is grey and only signal is red.** The strip under the bar is the signal here,
+  and it is the learner's own progress. The 404 (`PageSignal.tsx`) has only noise. The
+  big climbing signal the inner pages had is in git history; the owner chose pages
+  without a big band on top.
+- Red is for buttons and small accents, not whole sections, and the text on a red
+  button is white.
 - Every surface follows the theme, except the lab's log strip, which flips on purpose,
   and the commands in a lesson, which are dark on both and keep the dark tokens.
 - No `$` prompts, window dots, blinking cursors, glow, clipped corners or spaced-out

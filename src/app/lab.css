@@ -2,11 +2,12 @@
    the shared tokens in globals.css; only the log strip has its own, because it is
    the defender's side and flips against the page. */
 .lab {
-  --g: var(--page-g);
+  --g: 28px;
+  background: var(--color-pane); border: 1px solid var(--color-line);
   --log-bg: #f5f6f8; --log-ink: #14161c; --log-dim: #4b5563; --log-hot: #b01e34;
 }
 :root[data-theme='light'] .lab { --log-bg: #14161c; --log-ink: #f5f6f8; --log-dim: #aeb6c2; --log-hot: #ff6b81; }
-.lab :is(h2, h3) { font-family: var(--font-mono); font-weight: 800; letter-spacing: -0.03em; }
+.lab :is(h2, h3) { font-weight: 800; letter-spacing: -0.03em; }
 .lab-head h2 { font-size: clamp(31px, 3vw, 42px); line-height: 1.08; }
 .lab-head p { margin-top: 18px; max-width: 52ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: var(--color-ink-dim); }
 
@@ -67,7 +68,7 @@
 .lab-log h3 { font-size: 20px; margin-bottom: 10px; }
 .lab-log ol { height: 196px; overflow-y: auto; font: 14.5px/1.95 var(--font-mono); color: var(--log-dim); overflow-wrap: anywhere; }
 .lab-log li[data-other] { color: var(--log-hot); font-weight: 700; }
-.lab .lab-note { max-width: none; padding: 16px var(--g); border-block: 1px solid var(--color-line); font-size: 15px; color: var(--color-ink-dim); }
+.lab .lab-note { max-width: none; padding: 16px var(--g); border-top: 1px solid var(--color-line); font-size: 15px; color: var(--color-ink-dim); }
 .lab:not([data-ready]) .lab-js { visibility: hidden; }
 
 /* Code must look the way it is typed: != and not one joined sign. On every
@@ -77,7 +78,9 @@
 @media (max-width: 1000px) {
   .lab-code .lab-req { padding: 0 0 0 calc(var(--g) + 30px); font-size: 14px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 900px) {
+  /* Edge to edge, so the request fits on one line. */
+  .lab { --g: var(--page-g); margin-inline: calc(-1 * var(--page-g)); border-inline: 0; }
   .lab-top, .lab-wire, .lab-after { grid-template-columns: minmax(0, 1fr); }
   .lab-top .lab-head { padding-block: 32px 28px; }
   .lab-goals { order: 2; padding: 22px var(--g); border-left: 0; border-top: 1px solid var(--color-line); }

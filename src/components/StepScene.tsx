@@ -320,7 +320,7 @@ function FlowStage({
 // ----------------------------------------------------------- component
 
 /** `headingLevel` is 2 where the scene is a top-level page section (attacks), 3 inside a guide's h2. */
-export default function StepScene({ scene, headingLevel = 3, wide = false }: { scene: Scene; headingLevel?: 2 | 3; /** Edge to edge, as its own section of a page. In a lesson's narrow column the text goes under the diagram. */ wide?: boolean }) {
+export default function StepScene({ scene, headingLevel = 3, wide = false }: { scene: Scene; headingLevel?: 2 | 3; /** The text goes beside the diagram. In a lesson's narrow column it goes under it. */ wide?: boolean }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const StepHeading = headingLevel === 2 ? 'h3' : 'h4';
   const last = scene.steps.length - 1;
@@ -413,7 +413,7 @@ export default function StepScene({ scene, headingLevel = 3, wide = false }: { s
   const blockRows = Math.ceil(Math.max(0, ...scene.steps.map(blockCount)) / 2);
 
   return (
-    <section ref={root} aria-labelledby={`scene-${scene.id}`} className={wide ? 'st-scene border-b border-line' : 'mt-8 border border-line'}>
+    <section ref={root} aria-labelledby={`scene-${scene.id}`} className={`border border-line ${wide ? 'bg-pane' : 'mt-8'}`}>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
         <Heading id={`scene-${scene.id}`} className="font-mono text-sm font-semibold text-ink">{scene.title}</Heading>
         <span className="ml-auto font-mono text-[15px] text-ink-dim" aria-hidden>

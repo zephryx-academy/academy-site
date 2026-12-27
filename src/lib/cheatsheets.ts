@@ -56,16 +56,29 @@ function readAll(): Cheatsheet[] {
         );
       }
 
+      const line = String(data.line ?? '');
+      if (!line) throw new Error(`Cheatsheet "${slug}" needs a "line": one short sentence for its card.`);
+
+      const cover = pdfName.replace(/\.pdf$/, '.webp');
+      if (!fs.existsSync(path.join(PDF_DIR, cover))) {
+        throw new Error(`Cheatsheet "${slug}" has no cover. Run python3 scripts/cheatsheet-covers.py.`);
+      }
+
+      const pages = fs.readFileSync(pdfPath, 'latin1').match(/\/Type\s*\/Page\b/g)?.length;
+      if (!pages) throw new Error(`Cheatsheet "${slug}": could not count the pages of "${pdfName}".`);
+
       return {
         slug,
         title: String(data.title ?? slug),
         date: String(data.date ?? '1970-01-01'),
         category: oneOf(CHEATSHEET_CATEGORIES, data.category, 'General'),
         tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+        line,
         excerpt: String(data.excerpt ?? ''),
         featured: Boolean(data.featured),
         file: pdfName,
-        sizeBytes: fs.statSync(pdfPath).size,
+        pages,
+        cover,
       };
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));

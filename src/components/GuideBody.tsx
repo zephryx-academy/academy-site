@@ -59,7 +59,7 @@ function linkGlossary(text: string, keyBase: string): React.ReactNode {
         key={`${keyBase}-${m.index}`}
         href={`/glossary/#${hit.slug}`}
         title={hit.def}
-        className="st-term"
+        className="ln-term"
       >
         {m[0]}
       </Link>,

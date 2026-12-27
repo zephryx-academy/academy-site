@@ -65,17 +65,17 @@ function Example({ e }: { e: PrimerExample }) {
 export default function AttackPrimer({ primer, name }: { primer: Primer; name: string }) {
   const v = primer.verified;
   return (
-    <section className="pg-row" aria-labelledby="primer-h">
+    <section className="ln-row" aria-labelledby="primer-h">
       <header>
         <h2 id="primer-h">New to this? Start here</h2>
         <p>
           {primer.terms.length} ideas you need before “{name}”. Already know SQL?{' '}
-          <a href="#walkthrough" className="pg-in">
+          <a href="#walkthrough">
             Skip to the walkthrough
           </a>
         </p>
       </header>
-      <div className="st-text">
+      <div className="ln-text">
         <p>{primer.intro}</p>
         <ol className="mt-10 space-y-12">
           {primer.terms.map((t, i) => (

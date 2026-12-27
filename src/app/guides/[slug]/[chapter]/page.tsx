@@ -11,7 +11,6 @@ import { chaptersOf } from '@/lib/courseTypes';
 import { getAllGuides, getGuide } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 import { buildMetadata, clampDescription } from '@/lib/seo';
-import '../../../learn.css';
 
 type Params = { params: Promise<{ slug: string; chapter: string }> };
 

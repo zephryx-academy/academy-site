@@ -10,7 +10,6 @@ import { formatDate } from '@/lib/format';
 import { getAllGuides, getGuide } from '@/lib/guides';
 import { SITE } from '@/lib/site';
 import { buildMetadata } from '@/lib/seo';
-import '../../learn.css';
 
 export const dynamicParams = false;
 

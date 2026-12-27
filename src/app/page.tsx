@@ -1,15 +1,14 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import Art from '@/components/Art';
 import HomeStart from '@/components/HomeStart';
 import ProgressStrip from '@/components/ProgressStrip';
-import StageArt from '@/components/StageArt';
 import StageCards from '@/components/StageCards';
 import { getAllAttacks } from '@/lib/attacks';
 import { getCheatsheetCount } from '@/lib/cheatsheets';
 import { getCourse } from '@/lib/course';
 import { GLOSSARY } from '@/lib/glossary';
 import { SITE } from '@/lib/site';
-import './learn.css';
 
 const LEVELS = [
   { level: 'Beginner', line: 'Start here, even if you have never opened a terminal.' },
@@ -29,7 +28,7 @@ function Group({ id, title, line, children }: { id: string; title: string; line:
 
 export default function Home() {
   const stages = getCourse();
-  const art = Object.fromEntries(stages.map((s) => [s.n, <StageArt key={s.n} n={s.n} />]));
+  const art = Object.fromEntries(stages.map((s) => [s.n, <Art key={s.n} name={s.n} />]));
 
   const shelf = [
     { href: '/attacks/', name: 'Attacks, step by step', what: `${getAllAttacks().length} attacks, one move at a time` },
@@ -38,7 +37,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="ln ln-home">
+    <div className="ln ln-page">
       <ProgressStrip stages={stages} />
       <section className="ln-hero">
         <div>
@@ -48,7 +47,7 @@ export default function Home() {
         <HomeStart stages={stages} />
       </section>
 
-      <div className="ln-groups">
+      <div className="ln-main">
         {LEVELS.map(({ level, line }) => {
           const show = stages.filter((s) => s.level === level).map((s) => s.n);
           return show.length ? (
@@ -85,7 +84,7 @@ export default function Home() {
         </Group>
 
         <section className="ln-teacher">
-          <img src="/teacher.webp" width={224} height={224} alt="Illustrated portrait of Zephryx" loading="lazy" />
+          <img src="/teacher.webp" width={448} height={448} alt="Illustrated portrait of Zephryx" loading="lazy" />
           <div>
             <h2>Your teacher is {SITE.parentName}</h2>
             <p>
