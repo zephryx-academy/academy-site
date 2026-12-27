@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import GuideBody from '@/components/GuideBody';
-import GuideToc from '@/components/GuideToc';
-import GuideRail from '@/components/GuideRail';
-import { Hero } from '@/components/Page';
-import ProgressToggle from '@/components/ProgressToggle';
-import { getAllCheatsheets } from '@/lib/cheatsheets';
+import GuideChapters from '@/components/GuideChapters';
+import JsonLd from '@/components/JsonLd';
+import LessonShell from '@/components/LessonShell';
+import OldAnchors from '@/components/OldAnchors';
+import { getCourseStage, guideHref } from '@/lib/course';
 import { formatDate } from '@/lib/format';
 import { getAllGuides, getGuide } from '@/lib/guides';
 import { SITE } from '@/lib/site';
-import { buildMetadata, clampDescription } from '@/lib/seo';
+import { buildMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -24,106 +23,63 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildMetadata({
     title: guide.seoTitle ?? guide.title,
     description: guide.summary,
-    path: `/guides/${guide.slug}/`,
+    path: guideHref(guide),
     type: 'article',
     publishedTime: guide.date,
   });
 }
 
+/** A guide's own page: what it is, the scope, what you need, and its chapters. */
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
+  const stage = getCourseStage(guide);
+  const href = guideHref(guide);
 
-  const sheet = getAllCheatsheets().find((c) => c.slug === guide.cheatsheet);
-  const toc = guide.blocks.flatMap((b) => (b.type === 'heading' && b.level === 2 ? [b] : []));
-
-  // Prev/next in the roadmap reading order (getAllGuides sorts by stage, then order),
-  // so a reader finishing one guide has a one-click path to the next.
-  const all = getAllGuides();
-  const idx = all.findIndex((g) => g.slug === guide.slug);
-  const prev = idx > 0 ? all[idx - 1] : null;
-  const next = idx < all.length - 1 ? all[idx + 1] : null;
-  const shortTitle = (g: (typeof all)[number]) => g.seoTitle ?? g.title;
-
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    headline: guide.title,
-    description: guide.summary,
-    datePublished: guide.date,
-    inLanguage: 'en',
-    isAccessibleForFree: true,
-    educationalLevel: guide.level,
-    url: `${SITE.url}/guides/${guide.slug}/`,
-    author: { '@type': 'Person', name: SITE.parentName, url: SITE.parentUrl },
-    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  };
+  // Every heading the one-page version had, and the chapter it is in now.
+  const last = guide.chapters[guide.chapters.length - 1];
+  const old = Object.fromEntries([
+    ...guide.chapters.flatMap((c) => [
+      [c.anchor, `${href}${c.slug}/`],
+      ...c.parts.filter((p) => p.id).map((p) => [p.id, `${href}${c.slug}/#${p.id}`]),
+    ]),
+    ['what-to-do-next', `${href}${last.slug}/#what-to-do-next`],
+  ]);
 
   return (
-    <div className="pg">
-      <script
-        type="application/ld+json"
-        // Escape "<" so content can never close the script element.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
+    <LessonShell stage={stage} here={href}>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: guide.title,
+          description: guide.summary,
+          datePublished: guide.date,
+          inLanguage: 'en',
+          isAccessibleForFree: true,
+          educationalLevel: guide.level,
+          url: `${SITE.url}${href}`,
+          author: { '@type': 'Person', name: SITE.parentName, url: SITE.parentUrl },
+          publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+        }}
       />
-
-      <Hero title={guide.title} stage={guide.stage} article>
-        <p className="pg-lede">{guide.summary}</p>
-        <p className="st-meta">
-          <Link href="/guides/" className="pg-in">
-            All guides
-          </Link>
-          , stage {guide.stage}, {guide.level.toLowerCase()}, about {guide.minutes} min, {formatDate(guide.date)}
-        </p>
-      </Hero>
-
-      <div className="st-body">
-        <GuideToc toc={toc.map(({ id, text }) => ({ id, text }))} />
-        <aside className="hidden lg:block">
-          <GuideRail toc={toc.map(({ id, text }) => ({ id, text }))} />
-        </aside>
-
-        <article>
-          <GuideBody blocks={guide.blocks} />
-
-          <footer className="mt-16 border-t border-line pt-9">
-            <ProgressToggle
-              id={`g:${guide.slug}`}
-              doneLabel="Guide marked as done"
-              todoLabel="Mark this guide as done"
-            />
-            <p className="mt-3 text-[15px]">Saved in this browser only. Nothing is sent anywhere.</p>
-
-            {prev || next ? (
-              <nav aria-label="Guide navigation" className="st-next">
-                {prev ? (
-                  <Link href={`/guides/${prev.slug}/`}>
-                    <span>Previous, stage {prev.stage}</span>
-                    {shortTitle(prev)}
-                  </Link>
-                ) : null}
-                {next ? (
-                  <Link href={`/guides/${next.slug}/`}>
-                    <span>Next, stage {next.stage}</span>
-                    {shortTitle(next)}
-                  </Link>
-                ) : null}
-              </nav>
-            ) : null}
-
-            <p className="mt-9 flex flex-wrap gap-x-7 gap-y-3">
-              {sheet ? (
-                <a href={`/cheatsheets/${sheet.file}`} target="_blank" rel="noopener noreferrer" className="pg-in">
-                  Cheatsheet PDF: {sheet.title}
-                </a>
-              ) : null}
-              <Link href="/roadmap/" className="pg-in">
-                Back to the roadmap
-              </Link>
-            </p>
-          </footer>
-        </article>
+      <OldAnchors to={old} />
+      <p className="ln-meta">Before you start</p>
+      <h1>{guide.title}</h1>
+      <p className="ln-lede">{guide.summary}</p>
+      <p className="ln-meta">
+        {guide.chapters.length} chapters, about {guide.minutes} min to read, {formatDate(guide.date)}
+      </p>
+      <GuideBody blocks={guide.intro} />
+      <div className="ln-open">
+        <GuideChapters stages={[stage]} slug={guide.slug} />
       </div>
-    </div>
+      {guide.notCovered.length ? (
+        <section className="ln-part" id="what-this-guide-does-not-cover">
+          <h2>What this guide does not cover</h2>
+          <GuideBody blocks={guide.notCovered} />
+        </section>
+      ) : null}
+    </LessonShell>
   );
 }

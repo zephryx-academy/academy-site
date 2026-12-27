@@ -5,7 +5,7 @@ import { clampDescription } from '@/lib/seo';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import './globals.css';
-import './pages.css';
+import './learn.css';
 
 /**
  * Built entirely from first-party constants, so the inline script carries no

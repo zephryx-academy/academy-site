@@ -16,7 +16,7 @@ export type Attack = {
   /** Beginner background for this attack, if one has been written. */
   primer?: Primer;
   /** Resolved from the linked guide, if any. */
-  guide?: { slug: string; title: string; heading: string; headingText: string };
+  guide?: { slug: string; title: string; chapter: string; href: string };
 };
 
 let cache: Attack[] | null = null;
@@ -31,11 +31,13 @@ function build(): Attack[] {
     if (info.guide) {
       const g = guides.find((x) => x.slug === info.guide!.slug);
       if (!g) throw new Error(`attack "${scene.id}": guide "${info.guide.slug}" does not exist.`);
-      const h = g.blocks.find((b) => b.type === 'heading' && b.id === info.guide!.heading);
-      if (!h || h.type !== 'heading') {
-        throw new Error(`attack "${scene.id}": guide "${g.slug}" has no heading id "${info.guide.heading}".`);
+      const c = g.chapters.find((x) => x.slug === info.guide!.chapter);
+      if (!c) throw new Error(`attack "${scene.id}": guide "${g.slug}" has no chapter "${info.guide.chapter}".`);
+      const part = info.guide.part;
+      if (part && !c.parts.some((p) => p.id === part)) {
+        throw new Error(`attack "${scene.id}": chapter "${c.slug}" has no part "${part}".`);
       }
-      guide = { slug: g.slug, title: g.title, heading: h.id, headingText: h.text };
+      guide = { slug: g.slug, title: g.title, chapter: c.title, href: `/guides/${g.slug}/${c.slug}/${part ? `#${part}` : ''}` };
     }
     out.push({ slug: scene.id, scene, info, guide, primer: PRIMERS[scene.id] });
   }

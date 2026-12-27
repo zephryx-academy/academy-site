@@ -8,16 +8,8 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Nav() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   // Close the drawer on route change, on Escape, and when the screen grows into
   // the desktop bar (a turned tablet). There the button is hidden, so an open
@@ -69,17 +61,15 @@ export default function Nav() {
         onBlur={(e) => {
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
         }}
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-          scrolled || open ? 'border-line bg-void' : 'border-transparent'
-        }`}
+        className="fixed inset-x-0 top-0 z-50 border-b border-line bg-pane"
       >
         <div className="flex h-16 items-center gap-6 px-[var(--page-g)]">
           <Link
             href="/"
-            className="mr-auto py-2 font-mono text-[17px] font-bold tracking-tight text-ink"
-            aria-label={`${SITE.domain}, home`}
+            className="mr-auto py-2 font-mono text-[18px] font-extrabold tracking-tight text-ink"
+            aria-label={`${SITE.name}, home`}
           >
-            {SITE.domain}
+            {SITE.name}
           </Link>
 
           {/* desktop nav — home is the wordmark, so Home is only in the drawer */}
@@ -89,7 +79,7 @@ export default function Nav() {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                className={`group inline-flex items-center gap-1.5 py-2 font-mono text-[15px] font-medium transition-colors hover:text-ink ${
+                className={`group inline-flex items-center gap-1.5 py-2 text-[16px] font-semibold transition-colors hover:text-ink ${
                   isActive(item.href)
                     ? 'text-ink underline decoration-red-blood decoration-2 underline-offset-8'
                     : 'text-ink-dim'
@@ -126,7 +116,7 @@ export default function Nav() {
         {/* mobile drawer */}
         <div
           id="mobile-nav"
-          className={`overflow-hidden bg-void transition-[max-height,opacity] duration-300 lg:hidden ${
+          className={`overflow-hidden bg-pane transition-[max-height,opacity] duration-300 lg:hidden ${
             open ? 'max-h-[32rem] opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
@@ -147,7 +137,7 @@ export default function Nav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 tabIndex={open ? undefined : -1}
-                className={`flex items-center justify-between border-b border-line py-3.5 font-mono text-[16px] last:border-0 ${
+                className={`flex items-center justify-between border-b border-line py-3.5 text-[17px] font-semibold last:border-0 ${
                   isActive(item.href) ? 'text-red-blood' : 'text-ink'
                 }`}
               >

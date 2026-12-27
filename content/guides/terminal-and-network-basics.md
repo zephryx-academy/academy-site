@@ -12,12 +12,12 @@ summary: 'The handful of shell commands and the four networking ideas that every
 Everything later in this path assumes two things you cannot yet see: that you can move around a shell without thinking about it, and that you know what "an IP, a port, a name" actually are. Neither is hard, but a target is hard enough on its own — you should not be fighting the shell at the same time. This guide makes both automatic. It is the hands-on companion to the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf), which is the full command reference.
 
 :::lab What you need
-A Linux shell. If you built the VM in [the lab guide](/guides/set-up-your-first-lab/), you already have one. Nothing here changes your system — every command below only reads. A couple of the network tools (`ip`, `ss`, `dig`) aren't on every minimal install; if one is missing, `sudo apt install iproute2 dnsutils` adds them.
+A Linux shell. If you built the VM in [the lab guide](/guides/set-up-your-first-lab/), you already have one. Nothing here touches your system settings: you make one small practice folder, and every other command only reads. A couple of the network tools (`ip`, `ss`, `dig`) aren't on every minimal install; if one is missing, `sudo apt install iproute2 dnsutils` adds them.
 :::
 
-## Moving around: the shell is a place
+## The shell is a place {#moving-around-the-shell-is-a-place}
 
-So the commands in this guide have something real to work on, make a small sample directory and move into it. Run these once and every output below will match yours:
+So the commands in this guide have something real to work on, make a small sample directory and move into it. Run these once and the outputs in this guide will match yours:
 
 ```bash
 mkdir -p project/logs
@@ -44,11 +44,21 @@ drwxr-xr-x 2 root root 4096 Dec 24 01:27 logs
 
 The owner name and date will be yours and today's, not the ones printed here — the parts to read are the first character and the nine after it. The first character is the type: `d` for a directory, `-` for a file. The next nine characters are permissions, and they matter more than they look.
 
-## Permissions: who can read, write, run
+:::question
+In `ls -la` output a line starts with `-rw-r--r--`. What does the very first character tell you, and what would a `d` in that spot mean?
+--hint
+It sits before the nine permission characters, so it is not a permission itself.
+--answer
+It is the type: `-` is a normal file and `d` is a directory. The nine characters after it are the permissions.
+:::
 
-Those nine characters are three groups of three — **owner**, **group**, **everyone else** — and each group is `r` (read), `w` (write), `x` (execute), or `-` if that right is missing. So `-rw-r--r--` means the owner can read and write, everyone else can only read, and nobody can execute it.
+## Permissions {#permissions-who-can-read-write-run}
 
-That last one is why a freshly written script will not run. Watch `x` appear:
+Every line of `ls -l` starts with something like `-rw-r--r--`. The first character is the type, and the nine after it are three groups of three — **owner**, **group**, **everyone else** — and each group is `r` (read), `w` (write), `x` (execute), or `-` if that right is missing. So `-rw-r--r--` means the owner can read and write, everyone else can only read, and nobody can execute it.
+
+::do
+
+A freshly written script has no `x`, so it will not run. Go to the practice folder from [the last chapter](/guides/terminal-and-network-basics/the-shell-is-a-place/) and watch the `x` appear:
 
 ```bash
 ls -l run.sh
@@ -61,11 +71,21 @@ ls -l run.sh
 -rwxr-xr-x 1 root root 18 Dec 24 01:27 run.sh
 ```
 
-`chmod +x` added the execute bit. Half of Linux privilege escalation, two stages from now, is noticing a file whose permissions are more generous than they should be — so reading `rwx` fluently is not optional.
+`chmod +x` added the execute bit. Half of Linux privilege escalation, in stage 04, is noticing a file whose permissions are more generous than they should be — so reading `rwx` fluently is not optional.
 
-## Pipes, grep and find: the actual power
+:::question
+A file shows `-rw-r--r--` and you run `chmod +x` on it. Write the new nine permission characters, and say why a fresh script needed this.
+--hint
+`+x` adds the execute right, and a script with no `x` will not run.
+--answer
+`rwxr-xr-x`. Execute (`x`) was added to owner, group and other, so the script can now run.
+:::
+
+## Pipes, grep and find {#pipes-grep-and-find-the-actual-power}
 
 A **pipe** (`|`) sends the output of one command straight into the next. `grep` filters lines that match a pattern; `find` locates files by name. Together they are how you answer questions about a system instead of scrolling.
+
+::do
 
 ```bash
 ls | grep log
@@ -86,6 +106,14 @@ grep POST logs/access.log | wc -l
 ```
 
 `wc -l` counts lines, so this answers "how many POST requests" without you reading one. That pattern — filter, then count — is most of log analysis.
+
+:::question
+You want the number of `POST` lines in `logs/access.log` without reading the file. Build the command from a pipe, `grep` and `wc -l`.
+--hint
+`grep` picks the lines, `wc -l` counts lines, and `|` joins them.
+--answer
+`grep POST logs/access.log | wc -l`. `grep` keeps the POST lines and the pipe sends them to `wc -l`, which counts them.
+:::
 
 ## The network in four ideas
 
@@ -159,13 +187,21 @@ github.com.   30   IN   A   140.82.114.3
 
 ### The handshake connects them
 
-Put the three together — a name resolves to an IP, you open a connection to a port on it — and underneath sits the three-packet TCP handshake you already watched in the [lab guide](/guides/set-up-your-first-lab/): `SYN`, `SYN-ACK`, `ACK`, before a single byte of data moves. Every connection you ever scan or intercept starts with those three packets.
+Put the three together — a name resolves to an IP, you open a connection to a port on it — and underneath sits the three-packet TCP handshake, which you will watch for yourself in [See your own traffic](/guides/set-up-your-first-lab/see-your-own-traffic/): `SYN`, `SYN-ACK`, `ACK`, before a single byte of data moves. Every connection you ever scan or intercept starts with those three packets.
 
-## Exercises
+:::question
+Before any data moves, a new TCP connection starts with three packets. Name them in order.
+--hint
+You send one, the server answers with one, and you confirm with one.
+--answer
+SYN, then SYN-ACK, then ACK. Only after those three does the first byte of data move, and every connection you scan later starts this way.
+:::
+
+## Terminal exercises {#exercises}
 
 1. **Filter, then count.** Point `grep ... | wc -l` at any log file and answer a question about it — how many lines mention `error`, say — without reading the file.
 2. **Resolve a name yourself.** Run `dig +short` against a domain you use, and say out loud which number is the IP and which part of `ip addr` output it resembles.
-3. **Find the door.** With that web server still running, use `ss -tlnp` to find which port it listens on and which process owns it — the same two facts a scan reports about a real target.
+3. **Find the door.** Start the web server from [The network in four ideas](/guides/terminal-and-network-basics/the-network-in-four-ideas/) again, then use `ss -tlnp` to find which port it listens on and which process owns it — the same two facts a scan reports about a real target.
 
 ## What this guide does not cover
 
@@ -178,4 +214,4 @@ Put the three together — a name resolves to an IP, you open a connection to a 
 1. If you have not built it yet, [set up your first lab](/guides/set-up-your-first-lab/) — the environment you will run everything in.
 2. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open until these commands are muscle memory.
 3. Unfamiliar terms are in the [glossary](/glossary/).
-4. With Foundations behind you, the [roadmap](/roadmap/) moves on to recon with Nmap.
+4. With Foundations behind you, the next stage is [recon with Nmap](/guides/recon-with-nmap/).

@@ -17,12 +17,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: item.href === '/' ? 1 : 0.7,
   }));
 
-  const guides: MetadataRoute.Sitemap = getAllGuides().map((g) => ({
-    url: `${SITE.url}/guides/${g.slug}/`,
-    lastModified: new Date(g.date),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
+  const guides: MetadataRoute.Sitemap = getAllGuides().flatMap((g) =>
+    ['', ...g.chapters.map((c) => `${c.slug}/`)].map((path) => ({
+      url: `${SITE.url}/guides/${g.slug}/${path}`,
+      lastModified: new Date(g.date),
+      changeFrequency: 'monthly' as const,
+      priority: path ? 0.7 : 0.8,
+    })),
+  );
 
   const attacks: MetadataRoute.Sitemap = getAllAttacks().map((a) => ({
     url: `${SITE.url}/attacks/${a.slug}/`,

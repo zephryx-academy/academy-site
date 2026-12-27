@@ -25,10 +25,15 @@ export type Cheatsheet = {
   date: string;
   category: CheatsheetCategory;
   tags: string[];
+  /** One short sentence for the card. */
+  line: string;
+  /** The longer text. The search reads it, the card does not show it. */
   excerpt: string;
   featured: boolean;
   /** Filename under public/cheatsheets/, e.g. 'active-directory-quick-ref.pdf'. */
   file: string;
-  /** Byte size read off disk at build time — never trusted from frontmatter. */
-  sizeBytes: number;
+  /** Counted in the PDF at build time, never trusted from frontmatter. */
+  pages: number;
+  /** The top of the PDF's first page, made by scripts/cheatsheet-covers.py. */
+  cover: string;
 };

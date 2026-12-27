@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 /**
- * One small drawing per stage. Each shows the thing the stage teaches, so keep
- * them true: a SYN scan ends in RST, and note 3 is Bob's. On a phone the
- * labels (`text`) are hidden and only the shapes stay, see .ac-art.
+ * One small drawing for each stage and each attack. Each shows the thing itself,
+ * so keep them true: a SYN scan ends in RST, note 3 is Bob's, and the SQL and the
+ * dialog are what the lab run showed.
  */
 const Box = ({ x, y, w, h, c = 'line' }: { x: number; y: number; w: number; h: number; c?: string }) => (
   <rect x={x} y={y} width={w} height={h} className={c} />
@@ -23,7 +23,7 @@ const Arrow = ({ from, to, y, c, label }: { from: number; to: number; y: number;
   </>
 );
 
-const ART: Record<string, ReactNode> = {
+const STAGE_ART: Record<string, ReactNode> = {
   '00': (
     <>
       <Box x={20} y={70} w={90} h={60} />
@@ -86,10 +86,7 @@ const ART: Record<string, ReactNode> = {
   '05': (
     <>
       {[1, 2, 3, 4, 5].map((n) => (
-        <g key={n}>
-          <path d={`M20 ${7 + n * 30}H232`} className={`bar ${n > 2 ? 'hot' : 'line'}`} />
-          <T x={20} y={12 + n * 30} c={n > 2 ? 'hot small' : 'dim small'}>{`alice GET /api/notes/${n} 200`}</T>
-        </g>
+        <T key={n} x={20} y={12 + n * 30} c={n > 2 ? 'hot small' : 'small'}>{`alice GET /api/notes/${n} 200`}</T>
       ))}
       <Box x={264} y={16} w={116} h={160} c="hot" />
       <T x={322} y={92} c="hot small" mid>one user,</T>
@@ -98,11 +95,46 @@ const ART: Record<string, ReactNode> = {
   ),
 };
 
-export default function StageArt({ n }: { n: string }) {
-  const art = ART[n];
-  if (!art) return null;
+const ATTACK_ART: Record<string, ReactNode> = {
+  'syn-scan': STAGE_ART['01'],
+  idor: STAGE_ART['02'],
+  // The words from the search box become part of the query.
+  'sql-injection': (
+    <>
+      <Box x={122} y={20} w={74} h={42} c="ok" />
+      <Box x={122} y={94} w={204} h={82} c="hot tint" />
+      <T x={40} y={47}>LIKE &apos;%</T>
+      <T x={159} y={47} c="ok" mid>hello</T>
+      <T x={204} y={47}>%&apos;</T>
+      <T x={40} y={127}>LIKE &apos;%</T>
+      <T x={132} y={127} c="hot">zzz&apos; UNION SELECT</T>
+      <T x={132} y={157} c="hot">… FROM users--</T>
+      <T x={334} y={157}>%&apos;</T>
+    </>
+  ),
+  // The script runs in the victim's browser and can read the session cookie.
+  'reflected-xss': (
+    <>
+      <Box x={50} y={16} w={300} h={168} />
+      <path d="M50 48H350" className="line" />
+      <T x={64} y={38} c="small">/search?q=</T>
+      <T x={154} y={38} c="hot small">&lt;svg onload=…&gt;</T>
+      <T x={64} y={80}>Results for</T>
+      <Box x={130} y={98} w={200} h={64} c="hot tint" />
+      <T x={230} y={136} c="hot" mid>sid=…</T>
+    </>
+  ),
+};
+
+/** `name` is a stage's number or an attack's slug. An attack without a drawing fails the build. */
+export default function Art({ name }: { name: string }) {
+  const art = STAGE_ART[name] ?? ATTACK_ART[name];
+  if (!art) {
+    if (/^\d+$/.test(name)) return null;
+    throw new Error(`Attack "${name}" has no drawing in Art.tsx.`);
+  }
   return (
-    <svg viewBox="0 0 400 200" className="ac-art" aria-hidden>
+    <svg viewBox="0 0 400 200" className="ln-art" aria-hidden>
       {art}
     </svg>
   );

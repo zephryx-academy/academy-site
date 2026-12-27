@@ -14,14 +14,14 @@ Almost nothing in this guide is "exotic hacking." Active Directory attacks mostl
 This guide is the narrative version of the [AD enumeration cheatsheet](/cheatsheets/windows-active-directory-enumeration.pdf), which already breaks down every flag on every command. Read this first for the "why," then keep the cheatsheet open as your reference while you practice.
 
 :::warning Scope, and what this guide is not
-Every command below needs a signed scope of engagement and a domain you are authorised to test. Credential dumping, DCSync and ticket forgery are exactly the actions that turn a legitimate test into a real incident if you are not explicitly authorised.
+Every command in this guide needs a signed scope of engagement and a domain you are authorised to test. Credential dumping, DCSync and ticket forgery are exactly the actions that turn a legitimate test into a real incident if you are not explicitly authorised.
 
-This guide also does not include a runnable lab. Standing up a real Windows domain needs a Windows Server license and more compute than a quick exercise, so the honest move is to point you at the environment the industry already uses for this rather than fake one. The sample output below is illustrative, taken from the cheatsheet's own walkthroughs, not captured from a live run — practice against a real domain before you trust it.
+This guide also does not include a runnable lab. Standing up a real Windows domain needs a Windows Server license and more compute than a quick exercise, so the honest move is to point you at the environment the industry already uses for this rather than fake one. The sample output here is illustrative, taken from the cheatsheet's own walkthroughs, not captured from a live run — practice against a real domain before you trust it.
 
 For the defender's side at the depth a SOC analyst needs — Sigma rules, the full log pipeline, false-positive tuning — see [writeups.zephryx.in](https://writeups.zephryx.in/). This guide only names the Event ID each technique touches, as a pointer, not a substitute for that depth.
 :::
 
-## Build a lab before you run anything live
+## Build a lab first {#build-a-lab-before-you-run-anything-live}
 
 The free, purpose-built option for the offensive side:
 
@@ -31,7 +31,15 @@ If a full domain isn't realistic on your hardware, you don't need one to study t
 
 GOAD needs a hypervisor and real Windows licenses (trial ISOs work) and real disk and RAM. Read the project's own setup instructions; they change faster than a guide like this one should try to track.
 
-## Part 1: What you're actually attacking
+:::question
+You do not have the ~24 GB of RAM GOAD wants. Can you still study the defensive side of these attacks, and how?
+--hint
+Someone has already captured the telemetry.
+--answer
+Yes. Free pre-captured attack telemetry (OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, Splunk attack_data) lets you read the exact events a technique leaves without running the attack.
+:::
+
+## What you are attacking {#part-1-what-you-re-actually-attacking}
 
 A **domain** is a group of users and computers managed together under one set of rules. The **domain controller (DC)** holds the database and answers every "is this password correct" and "what can this user do" question — compromise the DC, compromise the domain. A **forest** is one or more domains that trust each other; most targets you will see have one domain in one forest.
 
@@ -43,7 +51,15 @@ Kerberos replaces "send your password every time" with tickets. Log in once, and
 
 That last detail is where half this guide comes from. Since the TGS is encrypted with the target account's hash, any domain user can request one for any account with an SPN set, carry it home, and try to crack it offline with no further domain traffic and no lockouts. That is Kerberoasting, and it works often in practice because service accounts tend to have old passwords nobody rotates.
 
-## Part 2: Build your toolkit
+:::question
+A service ticket (TGS) is encrypted with the service account's own password hash. Why does that one fact make Kerberoasting possible?
+--hint
+Any domain user can request one, and the cracking happens off the wire.
+--answer
+Any domain user can request a ticket for any SPN account and take it home to crack offline, with no more domain traffic and no lockouts. The hash protecting it is the password you are trying to recover.
+:::
+
+## Build your toolkit {#part-2-build-your-toolkit}
 
 | Tool | What it's for |
 | --- | --- |
@@ -56,9 +72,13 @@ That last detail is where half this guide comes from. Since the TGS is encrypted
 
 These are the standard, public tools the whole industry uses for this. Install from each project's own repository rather than a random mirror.
 
-## Part 3: Unauthenticated recon, before you have any credentials
+## Recon without credentials {#part-3-unauthenticated-recon-before-you-have-any-credentials}
 
-A surprising amount of a domain answers politely before you have logged in at all. Check for an SMB null session — an anonymous login that can still hand over share lists and sometimes a user list.
+A surprising amount of a domain answers politely before you have logged in at all.
+
+::do
+
+Check for an SMB null session — an anonymous login that can still hand over share lists and sometimes a user list.
 
 ```bash
 nxc smb 10.10.10.5 -u '' -p '' --shares
@@ -76,9 +96,19 @@ nxc smb 10.10.10.5 -u '' -p '' --pass-pol
 Null-session SMB enumeration and password-policy queries generally don't show up as a failed logon (Event ID 4625) because no authentication is attempted. They show up in SMB-aware logging (session enumeration, anonymous logon events) if that's turned on, which on a hardened domain it should be. Full coverage for this is on [writeups.zephryx.in](https://writeups.zephryx.in/).
 :::
 
-## Part 4: Enumerate users, groups and computers
+:::question
+Before guessing any password, the guide pulls the domain's lockout policy. What goes wrong if you skip that step?
+--hint
+Count the bad attempts allowed before an account locks.
+--answer
+You lock accounts out. If the policy locks after 5 bad tries you get 4 guesses per account, so spraying blindly causes an outage and a very awkward call.
+:::
+
+## Users, groups and computers {#part-4-enumerate-users-groups-and-computers}
 
 Once you have any valid credentials — even one low-privilege account — the domain controller will answer almost anything over LDAP.
+
+::do
 
 ```bash
 nxc smb 10.10.10.5 -u alice -p 'REDACTED' --users
@@ -91,11 +121,21 @@ ldapsearch -x -H ldap://10.10.10.5 -D 'alice@corp.local' -w 'REDACTED' \
   -b 'DC=corp,DC=local' '(memberOf=CN=Domain Admins,CN=Users,DC=corp,DC=local)' sAMAccountName
 ```
 
-`-x` uses simple auth, `-D`/`-w` are the bind account and password, `-b` sets the search base, and the filter in parentheses is standard LDAP syntax asking for only objects in that one group. Also flag any account marked "password never expires" or "does not require Kerberos pre-auth" while you're here — the second one is Part 6 below.
+`-x` uses simple auth, `-D`/`-w` are the bind account and password, `-b` sets the search base, and the filter in parentheses is standard LDAP syntax asking for only objects in that one group. Also flag any account marked "password never expires" or "does not require Kerberos pre-auth" while you're here — the second one is what [AS-REP roasting](/guides/active-directory-attack-paths/kerberoasting-and-as-rep-roasting/) uses.
 
-## Part 5: Map the domain with BloodHound
+:::question
+With one low-privilege account the DC answers almost any LDAP question. Which accounts do you go after first, and why?
+--hint
+Think about the end goal of the whole engagement.
+--answer
+Members of Domain Admins and Enterprise Admins, the end-goal accounts. Also flag "password never expires" and "no Kerberos pre-auth" accounts, which AS-REP roasting uses.
+:::
+
+## Map it with BloodHound {#part-5-map-the-domain-with-bloodhound}
 
 Piecing together "user A is in group B, which has rights on computer C, which has a session from user D who's a Domain Admin" by hand stops working past a few dozen objects. BloodHound builds that graph and highlights the shortest path.
+
+::do
 
 ```bash
 bloodhound-python -u alice -p 'REDACTED' -d corp.local -ns 10.10.10.5 -c All
@@ -103,9 +143,19 @@ bloodhound-python -u alice -p 'REDACTED' -d corp.local -ns 10.10.10.5 -c All
 
 Collection needs only a valid domain account, not admin rights. Load the result into the BloodHound GUI and run the built-in "Shortest Path to Domain Admins" query first; it is usually the single most useful thing it does. Pay particular attention to edges like `GenericAll`, `WriteDacl` and `ForceChangePassword` — these mean an account you already control can directly compromise another object, no exploit required, just a permission someone granted and forgot about.
 
-## Part 6: Kerberoasting and AS-REP roasting
+:::question
+In BloodHound, why do edges like `GenericAll` and `WriteDacl` matter so much?
+--hint
+No exploit is needed, only a permission someone granted.
+--answer
+They mean an account you already control can directly take over another object, no exploit, just a permission someone granted and forgot. That is often the shortest path to Domain Admin.
+:::
 
-Straight from Part 1's Kerberos explanation: request a service ticket for any SPN account, and it comes back encrypted with that account's hash.
+## Kerberoasting and AS-REP roasting {#part-6-kerberoasting-and-as-rep-roasting}
+
+Straight from [how Kerberos works](/guides/active-directory-attack-paths/what-you-are-attacking/): request a service ticket for any SPN account, and it comes back encrypted with that account's hash.
+
+::do
 
 ```bash
 impacket-GetUserSPNs corp.local/alice:'REDACTED' -dc-ip 10.10.10.5 -request
@@ -123,29 +173,57 @@ hashcat -m 13100 hashes.txt rockyou.txt
 impacket-GetNPUsers corp.local/ -dc-ip 10.10.10.5 -usersfile users.txt -no-pass -format hashcat
 ```
 
-No username before the slash: this attack needs no valid credentials at all, only the user list from Part 4.
+No username before the slash: this attack needs no valid credentials at all, only the user list from [Users, groups and computers](/guides/active-directory-attack-paths/users-groups-and-computers/).
 
 :::detection What this touches
 Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested), especially a burst of RC4 (etype `0x17`) requests, since RC4-encrypted tickets are the ones that crack fastest offline. One 4769 is normal service-account traffic, so the signal is the burst from a single account, not any one event — which is exactly the tuning work covered on [writeups.zephryx.in](https://writeups.zephryx.in/), not a bare Event ID match. AS-REP roasting is a cleaner signal: Event ID 4768 (a TGT was requested) with `PreAuthType` 0 — an account whose Kerberos pre-authentication is disabled, which has almost no legitimate reason to exist in a modern domain. Don't look for "a 4768 with no preceding 4771": 4771 is logged on a pre-authentication **failure**, so a normal, correct logon produces no 4771 either, and its absence proves nothing.
 :::
 
-## Part 7: Password spraying
+:::question
+Both Kerberoasting and AS-REP roasting end in offline cracking. What is the big difference in what you need to *start* each one?
+--hint
+One needs a valid account; the other needs none.
+--answer
+Kerberoasting needs any valid domain account to request the service ticket. AS-REP roasting needs no credentials at all: it targets accounts with Kerberos pre-auth disabled.
+:::
+
+## Password spraying {#part-7-password-spraying}
 
 Instead of many guesses against one account, try one likely password against every account, then wait out the lockout window and move to the next password.
+
+::do
 
 ```bash
 nxc smb 10.10.10.5 -u users.txt -p 'REDACTED' --continue-on-success
 ```
 
-Check the lockout policy from Part 3 first, every time. `--continue-on-success` keeps the run going after a hit, because you want every account the password works on, not just the first.
+Check the lockout policy first, every time. [Recon without credentials](/guides/active-directory-attack-paths/recon-without-credentials/) shows how. `--continue-on-success` keeps the run going after a hit, because you want every account the password works on, not just the first.
 
-## Part 8: From one box to local admin
+:::question
+Password spraying flips the usual guessing around. What does it try, and why does that dodge account lockout?
+--hint
+Many accounts, one password at a time.
+--answer
+One likely password against every account, then wait out the lockout window before the next password. Each account sees only one bad try, so no single account locks.
+:::
+
+## From one box to local admin {#part-8-from-one-box-to-local-admin}
 
 Landing a foothold on a single Windows box — a phish, a vulnerable service, valid creds over RDP or WinRM — raises one question: can this become local admin? Run an automated enumeration script first (`winPEAS` is the common choice), and specifically look for unquoted service paths, weak service permissions, `AlwaysInstallElevated`, and scheduled tasks running as SYSTEM that you can write to. Also check scripts, configs and PowerShell history for saved credentials; it is embarrassingly common.
 
-## Part 9: Credential dumping and lateral movement
+:::question
+You land a foothold on one Windows box. The guide runs an enumeration script but says to check a few things by name. Name two local-privesc weaknesses it points at.
+--hint
+Think service configuration and forgotten secrets.
+--answer
+Any two of: unquoted service paths, weak service permissions, `AlwaysInstallElevated`, writable SYSTEM scheduled tasks, and saved credentials in scripts, configs or PowerShell history.
+:::
+
+## Credentials and lateral movement {#part-9-credential-dumping-and-lateral-movement}
 
 At local admin or SYSTEM, Windows keeps recently used credentials in memory in a process called **LSASS** — that's how single sign-on avoids re-prompting you all day. Dumping that memory recovers them.
+
+::do
 
 ```
 mimikatz # privilege::debug
@@ -174,9 +252,17 @@ evil-winrm -i 10.10.10.20 -u administrator -H a1b2c3d4e5f6...
 Pass-the-hash and remote execution via WMI or WinRM leave their own logon-type signatures (notably Logon Type 9/3 patterns and specific process lineage for `wmiprvse.exe`), and DCSync shows up as Event ID 4662 against the replication-rights GUIDs. None of this is simple to detect reliably without the right audit policy turned on first, which is exactly the kind of tuning work covered in depth on [writeups.zephryx.in](https://writeups.zephryx.in/).
 :::
 
-## Part 10: Domain dominance
+:::question
+You dump an NTLM hash but never learn the plaintext password. How can that hash still get you a shell on another box?
+--hint
+Many Windows services accept the hash itself as proof.
+--answer
+Pass-the-hash. Many services accept the NTLM hash as proof of identity, so tools like `wmiexec` or `evil-winrm` log in with the hash and no plaintext is needed.
+:::
 
-The endgame techniques, and they need a Domain Admin-equivalent credential first; they are not a shortcut past everything above. **DCSync** abuses legitimate domain-controller replication rights to ask a real DC to hand over any account's password hash, including `krbtgt`, the account whose hash signs every Kerberos ticket in the domain.
+## Domain dominance {#part-10-domain-dominance}
+
+The endgame techniques, and they need a Domain Admin-equivalent credential first; they are not a shortcut past the earlier chapters. **DCSync** abuses legitimate domain-controller replication rights to ask a real DC to hand over any account's password hash, including `krbtgt`, the account whose hash signs every Kerberos ticket in the domain.
 
 ```bash
 impacket-secretsdump corp.local/administrator:'REDACTED'@10.10.10.5 -just-dc-user krbtgt
@@ -184,20 +270,28 @@ impacket-secretsdump corp.local/administrator:'REDACTED'@10.10.10.5 -just-dc-use
 
 Once you have the `krbtgt` hash, a **Golden Ticket** lets you forge a TGT for any user, in any group, valid for years. It's worth knowing this exists and why it's the worst-case outcome of a domain compromise; it is not something to practice casually, because a forged ticket that outlives your engagement is a liability for the client long after you've left.
 
-## Quick reference: ports you'll actually use
+:::question
+A Golden Ticket is forged with the `krbtgt` hash. Why is it the worst-case outcome, and why is it still a liability after your engagement ends?
+--hint
+Think about what the krbtgt hash signs, and how a forged ticket is stopped.
+--answer
+The krbtgt hash signs every Kerberos ticket, so a Golden Ticket forges a TGT for any user, in any group, valid for years. It keeps working until krbtgt is reset twice, so one that outlives the test is a real liability for the client.
+:::
+
+## Ports you will use {#quick-reference-ports-you-ll-actually-use}
 
 | Port | Service | Why you care |
 | --- | --- | --- |
 | 53 | DNS | AD runs on DNS; SRV records reveal DC locations |
 | 88 | Kerberos | Every ticket request and roasting attack goes over this |
-| 389 / 636 | LDAP / LDAPS | All the Part 4 enumeration goes over this |
+| 389 / 636 | LDAP / LDAPS | Listing users, groups and computers goes over this |
 | 445 | SMB | Shares, null sessions, PsExec-style execution |
 | 5985 / 5986 | WinRM | `evil-winrm` and PowerShell remoting |
 
 ## What to do next
 
-1. Stand up [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and run Parts 3 through 6 against it yourself; this guide's examples are illustrative, so your own lab's captured output is the real thing. No hardware for a domain? Read the free capture sets linked above instead — the events are real even if the lab isn't yours.
+1. Stand up [GOAD](https://github.com/Orange-Cyberdefense/GOAD) and run the recon, enumeration, BloodHound and roasting chapters against it yourself; this guide's examples are illustrative, so your own lab's captured output is the real thing. No hardware for a domain? Read the free capture sets linked in [Build a lab first](/guides/active-directory-attack-paths/build-a-lab-first/) instead — the events are real even if the lab isn't yours.
 2. Keep the [cheatsheet](/cheatsheets/windows-active-directory-enumeration.pdf) open — it has the full flag-by-flag breakdown and a glossary.
 3. For the detection depth this guide only points at, read [writeups.zephryx.in](https://writeups.zephryx.in/).
 4. Unfamiliar terms are in the [glossary](/glossary/).
-5. Next on the [roadmap](/roadmap/) is post-exploitation — privilege escalation and pivoting.
+5. The next stage is [privilege escalation](/guides/linux-privilege-escalation/).

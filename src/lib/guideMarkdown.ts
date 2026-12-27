@@ -8,10 +8,14 @@
  * Supported: ## / ### headings, paragraphs, - and 1. lists, fenced code,
  * tables (cells may escape a pipe as \|), one level of `:::kind Title`
  * callouts, `::scene <id>` on its own line to embed a step-through scene
- * from src/lib/scenes.ts (unknown id throws), and a `:::question` block
+ * from src/lib/scenes.ts (unknown id throws), `::do` on its own line where a
+ * chapter goes from reading to hands-on (see chapters.ts), and a `:::question` block
  * (prompt, then optional `--cmd` and required `--hint` / `--answer`
  * sections, then `:::`). Inline: `code`, **bold**, [text](href) where href is a site path
  * or https URL.
+ *
+ * A heading may end in `{#some-id}`. That id is its anchor, so an old link keeps
+ * working after the words in the heading change.
  */
 
 import { SCENES } from './scenes';
@@ -33,6 +37,7 @@ export type Block =
   | { type: 'table'; head: Inline[][]; rows: Inline[][][] }
   | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] }
   | { type: 'scene'; id: string }
+  | { type: 'do' }
   | { type: 'question'; prompt: Inline[]; cmd?: string; hint: Inline[]; answer: Inline[] };
 
 const LINK_OK = /^(\/[A-Za-z0-9\-_./#]*|https:\/\/[^\s)]+)$/;
@@ -116,6 +121,12 @@ export function parseGuide(body: string, where: string): Block[] {
         i++;
         continue;
       }
+      if (line.trim() === '::do') {
+        if (inCallout) throw new Error(`${where}:${i + 1}: "::do" cannot go inside a callout.`);
+        blocks.push({ type: 'do' });
+        i++;
+        continue;
+      }
 
       // callout open / close
       if (line.startsWith(':::')) {
@@ -191,8 +202,9 @@ export function parseGuide(body: string, where: string): Block[] {
           throw new Error(`${where}:${i + 1}: use only ## and ### headings (the page title is the h1).`);
         }
         if (inCallout) throw new Error(`${where}:${i + 1}: no headings inside callouts.`);
-        const text = h[2].trim();
-        const id = slugify(text);
+        const named = /^(.+?)\s+\{#([a-z0-9-]+)\}$/.exec(h[2].trim());
+        const text = named ? named[1] : h[2].trim();
+        const id = named ? named[2] : slugify(text);
         if (!id || ids.has(id)) throw new Error(`${where}:${i + 1}: duplicate or empty heading id "${id}".`);
         ids.add(id);
         blocks.push({ type: 'heading', level: h[1].length as 2 | 3, text, id });
@@ -242,7 +254,7 @@ export function parseGuide(body: string, where: string): Block[] {
         i < lines.length &&
         lines[i].trim() !== '' &&
         !lines[i].startsWith(':::') &&
-        !lines[i].startsWith('::scene') &&
+        !/^::[a-z]/.test(lines[i]) &&
         !lines[i].startsWith('```') &&
         !/^#{1,6}\s/.test(lines[i]) &&
         !lines[i].trimStart().startsWith('|') &&

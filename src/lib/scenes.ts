@@ -42,8 +42,8 @@ export type AttackInfo = {
   attackerDoes: string;
   defenderSees: string;
   fix: string;
-  /** Where the long-form version lives: a guide slug and one of its heading ids. */
-  guide?: { slug: string; heading: string };
+  /** Where the long-form version lives: a guide slug, one of its chapters, and maybe a part of it. */
+  guide?: { slug: string; chapter: string; part?: string };
 };
 
 export type DataItem = { label: string; value: string };
@@ -182,7 +182,7 @@ export const SCENES: Record<string, Scene> = {
       defenderSees:
         'Counts, not single packets: one source address touching many distinct destination ports in a short window. In the lab, a 100-port scan produced 100 distinct destination ports from one source. A silently dropped port gets the SYN twice.',
       fix: 'A reachable port will always answer a SYN, so reduce what is reachable (default-deny firewall) and detect the per-source count of distinct ports. Write the rule for the slow scanner too, over long windows.',
-      guide: { slug: 'recon-with-nmap', heading: 'step-2-port-scanning-what-is-listening' },
+      guide: { slug: 'recon-with-nmap', chapter: 'port-scanning' },
     },
     steps: [
       {
@@ -274,7 +274,7 @@ export const SCENES: Record<string, Scene> = {
       defenderSees:
         'A stepped sequence in the web log: a lone quote returning 500, ORDER BY stepping up until another 500, then UNION SELECT returning a larger 200. The application log adds a sql_error line for each failure.',
       fix: 'Parameterised queries, so the input is passed as data and never parsed as SQL. Also stop returning raw database errors to the client.',
-      guide: { slug: 'manual-web-app-testing', heading: 'step-4-injection-when-input-becomes-code' },
+      guide: { slug: 'manual-web-app-testing', chapter: 'injection' },
     },
     steps: [
       {
@@ -462,7 +462,7 @@ export const SCENES: Record<string, Scene> = {
       defenderSees:
         'The delivering request in the web log, with the payload URL-encoded. A browser logged uppercase hex (%3C) and %20 for spaces, while curl logged lowercase (%3c), so match case-insensitively. The execution itself is invisible server-side.',
       fix: 'Encode output for the context it lands in. A Content-Security-Policy is a good second layer, not a replacement. Setting HttpOnly on the session cookie limits what a script can steal, but is a separate fix.',
-      guide: { slug: 'manual-web-app-testing', heading: 'reflected-xss' },
+      guide: { slug: 'manual-web-app-testing', chapter: 'injection', part: 'reflected-xss' },
     },
     steps: [
       {
@@ -555,7 +555,7 @@ export const SCENES: Record<string, Scene> = {
       defenderSees:
         'Almost nothing in the web log: each request is a valid user getting a 200. The signal is one user stepping through sequential IDs, including ones that are not theirs, which the web log alone cannot confirm because it does not record who owns the object.',
       fix: 'After every object lookup, check the object belongs to the caller. Log owner and requester in the application so a mismatch becomes a one-line detection. Retest every ID, not just your exact exploit.',
-      guide: { slug: 'manual-web-app-testing', heading: 'step-3-access-control-the-bug-scanners-miss' },
+      guide: { slug: 'manual-web-app-testing', chapter: 'access-control' },
     },
     steps: [
       {

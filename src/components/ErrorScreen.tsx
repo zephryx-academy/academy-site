@@ -19,22 +19,22 @@ export default function ErrorScreen({
   const [main, ...rest] = actions;
   return (
     <>
-      <section className="pg-hero pg-hero--error">
+      <section className="ln-top ln-error">
         <PageSignal caption="Only noise on this one" />
-        <p className="pg-code" aria-hidden="true">
+        <p className="ln-code404" aria-hidden="true">
           {code}
         </p>
         <h1>
           <span className="sr-only">Error {code}: </span>
           {title}
         </h1>
-        <p className="pg-lede">{message}</p>
-        <div className="pg-actions">
-          <Link href={main.href} className="pg-btn">
+        <p>{message}</p>
+        <div className="ln-actions">
+          <Link href={main.href} className="ln-btn">
             {main.label}
           </Link>
           {rest.map((a) => (
-            <Link key={a.href} href={a.href} className="pg-in">
+            <Link key={a.href} href={a.href} className="ln-btn ln-btn--line">
               {a.label}
             </Link>
           ))}

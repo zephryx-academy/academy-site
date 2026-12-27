@@ -5,11 +5,11 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line">
+    <footer className="border-t border-line bg-pane">
       <div className="px-[var(--page-g)] py-12">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.3fr_0.8fr_0.9fr_0.9fr]">
           <div>
-            <p className="font-mono text-[17px] font-bold tracking-tight text-ink">{SITE.domain}</p>
+            <p className="font-mono text-[18px] font-extrabold tracking-tight text-ink">{SITE.name}</p>
             <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-ink-dim">{SITE.tagline}</p>
             <p className="mt-4 font-mono text-[14px] leading-relaxed text-ink-dim">
               A training ground from{' '}
@@ -21,7 +21,7 @@ export default function Footer() {
             <p className="mt-3 font-mono text-[14px] leading-relaxed text-ink-dim">
               <a
                 href={`mailto:${MAILBOX.address}`}
-                className="text-red-blood hover:text-red-blood"
+                className="text-red-blood"
               >
                 {MAILBOX.address}
               </a>

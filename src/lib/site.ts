@@ -12,7 +12,7 @@ export const SITE = {
   url: 'https://academy.zephryx.in',
   tagline: 'Free, hands-on offensive security education, from a SOC analyst whose passion is breaking in.',
   description:
-    'Zephryx Academy is free offensive security and pentesting education from a SOC analyst with a passion for penetration testing: lab-first guides that show each technique and the log trail it leaves, plus cheatsheets, a glossary and a learning roadmap. No paywall, no login.',
+    'Zephryx Academy is free offensive security and pentesting education from a SOC analyst with a passion for penetration testing: lab-first lessons in seven stages that show each technique and the log trail it leaves, plus cheatsheets and a glossary. No paywall, no login.',
   locale: 'en_IN',
 } as const;
 
@@ -61,8 +61,7 @@ export const SOCIALS: readonly SocialLink[] = [
 
 export const NAV = [
   { href: '/', label: 'Home' },
-  { href: '/roadmap/', label: 'Roadmap' },
-  { href: '/guides/', label: 'Guides' },
+  { href: '/guides/', label: 'Learn' },
   { href: '/attacks/', label: 'Attacks' },
   { href: '/cheatsheets/', label: 'Cheatsheets' },
   { href: '/glossary/', label: 'Glossary' },

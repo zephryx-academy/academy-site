@@ -22,7 +22,7 @@ Only ever attack systems you own or have **written** permission to test. A lab y
 - Python 3 inside the VM. It is already installed on all three of those.
 :::
 
-## What you're actually building
+## What you are building {#what-you-re-actually-building}
 
 Two pieces, nothing more to start:
 
@@ -30,6 +30,14 @@ Two pieces, nothing more to start:
 - A **target** running inside it — here, a small deliberately vulnerable app, so you have something to point tools at that you are completely free to break.
 
 You do not need a second physical computer, a cloud account, or a powerful machine.
+
+:::question
+Why run the target inside a virtual machine instead of straight on your own computer?
+--hint
+Think about what happens when an exploit wrecks the box.
+--answer
+A VM is sandboxed, so a mistake stays inside it, and a snapshot rolls it back in seconds. Your real computer is never touched.
+:::
 
 ## Build the virtual machine
 
@@ -43,13 +51,33 @@ A **hypervisor** runs virtual machines. Install VirtualBox, then create a VM and
 
 Start on **NAT**. It is the hardest to make a mistake with.
 
-## Snapshot before you touch anything
+:::question
+The VM asks about networking and you are just starting out. Which mode is safest, and what does it do?
+--hint
+It is the one that is hardest to make a mistake with.
+--answer
+NAT. The VM shares your host's connection and is invisible from outside, so a target you run cannot be reached from the network.
+:::
+
+## Snapshot before you touch it {#snapshot-before-you-touch-anything}
 
 This is the habit that makes a lab fearless. A **snapshot** freezes the whole VM's state so you can return to it exactly, however badly a later step goes. Take one now, with the VM clean and named so you know what it is. When an exploit corrupts the box or an install breaks it, you roll back to this instead of rebuilding from scratch.
 
+:::question
+You take a snapshot of the clean VM, and a later exploit corrupts the box. What do you do instead of rebuilding, and why take the snapshot *before* touching anything?
+--hint
+A snapshot freezes the whole state so you can return to it exactly.
+--answer
+Roll back to the snapshot. Taken while the box is clean, it is a known-good state to return to, so a broken box costs seconds, not a rebuild.
+:::
+
 ## Run your first target
 
-This site ships a small, deliberately vulnerable app for the web-testing stage. It is one Python file, standard library only, and it binds to `127.0.0.1` with no flag to change that. [Download it](/labs/vulnlab.py), and **read it before you run it** — never run code you have not read, and it is short enough to read in a few minutes.
+This site ships a small, deliberately vulnerable app for the web-testing stage. It is one Python file, standard library only, and it binds to `127.0.0.1` with no flag to change that.
+
+::do
+
+[Download it](/labs/vulnlab.py), and **read it before you run it** — never run code you have not read, and it is short enough to read in a few minutes.
 
 ```bash
 curl -O https://academy.zephryx.in/labs/vulnlab.py
@@ -65,9 +93,19 @@ Accounts: alice/alice123, bob/bob123. Logs: ./access.log ./app.log
 
 Leave it running in one terminal. Because it listens on loopback only, nothing outside your VM can reach it — which is exactly what you want in a first target.
 
+:::question
+The lab app binds to `127.0.0.1`. Can anything outside your VM reach it, and why does that matter for a first target?
+--hint
+`127.0.0.1` is the machine talking to itself.
+--answer
+No. `127.0.0.1` is loopback, so only the VM itself can reach the app. That keeps a deliberately vulnerable target off the network while you learn.
+:::
+
 ## See your own traffic
 
 Half of what makes this path different is that every action also leaves a trace. You cannot read traces you have never watched, so start watching now, with two views of the same request.
+
+::do
 
 **The application's own view.** The app writes an `access.log` in the folder you started it from. Open a second terminal there and follow it:
 
@@ -107,7 +145,15 @@ The first three packets are the TCP handshake: `[S]` (SYN), `[S.]` (SYN-ACK), `[
 That access-log line, with the username in the third field, is precisely the raw material every detection later in this path is written against. A SOC does not watch you type — it reads lines like this one. Getting used to reading your own trace now is what makes "what it leaves behind" mean something when you reach the detection stage.
 :::
 
-## Exercises
+:::question
+In the app's `access.log`, which field ties a request to an account, and when does it get filled in?
+--hint
+It is the third field, and it stays empty until one thing happens.
+--answer
+The third field is the username. It fills in once you log in, and that single field is how a defender ties a request to an account.
+:::
+
+## Lab exercises {#exercises}
 
 1. **Count the handshake.** With `tcpdump` running, make one request and confirm you see the `[S]`, `[S.]`, `[.]` sequence before any data moves. That three-packet handshake is on every TCP connection you will ever scan or attack.
 2. **Prove the snapshot works.** Take a snapshot, then deliberately break the VM — delete the app's files, or remove a package. Roll back to the snapshot and confirm the box is exactly as it was. Do this once on purpose now, so you trust it when it is not on purpose later.
@@ -123,4 +169,4 @@ That access-log line, with the username in the third field, is precisely the raw
 1. Snapshot the clean VM now, then snapshot again once your tools are installed — two restore points, five seconds of work.
 2. Keep the [Linux cheatsheet](/cheatsheets/linux-100-beginners-cheatsheet.pdf) open while the terminal is still unfamiliar.
 3. Unfamiliar terms are in the [glossary](/glossary/).
-4. Next on the [roadmap](/roadmap/) is recon with Nmap — finding what is there, and seeing what you left behind.
+4. Next is [recon with Nmap](/guides/recon-with-nmap/) — finding what is there, and seeing what you left behind.
