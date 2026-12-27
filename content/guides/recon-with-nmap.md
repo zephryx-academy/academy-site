@@ -39,6 +39,14 @@ sudo tcpdump -ni eth0 'host 10.10.10.4'
 
 Keep this running while you work through the guide. Every scan you run, you will also see from the other side.
 
+:::question
+The guide has you start `tcpdump` on the target before scanning. What is the point of watching from the target's side while you scan?
+--hint
+Half the guide is about what a scan looks like to a defender.
+--answer
+So you see every scan from the defender's side as you run it, the traffic and log trail it leaves, not just the result on the attacker.
+:::
+
 ## Host discovery {#step-1-host-discovery-what-is-alive}
 
 Before scanning ports you need to know which addresses are worth scanning. `-sn` finds live hosts without scanning any ports.
@@ -65,6 +73,14 @@ nmap -sn -n 10.10.10.0/24 -oG - | grep Up
 
 :::detection What a defender sees
 On a local subnet, one source asks "who has" for every address in the range within a second or two. ARP lives below IP, so you will not see it in firewall or `conn.log` data, but a switch, an NDR sensor, or a tool like arpwatch will. Across a router, the signal is the same source touching many addresses with the same probe set. Anything that groups connection logs by source and counts distinct destinations will surface it.
+:::
+
+:::question
+You scan a host you know is up, but Nmap reports it as down because a Windows firewall drops the probes. Which flag scans it anyway?
+--hint
+You want to skip the "is it alive?" check.
+--answer
+`-Pn`. It skips host discovery and scans the ports regardless, which is the fix when a host drops the discovery probes but is really up.
 :::
 
 ## Port scanning {#step-2-port-scanning-what-is-listening}
@@ -124,6 +140,14 @@ In Zeek, expect closed ports to appear as conn state `REJ`, ports that were sile
 The detection idea that falls out of all this is simple: **one source address touching many distinct destination ports in a short window.** A SYN scan of 100 ports from one source produces 100 distinct destination ports. A legitimate client rarely touches more than a handful.
 :::
 
+:::question
+A SYN scan hits an open port. Name the three packets that cross the wire, and say why Nmap never finishes the handshake.
+--hint
+Your SYN, the target's answer, then your reset.
+--answer
+Your SYN, the target's SYN/ACK, then your RST. Nmap sends the RST instead of completing the handshake, so the connection never fully opens.
+:::
+
 ## Service and version detection {#step-3-service-and-version-detection-what-is-running}
 
 An open port tells you a number. `-sV` tells you what is behind it by sending probes and matching the replies against a signature database.
@@ -152,6 +176,14 @@ sudo nmap -sV -O 10.10.10.5
 Service detection is where Nmap stops looking like a port scan and starts looking like a client with odd habits. Against a web server, a lab capture of `nmap -sV` left these requests in the access log: `GET /` over HTTP/1.0, `POST /sdk`, `GET /evox/about`, and a `GET /nmaplowercheck` followed by a long number. None of those are paths a browser asks for, and the `nmaplowercheck` one is a known probe Nmap uses to test how a server handles a nonexistent page.
 
 OS detection sends a burst of unusual TCP packets (odd option combinations, flag combinations) at one open and one closed port. You will see it as a short, dense spike in `tcpdump`.
+:::
+
+:::question
+`-sV` reports a service as "Apache 2.4.49". Why should you treat that as a claim and not a fact?
+--hint
+Think about where the version string comes from.
+--answer
+It is a best guess from banners and probes, and banners can be edited or a service can run on an odd port. Confirm it by hand before trusting it.
 :::
 
 ## NSE scripts {#step-4-nse-scripts-ask-the-service-questions}
@@ -198,6 +230,14 @@ That string in a web server or proxy log is a reliable, low-false-positive signa
 You write a Sigma rule for it in [the last chapter](/guides/recon-with-nmap/write-the-detection/).
 :::
 
+:::question
+You find an NSE script you have not used before. What should you do before running it, and why does its category matter?
+--hint
+Scripts in one category can crash a service or fill logs.
+--answer
+Read what it does with `--script-help`. `intrusive` scripts can crash a service or flood logs, so the category tells you how safe it is to run.
+:::
+
 ## Timing {#step-5-timing-how-fast-you-go}
 
 Timing templates run from `-T0` (paranoid) to `-T5` (insane). `-T4` is the usual choice on a fast, reliable lab network.
@@ -220,6 +260,14 @@ The trade-off is accuracy. Push the rate too high on a lossy link and a slow res
 Speed is itself the signal. Thousands of packets per second from one source is easy to threshold on. Slowing down (`-T2` or lower) will slip under a naive rule such as "more than 100 ports in 60 seconds", which is exactly why mature detections also look over long windows, often hours, and count distinct ports per source. If you are the one defending, write your rule for the slow scanner, not the fast one.
 :::
 
+:::question
+A slow scan (`-T2` or lower) slips past a rule that says "more than 100 ports in 60 seconds". So how should a defender write the rule instead?
+--hint
+Think about the time window the rule looks at.
+--answer
+Count distinct ports per source over a long window, often hours, not a short one. A slow scanner still touches many ports; it just spreads them out.
+:::
+
 ## Save everything {#step-6-save-everything}
 
 Every scan you run is evidence of what you did and what you found. Save all three formats at once with `-oA`.
@@ -229,6 +277,14 @@ sudo nmap -sS -sV -oA recon/full 10.10.10.5
 ```
 
 That writes `full.nmap` (what you read), `full.xml` (what other tools ingest) and `full.gnmap` (what you grep). You will need the first for your report and the last for the next chapter.
+
+:::question
+`-oA recon/full` writes three files. What is each of the three formats for?
+--hint
+One to read, one for other tools, one to grep.
+--answer
+`.nmap` is what you read, `.xml` is what other tools ingest, and `.gnmap` is what you grep. One scan, all three.
+:::
 
 ## A two-phase workflow {#put-it-together-a-two-phase-workflow}
 
@@ -256,6 +312,14 @@ sudo nmap -sV -sC -p "$ports" -oA recon/phase2 10.10.10.5
 ```
 
 Two caveats from experience. Re-run phase one if the results look thin, because a fast scan can miss ports. And do not forget UDP, which this workflow does not cover.
+
+:::question
+Why split recon into a fast phase one and a slow phase two instead of running one thorough scan?
+--hint
+Version detection on every port is slow.
+--answer
+Phase one finds open ports fast across all 65,535; phase two runs the slow version and script scans only on the ports that were open. Thorough, without scanning every port slowly.
+:::
 
 ## Common mistakes
 
@@ -310,6 +374,14 @@ level: medium
 ```
 
 `c-useragent` is the User-Agent field name Sigma's own web and proxy mappings use, and the rule converted cleanly with `sigma-cli` and the Splunk backend. Field names still depend on how your log pipeline maps webserver logs, so check your backend's field for the User-Agent before relying on this. The rule is also only as good as your coverage. It catches the default and misses a scanner that changed it, which is exactly why you also want the port count from exercise 1.
+
+:::question
+Your Sigma rule matches the Nmap NSE User-Agent string. Why is that rule not enough on its own, and what second signal backs it up?
+--hint
+The User-Agent is trivial to change with a script argument.
+--answer
+A scanner can change the User-Agent, so the rule catches only the default and misses a customised one. Back it with the port-count signal: one source touching many distinct ports in a window.
+:::
 
 ## What to do next
 

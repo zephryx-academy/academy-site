@@ -57,6 +57,14 @@ Now become the low-privilege user. From here on you are `leo`, and everything yo
 su - leo
 ```
 
+:::question
+The setup creates three separate weaknesses for `leo`, each a different path to root. Name the three mechanisms.
+--hint
+One is a sudo rule, one is a file bit, one is a modern capability.
+--answer
+A NOPASSWD sudo rule (on `find`), a SUID-root binary (`/opt/tools/pfind`), and a Linux capability (`cap_setuid` on a perl copy). Three mechanisms, three paths to root.
+:::
+
 ## Get your bearings {#step-1-land-and-get-your-bearings}
 
 Before enumerating weaknesses, know where you are standing. The first question is always the same.
@@ -312,6 +320,14 @@ curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh
 
 But treat it the way you would treat `sqlmap` on a web test: a fast second pass, not a replacement for judgement. The script will flag the sudo rule, the SUID binary and the capability in red — and you will know exactly what each one means and how to turn it into root, because you did it by hand first. A tool that finds a thing you cannot exploit has found you nothing. Read what you have never read before you run code off the internet as a shell pipe into `sh`, too; that command trusts the server completely.
 
+:::question
+Why run an automated enumerator like LinPEAS only *after* checking by hand, and what is the risk in `curl ... | sh`?
+--hint
+A tool that finds a thing you cannot exploit has found you nothing.
+--answer
+By hand first, you understand every finding and can actually exploit it; the script is a fast second pass, not a replacement for judgement. `curl | sh` runs code off the internet unread, trusting the server completely, so read it first.
+:::
+
 ## Write the finding {#step-8-write-the-finding}
 
 A root shell nobody can reproduce is a story, not a finding. Here is the SUID path written the way a client needs it.
@@ -331,6 +347,14 @@ A root shell nobody can reproduce is a story, not a finding. Here is the SUID pa
 **Detection:** execution of a non-standard SUID binary, or any `-exec`/`-p` shell spawn from one. Requires `execve` auditing (`auditd` or Sysmon for Linux); auth logs alone will not show it.
 
 That last line is why a SOC background is an edge, not a detour. A finding that tells the client how to catch the technique is worth more than one that only says what is broken.
+
+:::question
+The guide writes the SUID path as a client-ready finding. Why is the "Detection" line the part that makes a SOC background pay off?
+--hint
+It tells the client how to catch the technique, not just what is broken.
+--answer
+A finding that says how to catch it (here, execve auditing with auditd or Sysmon, since auth logs miss SUID abuse) is worth more to a client than one that only names the hole.
+:::
 
 ## What this guide does not cover
 

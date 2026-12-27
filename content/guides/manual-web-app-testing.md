@@ -49,6 +49,14 @@ Everything in this guide works with `curl`. In a real assessment you would also 
 
 One gotcha: browsers typically skip the proxy for `localhost` and `127.0.0.1`. Use Burp's built-in browser, or add a line `127.0.0.1 lab.test` to `/etc/hosts` and browse `http://lab.test:8000`. A hostname that is not loopback goes through the proxy. Check this on your own setup, because browser behaviour varies.
 
+:::question
+Nearly every access-control test needs two accounts of the same role. Why two, and why the same role?
+--hint
+IDOR is reading another user's data while logged in as yourself.
+--answer
+To prove horizontal access control: log in as Alice and try to read Bob's data. Same role shows it is a missing ownership check, not a privilege difference.
+:::
+
 ## Map before you attack {#step-1-map-before-you-attack}
 
 The mistake that costs the most hours is testing before you know what exists. Start by looking at the app the way a browser would.
@@ -79,6 +87,14 @@ The front page lists the endpoints, which is generous. On a real app you build t
 | /api/notes/ID | GET | yes | ID in the path |
 | /search | GET | no | q |
 | /api/admin/users | GET | yes | none |
+
+:::question
+Why build a list of every endpoint, grouped by feature, before testing anything?
+--hint
+The costliest mistake is testing before you know what exists.
+--answer
+It becomes your test plan: every endpoint gets tested as every role. You cannot test what you have not mapped.
+:::
 
 ## Authentication {#step-2-authentication-can-you-learn-who-exists}
 
@@ -124,6 +140,14 @@ awk '$6=="\"POST" && $7=="/login" && $9==401 {print $1}' access.log | sort | uni
 ```
 
 A real defence should also count distinct usernames per source, since an attacker spraying one password across many accounts will not trip a per-account lockout.
+:::
+
+:::question
+The login says "no such user" for one name and "wrong password" for another. What bug is that, and what should a safe app do instead?
+--hint
+The difference lets an attacker check which names are real accounts.
+--answer
+User enumeration. A safe app returns one identical message, and takes the same time, whether or not the account exists.
 :::
 
 ## Access control {#step-3-access-control-the-bug-scanners-miss}
@@ -204,6 +228,14 @@ Break it, then fix it. This is the whole loop. In `vulnlab.py`, find the note ro
 ```
 
 Restart the lab, log in as Alice again, and re-run your exploit. Note 1 should still return `200`, and note 3 should now return `403`. Retesting means proving the original bug is gone, not that your exact payload stopped working. Try the other IDs too. The same check, applied to every object lookup, is the whole fix for IDOR.
+
+:::question
+Logged in as Alice, you request `/api/notes/3` and get Bob's note. The server checked you were logged in. What check did it miss, and what is the bug called?
+--hint
+Being logged in is not the same as owning the object.
+--answer
+It never checked that note 3 belongs to you, a missing ownership check. That is IDOR, Insecure Direct Object Reference.
+:::
 
 ## Injection {#step-4-injection-when-input-becomes-code}
 
@@ -305,6 +337,14 @@ Fix the XSS by encoding output for the context it lands in. For HTML body text, 
 
 Encoding on output is the primary fix. A Content-Security-Policy is a good second layer, not a replacement.
 
+:::question
+A single quote in the search box returns a database error. What two separate problems does that one error reveal?
+--hint
+One is about your input reaching the query; one is about what the server showed you.
+--answer
+Your input is being concatenated into the SQL, so it is injectable, and the server printed the raw database error to the client, an information leak of its own.
+:::
+
 ## Put the tools in the right place {#step-5-put-the-tools-in-the-right-place}
 
 Now you know what you are looking for, the tools make sense. Repeater is for the manual work you just did: load one request, change one thing, send it, compare. Intruder runs the same request with a list of values, which is how you would walk object IDs at scale. Comparer diffs two responses, which makes the `25` versus `27` byte difference in the enumeration test obvious. The free Community edition throttles Intruder, so for large ID ranges a short shell loop like the one in [Access control](/guides/manual-web-app-testing/access-control/) is often quicker.
@@ -312,6 +352,14 @@ Now you know what you are looking for, the tools make sense. Repeater is for the
 Extensions such as Autorize automate the "replay every request as a second user" check. Use them only after you have done it by hand, because you need to know what a true positive looks like to trust the output.
 
 Do not rely on `sqlmap` or any scanner in place of this. It will find the injection in this lab in seconds, and it will also tell you nothing about the IDOR, the admin endpoint or the mass assignment, because none of those are malformed input.
+
+:::question
+Why learn these bugs by hand with `curl` before reaching for Burp Intruder or `sqlmap`?
+--hint
+A scanner finds malformed input; it misses a valid request from the wrong person.
+--answer
+So you know what a true positive looks like and can trust the tool. Scanners find the injection but miss the IDOR, the admin endpoint and mass assignment, because none of those are malformed input.
+:::
 
 ## Write the finding {#step-6-write-the-finding}
 
@@ -334,6 +382,14 @@ A bug nobody can reproduce is an opinion. Here is the IDOR from this lab written
 **Detection:** access logs show one user requesting many sequential note IDs. Alert on distinct object IDs per user per minute.
 
 Notice the last line. A finding that includes how to detect it is worth more to the client than one that only says what is broken. If you work in a SOC, this is where your day job pays off.
+
+:::question
+The guide says "a bug nobody can reproduce is an opinion." What one thing makes a finding worth more to the client than just naming the broken thing?
+--hint
+Your SOC day job is the edge here.
+--answer
+Including how to detect it, the log pattern that catches the technique. A finding with a detection line is worth more than one that only says what is broken.
+:::
 
 ## Write the detection {#step-7-write-the-detection}
 
@@ -369,6 +425,14 @@ level: medium
 ```
 
 The rule lists both `+` and `%20` because different clients encode spaces differently, and Sigma matches `contains` case-insensitively. `c-uri-query` is the query-string field name Sigma's own web and proxy mappings use, and the rule converted cleanly with `sigma-cli`. Check the field name for the query string against your own log pipeline before using it. Run it mentally against your lab log: it fires on the `UNION` and `ORDER BY` lines and not on the `hello` search. Then think about what it misses (encoding tricks, and anything in a POST body) and write down one other signal that would catch it, such as the `500` plus `sql_error` pairing.
+
+:::question
+Your Sigma rule matches `UNION SELECT` in the query string. Name one trick that slips past it, and one stronger signal to pair it with.
+--hint
+The lab showed a comment hidden inside the keyword.
+--answer
+`UNION/**/SELECT`, a comment inside the keyword, bypasses it. Pair it with the `500` plus `sql_error` pairing, which fires on the result, not the exact text.
+:::
 
 ## What this guide does not cover
 

@@ -44,6 +44,14 @@ drwxr-xr-x 2 root root 4096 Dec 24 01:27 logs
 
 The owner name and date will be yours and today's, not the ones printed here — the parts to read are the first character and the nine after it. The first character is the type: `d` for a directory, `-` for a file. The next nine characters are permissions, and they matter more than they look.
 
+:::question
+In `ls -la` output a line starts with `-rw-r--r--`. What does the very first character tell you, and what would a `d` in that spot mean?
+--hint
+It sits before the nine permission characters, so it is not a permission itself.
+--answer
+It is the type: `-` is a normal file and `d` is a directory. The nine characters after it are the permissions.
+:::
+
 ## Permissions {#permissions-who-can-read-write-run}
 
 Every line of `ls -l` starts with something like `-rw-r--r--`. The first character is the type, and the nine after it are three groups of three — **owner**, **group**, **everyone else** — and each group is `r` (read), `w` (write), `x` (execute), or `-` if that right is missing. So `-rw-r--r--` means the owner can read and write, everyone else can only read, and nobody can execute it.
@@ -64,6 +72,14 @@ ls -l run.sh
 ```
 
 `chmod +x` added the execute bit. Half of Linux privilege escalation, in stage 04, is noticing a file whose permissions are more generous than they should be — so reading `rwx` fluently is not optional.
+
+:::question
+A file shows `-rw-r--r--` and you run `chmod +x` on it. Write the new nine permission characters, and say why a fresh script needed this.
+--hint
+`+x` adds the execute right, and a script with no `x` will not run.
+--answer
+`rwxr-xr-x`. Execute (`x`) was added to owner, group and other, so the script can now run.
+:::
 
 ## Pipes, grep and find {#pipes-grep-and-find-the-actual-power}
 
@@ -90,6 +106,14 @@ grep POST logs/access.log | wc -l
 ```
 
 `wc -l` counts lines, so this answers "how many POST requests" without you reading one. That pattern — filter, then count — is most of log analysis.
+
+:::question
+You want the number of `POST` lines in `logs/access.log` without reading the file. Build the command from a pipe, `grep` and `wc -l`.
+--hint
+`grep` picks the lines, `wc -l` counts lines, and `|` joins them.
+--answer
+`grep POST logs/access.log | wc -l`. `grep` keeps the POST lines and the pipe sends them to `wc -l`, which counts them.
+:::
 
 ## The network in four ideas
 
@@ -164,6 +188,14 @@ github.com.   30   IN   A   140.82.114.3
 ### The handshake connects them
 
 Put the three together — a name resolves to an IP, you open a connection to a port on it — and underneath sits the three-packet TCP handshake, which you will watch for yourself in [See your own traffic](/guides/set-up-your-first-lab/see-your-own-traffic/): `SYN`, `SYN-ACK`, `ACK`, before a single byte of data moves. Every connection you ever scan or intercept starts with those three packets.
+
+:::question
+Before any data moves, a new TCP connection starts with three packets. Name them in order.
+--hint
+You send one, the server answers with one, and you confirm with one.
+--answer
+SYN, then SYN-ACK, then ACK. Only after those three does the first byte of data move, and every connection you scan later starts this way.
+:::
 
 ## Terminal exercises {#exercises}
 

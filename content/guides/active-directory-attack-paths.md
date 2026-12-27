@@ -31,6 +31,14 @@ If a full domain isn't realistic on your hardware, you don't need one to study t
 
 GOAD needs a hypervisor and real Windows licenses (trial ISOs work) and real disk and RAM. Read the project's own setup instructions; they change faster than a guide like this one should try to track.
 
+:::question
+You do not have the ~24 GB of RAM GOAD wants. Can you still study the defensive side of these attacks, and how?
+--hint
+Someone has already captured the telemetry.
+--answer
+Yes. Free pre-captured attack telemetry (OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, Splunk attack_data) lets you read the exact events a technique leaves without running the attack.
+:::
+
 ## What you are attacking {#part-1-what-you-re-actually-attacking}
 
 A **domain** is a group of users and computers managed together under one set of rules. The **domain controller (DC)** holds the database and answers every "is this password correct" and "what can this user do" question — compromise the DC, compromise the domain. A **forest** is one or more domains that trust each other; most targets you will see have one domain in one forest.
@@ -42,6 +50,14 @@ Two more terms matter for everything that follows. An **SPN** (Service Principal
 Kerberos replaces "send your password every time" with tickets. Log in once, and you get a **TGT** (Ticket Granting Ticket): proof that says "yes, this is Alice, she typed the right password." Want to use a service — a file share, a SQL server — you show the TGT and get back a **TGS**, a ticket for that one service, **encrypted with that service account's own password hash.**
 
 That last detail is where half this guide comes from. Since the TGS is encrypted with the target account's hash, any domain user can request one for any account with an SPN set, carry it home, and try to crack it offline with no further domain traffic and no lockouts. That is Kerberoasting, and it works often in practice because service accounts tend to have old passwords nobody rotates.
+
+:::question
+A service ticket (TGS) is encrypted with the service account's own password hash. Why does that one fact make Kerberoasting possible?
+--hint
+Any domain user can request one, and the cracking happens off the wire.
+--answer
+Any domain user can request a ticket for any SPN account and take it home to crack offline, with no more domain traffic and no lockouts. The hash protecting it is the password you are trying to recover.
+:::
 
 ## Build your toolkit {#part-2-build-your-toolkit}
 
@@ -80,6 +96,14 @@ nxc smb 10.10.10.5 -u '' -p '' --pass-pol
 Null-session SMB enumeration and password-policy queries generally don't show up as a failed logon (Event ID 4625) because no authentication is attempted. They show up in SMB-aware logging (session enumeration, anonymous logon events) if that's turned on, which on a hardened domain it should be. Full coverage for this is on [writeups.zephryx.in](https://writeups.zephryx.in/).
 :::
 
+:::question
+Before guessing any password, the guide pulls the domain's lockout policy. What goes wrong if you skip that step?
+--hint
+Count the bad attempts allowed before an account locks.
+--answer
+You lock accounts out. If the policy locks after 5 bad tries you get 4 guesses per account, so spraying blindly causes an outage and a very awkward call.
+:::
+
 ## Users, groups and computers {#part-4-enumerate-users-groups-and-computers}
 
 Once you have any valid credentials — even one low-privilege account — the domain controller will answer almost anything over LDAP.
@@ -99,6 +123,14 @@ ldapsearch -x -H ldap://10.10.10.5 -D 'alice@corp.local' -w 'REDACTED' \
 
 `-x` uses simple auth, `-D`/`-w` are the bind account and password, `-b` sets the search base, and the filter in parentheses is standard LDAP syntax asking for only objects in that one group. Also flag any account marked "password never expires" or "does not require Kerberos pre-auth" while you're here — the second one is what [AS-REP roasting](/guides/active-directory-attack-paths/kerberoasting-and-as-rep-roasting/) uses.
 
+:::question
+With one low-privilege account the DC answers almost any LDAP question. Which accounts do you go after first, and why?
+--hint
+Think about the end goal of the whole engagement.
+--answer
+Members of Domain Admins and Enterprise Admins, the end-goal accounts. Also flag "password never expires" and "no Kerberos pre-auth" accounts, which AS-REP roasting uses.
+:::
+
 ## Map it with BloodHound {#part-5-map-the-domain-with-bloodhound}
 
 Piecing together "user A is in group B, which has rights on computer C, which has a session from user D who's a Domain Admin" by hand stops working past a few dozen objects. BloodHound builds that graph and highlights the shortest path.
@@ -110,6 +142,14 @@ bloodhound-python -u alice -p 'REDACTED' -d corp.local -ns 10.10.10.5 -c All
 ```
 
 Collection needs only a valid domain account, not admin rights. Load the result into the BloodHound GUI and run the built-in "Shortest Path to Domain Admins" query first; it is usually the single most useful thing it does. Pay particular attention to edges like `GenericAll`, `WriteDacl` and `ForceChangePassword` — these mean an account you already control can directly compromise another object, no exploit required, just a permission someone granted and forgot about.
+
+:::question
+In BloodHound, why do edges like `GenericAll` and `WriteDacl` matter so much?
+--hint
+No exploit is needed, only a permission someone granted.
+--answer
+They mean an account you already control can directly take over another object, no exploit, just a permission someone granted and forgot. That is often the shortest path to Domain Admin.
+:::
 
 ## Kerberoasting and AS-REP roasting {#part-6-kerberoasting-and-as-rep-roasting}
 
@@ -139,6 +179,14 @@ No username before the slash: this attack needs no valid credentials at all, onl
 Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested), especially a burst of RC4 (etype `0x17`) requests, since RC4-encrypted tickets are the ones that crack fastest offline. One 4769 is normal service-account traffic, so the signal is the burst from a single account, not any one event — which is exactly the tuning work covered on [writeups.zephryx.in](https://writeups.zephryx.in/), not a bare Event ID match. AS-REP roasting is a cleaner signal: Event ID 4768 (a TGT was requested) with `PreAuthType` 0 — an account whose Kerberos pre-authentication is disabled, which has almost no legitimate reason to exist in a modern domain. Don't look for "a 4768 with no preceding 4771": 4771 is logged on a pre-authentication **failure**, so a normal, correct logon produces no 4771 either, and its absence proves nothing.
 :::
 
+:::question
+Both Kerberoasting and AS-REP roasting end in offline cracking. What is the big difference in what you need to *start* each one?
+--hint
+One needs a valid account; the other needs none.
+--answer
+Kerberoasting needs any valid domain account to request the service ticket. AS-REP roasting needs no credentials at all: it targets accounts with Kerberos pre-auth disabled.
+:::
+
 ## Password spraying {#part-7-password-spraying}
 
 Instead of many guesses against one account, try one likely password against every account, then wait out the lockout window and move to the next password.
@@ -151,9 +199,25 @@ nxc smb 10.10.10.5 -u users.txt -p 'REDACTED' --continue-on-success
 
 Check the lockout policy first, every time. [Recon without credentials](/guides/active-directory-attack-paths/recon-without-credentials/) shows how. `--continue-on-success` keeps the run going after a hit, because you want every account the password works on, not just the first.
 
+:::question
+Password spraying flips the usual guessing around. What does it try, and why does that dodge account lockout?
+--hint
+Many accounts, one password at a time.
+--answer
+One likely password against every account, then wait out the lockout window before the next password. Each account sees only one bad try, so no single account locks.
+:::
+
 ## From one box to local admin {#part-8-from-one-box-to-local-admin}
 
 Landing a foothold on a single Windows box — a phish, a vulnerable service, valid creds over RDP or WinRM — raises one question: can this become local admin? Run an automated enumeration script first (`winPEAS` is the common choice), and specifically look for unquoted service paths, weak service permissions, `AlwaysInstallElevated`, and scheduled tasks running as SYSTEM that you can write to. Also check scripts, configs and PowerShell history for saved credentials; it is embarrassingly common.
+
+:::question
+You land a foothold on one Windows box. The guide runs an enumeration script but says to check a few things by name. Name two local-privesc weaknesses it points at.
+--hint
+Think service configuration and forgotten secrets.
+--answer
+Any two of: unquoted service paths, weak service permissions, `AlwaysInstallElevated`, writable SYSTEM scheduled tasks, and saved credentials in scripts, configs or PowerShell history.
+:::
 
 ## Credentials and lateral movement {#part-9-credential-dumping-and-lateral-movement}
 
@@ -188,6 +252,14 @@ evil-winrm -i 10.10.10.20 -u administrator -H a1b2c3d4e5f6...
 Pass-the-hash and remote execution via WMI or WinRM leave their own logon-type signatures (notably Logon Type 9/3 patterns and specific process lineage for `wmiprvse.exe`), and DCSync shows up as Event ID 4662 against the replication-rights GUIDs. None of this is simple to detect reliably without the right audit policy turned on first, which is exactly the kind of tuning work covered in depth on [writeups.zephryx.in](https://writeups.zephryx.in/).
 :::
 
+:::question
+You dump an NTLM hash but never learn the plaintext password. How can that hash still get you a shell on another box?
+--hint
+Many Windows services accept the hash itself as proof.
+--answer
+Pass-the-hash. Many services accept the NTLM hash as proof of identity, so tools like `wmiexec` or `evil-winrm` log in with the hash and no plaintext is needed.
+:::
+
 ## Domain dominance {#part-10-domain-dominance}
 
 The endgame techniques, and they need a Domain Admin-equivalent credential first; they are not a shortcut past the earlier chapters. **DCSync** abuses legitimate domain-controller replication rights to ask a real DC to hand over any account's password hash, including `krbtgt`, the account whose hash signs every Kerberos ticket in the domain.
@@ -197,6 +269,14 @@ impacket-secretsdump corp.local/administrator:'REDACTED'@10.10.10.5 -just-dc-use
 ```
 
 Once you have the `krbtgt` hash, a **Golden Ticket** lets you forge a TGT for any user, in any group, valid for years. It's worth knowing this exists and why it's the worst-case outcome of a domain compromise; it is not something to practice casually, because a forged ticket that outlives your engagement is a liability for the client long after you've left.
+
+:::question
+A Golden Ticket is forged with the `krbtgt` hash. Why is it the worst-case outcome, and why is it still a liability after your engagement ends?
+--hint
+Think about what the krbtgt hash signs, and how a forged ticket is stopped.
+--answer
+The krbtgt hash signs every Kerberos ticket, so a Golden Ticket forges a TGT for any user, in any group, valid for years. It keeps working until krbtgt is reset twice, so one that outlives the test is a real liability for the client.
+:::
 
 ## Ports you will use {#quick-reference-ports-you-ll-actually-use}
 
