@@ -364,7 +364,7 @@ You did sudo, SUID and capabilities — the three most common local-privesc path
 - **Writable service files and timers:** editing what `systemd` starts as root.
 - **Kernel exploits:** a last resort, because a wrong one panics the box — know the kernel version before you reach for one.
 - **NFS `no_root_squash`, the `docker`/`lxd` groups, and PATH abuse:** group- and mount-based paths to root.
-- **Windows privilege escalation:** token abuse, unquoted service paths and the potato family — on the second half of the cheatsheet.
+- **Windows privilege escalation:** token abuse, unquoted service paths and the potato family — its own guide, [Windows privilege escalation](/guides/windows-privilege-escalation/), and the second half of the cheatsheet.
 - **Pivoting:** turning one rooted box into a route to the rest of the network, in the [shells and pivoting cheatsheet](/cheatsheets/shells-file-transfer-pivoting.pdf).
 
 ## What to do next
