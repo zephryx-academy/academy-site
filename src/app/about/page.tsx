@@ -17,7 +17,7 @@ const FAQ = [
   },
   {
     q: 'Who is this for?',
-    a: 'Anyone who wants to learn offensive security by doing it. Stage 00 starts with the terminal and basic networking, so you can begin with no background. If you already know that, skip ahead to recon, web or Active Directory.',
+    a: 'Anyone who wants to learn offensive security by doing it. Stage 00 starts from scratch — you build a lab, then learn the terminal and basic networking — so you can begin with no background. If you already know that, skip ahead to recon, web or Active Directory.',
   },
   {
     q: 'Do I need my own lab?',

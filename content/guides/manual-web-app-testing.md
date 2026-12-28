@@ -431,7 +431,7 @@ Your Sigma rule matches `UNION SELECT` in the query string. Name one trick that 
 --hint
 The lab showed a comment hidden inside the keyword.
 --answer
-`UNION/**/SELECT`, a comment inside the keyword, bypasses it. Pair it with the `500` plus `sql_error` pairing, which fires on the result, not the exact text.
+`UNION/**/SELECT`, a comment hidden inside the keyword, slips past it. Pair it with the `500` plus `sql_error` signal: the probing that comes first — a lone quote, then `ORDER BY` stepping up — throws database errors no keyword trick can hide.
 :::
 
 ## What this guide does not cover

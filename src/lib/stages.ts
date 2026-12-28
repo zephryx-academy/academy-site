@@ -21,7 +21,7 @@ export const STAGES: Stage[] = [
     n: '00',
     title: 'Foundations',
     line: 'The terminal, networks, and a lab you can break.',
-    can: ['Move around a Linux shell', 'Build a virtual machine you can break and roll back', 'See your own traffic in a log and in tcpdump'],
+    can: ['Build a virtual machine you can break and roll back', 'Move around a Linux shell', 'See your own traffic in a log and in tcpdump'],
     cheatsheetSlugs: ['linux-100-beginners-cheatsheet'],
   },
   {
