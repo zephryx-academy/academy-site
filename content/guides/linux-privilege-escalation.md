@@ -3,7 +3,7 @@ title: 'Linux privilege escalation: enumerate by hand, then escalate for real'
 seoTitle: 'Linux privilege escalation by hand'
 date: '2026-12-25'
 stage: '04'
-order: 1
+order: 2
 level: 'Intermediate'
 cheatsheet: 'linux-windows-privilege-escalation'
 summary: 'You have a shell as a low-privilege user. Find the one misconfiguration that makes you root — a sudo rule, a SUID binary, a Linux capability — by enumerating the box by hand, not by firing a script and hoping. Every command here was run against a real box, with the output it produced and the trace it left for a defender.'
