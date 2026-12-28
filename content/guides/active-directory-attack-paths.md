@@ -294,4 +294,4 @@ The krbtgt hash signs every Kerberos ticket, so a Golden Ticket forges a TGT for
 2. Keep the [cheatsheet](/cheatsheets/windows-active-directory-enumeration.pdf) open — it has the full flag-by-flag breakdown and a glossary.
 3. For the detection depth this guide only points at, read [writeups.zephryx.in](https://writeups.zephryx.in/).
 4. Unfamiliar terms are in the [glossary](/glossary/).
-5. The next stage is [privilege escalation](/guides/linux-privilege-escalation/).
+5. The next stage, privilege escalation, opens by turning a foothold into a shell you can work in: [shells and your first foothold](/guides/shells-and-your-first-foothold/).
