@@ -49,7 +49,7 @@ export const STAGES: Stage[] = [
     n: '04',
     title: 'Privilege Escalation',
     line: 'You are in. Now go from a normal user to root.',
-    can: ['Turn a foothold into a stable shell and move your tools onto the box', 'Find a sudo, SUID or capability mistake by hand', 'Use it to become root, then fix it', 'Say which of the three the log shows'],
+    can: ['Turn a foothold into a stable shell and move your tools onto the box', 'Find a sudo, SUID or capability mistake by hand', 'Use it to become root, then fix it', 'Escalate a Windows foothold to SYSTEM and read its trail', 'Say which of the three the log shows'],
     cheatsheetSlugs: ['linux-windows-privilege-escalation', 'shells-file-transfer-pivoting'],
   },
   {

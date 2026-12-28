@@ -209,7 +209,7 @@ One likely password against every account, then wait out the lockout window befo
 
 ## From one box to local admin {#part-8-from-one-box-to-local-admin}
 
-Landing a foothold on a single Windows box — a phish, a vulnerable service, valid creds over RDP or WinRM — raises one question: can this become local admin? Run an automated enumeration script first (`winPEAS` is the common choice), and specifically look for unquoted service paths, weak service permissions, `AlwaysInstallElevated`, and scheduled tasks running as SYSTEM that you can write to. Also check scripts, configs and PowerShell history for saved credentials; it is embarrassingly common.
+Landing a foothold on a single Windows box — a phish, a vulnerable service, valid creds over RDP or WinRM — raises one question: can this become local admin? Run an automated enumeration script first (`winPEAS` is the common choice), and specifically look for unquoted service paths, weak service permissions, `AlwaysInstallElevated`, and scheduled tasks running as SYSTEM that you can write to. Also check scripts, configs and PowerShell history for saved credentials; it is embarrassingly common. Each of these, worked by hand to SYSTEM with the trail it leaves, is a chapter in [Windows privilege escalation](/guides/windows-privilege-escalation/).
 
 :::question
 You land a foothold on one Windows box. The guide runs an enumeration script but says to check a few things by name. Name two local-privesc weaknesses it points at.
