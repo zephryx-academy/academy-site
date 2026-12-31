@@ -10,9 +10,10 @@
  * callouts, `::scene <id>` on its own line to embed a step-through scene
  * from src/lib/scenes.ts (unknown id throws), `::do` on its own line where a
  * chapter goes from reading to hands-on (see chapters.ts), and a `:::question` block
- * (prompt, then optional `--cmd` and required `--hint` / `--answer`
- * sections, then `:::`). Inline: `code`, **bold**, [text](href) where href is a site path
- * or https URL.
+ * (prompt, then optional `--cmd`, optional `--choices` to make it multiple-choice,
+ * and required `--hint` / `--answer` sections, then `:::`). A `--choices` section is
+ * 2–4 lines of `- [ ] wrong` / `- [x] correct`, exactly one correct. Inline: `code`,
+ * **bold**, [text](href) where href is a site path or https URL.
  *
  * A heading may end in `{#some-id}`. That id is its anchor, so an old link keeps
  * working after the words in the heading change.
@@ -38,7 +39,15 @@ export type Block =
   | { type: 'callout'; kind: CalloutKind; title: string; blocks: Block[] }
   | { type: 'scene'; id: string }
   | { type: 'do' }
-  | { type: 'question'; prompt: Inline[]; cmd?: string; hint: Inline[]; answer: Inline[] };
+  | {
+      type: 'question';
+      prompt: Inline[];
+      cmd?: string;
+      hint: Inline[];
+      answer: Inline[];
+      /** When present, the question is multiple-choice: 2–4 options, exactly one correct. */
+      choices?: { text: Inline[]; correct: boolean }[];
+    };
 
 const LINK_OK = /^(\/[A-Za-z0-9\-_./#]*|https:\/\/[^\s)]+)$/;
 const INLINE_RE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))/g;
@@ -141,10 +150,10 @@ export function parseGuide(body: string, where: string): Block[] {
         if (/^:::question\b/.test(line.trim())) {
           const at = i + 1;
           i++;
-          const bins: Record<string, string[]> = { prompt: [], cmd: [], hint: [], answer: [] };
+          const bins: Record<string, string[]> = { prompt: [], cmd: [], hint: [], answer: [], choices: [] };
           let cur = 'prompt';
           while (i < lines.length && lines[i].trim() !== ':::') {
-            const mk = /^--(cmd|hint|answer)\s*$/.exec(lines[i].trim());
+            const mk = /^--(cmd|hint|answer|choices)\s*$/.exec(lines[i].trim());
             if (mk) {
               cur = mk[1];
             } else {
@@ -159,6 +168,23 @@ export function parseGuide(body: string, where: string): Block[] {
           const hint = joinText(bins.hint);
           const answer = joinText(bins.answer);
           const cmd = bins.cmd.join('\n').replace(/^\n+|\n+$/g, '');
+          // Optional multiple-choice: lines like "- [ ] wrong" / "- [x] correct".
+          let choices: { text: Inline[]; correct: boolean }[] | undefined;
+          const choiceLines = bins.choices.map((s) => s.trim()).filter(Boolean);
+          if (choiceLines.length) {
+            choices = choiceLines.map((t) => {
+              const cm = /^-\s+\[([ xX])\]\s+(.+)$/.exec(t);
+              if (!cm) throw new Error(`${where}:${at}: a choice must be "- [ ] text" or "- [x] text", got "${t}".`);
+              return { text: parseInline(cm[2].trim(), where), correct: cm[1].toLowerCase() === 'x' };
+            });
+            if (choices.length < 2 || choices.length > 4) {
+              throw new Error(`${where}:${at}: a multiple-choice question needs 2 to 4 options, found ${choices.length}.`);
+            }
+            const correctN = choices.filter((c) => c.correct).length;
+            if (correctN !== 1) {
+              throw new Error(`${where}:${at}: a multiple-choice question needs exactly one correct option, found ${correctN}.`);
+            }
+          }
           if (!prompt) throw new Error(`${where}:${at}: a question needs prompt text before the first marker.`);
           if (!hint) throw new Error(`${where}:${at}: a question needs a "--hint" section.`);
           if (!answer) throw new Error(`${where}:${at}: a question needs an "--answer" section.`);
@@ -168,6 +194,7 @@ export function parseGuide(body: string, where: string): Block[] {
             cmd: cmd || undefined,
             hint: parseInline(hint, where),
             answer: parseInline(answer, where),
+            choices,
           });
           continue;
         }
@@ -281,7 +308,8 @@ export function countWords(blocks: Block[]): number {
     else if (b.type === 'list') n += b.items.reduce((s, it) => s + inl(it), 0);
     else if (b.type === 'table') n += [...b.head, ...b.rows.flat()].reduce((s, c) => s + inl(c), 0);
     else if (b.type === 'callout') n += countWords(b.blocks);
-    else if (b.type === 'question') n += inl(b.prompt) + inl(b.hint) + inl(b.answer);
+    else if (b.type === 'question')
+      n += inl(b.prompt) + inl(b.hint) + inl(b.answer) + (b.choices ? b.choices.reduce((s, c) => s + inl(c.text), 0) : 0);
   }
   return n;
 }

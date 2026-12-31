@@ -38,6 +38,11 @@ A reverse or bind shell on a machine you do not own or have written permission t
 
 :::question
 Your target is a web server behind a firewall that blocks almost all inbound traffic but lets the server reach the internet. Reverse shell or bind shell, and why?
+--choices
+- [x] Reverse — outbound is allowed, so the target dials back; a bind shell's new port would be unreachable
+- [ ] Bind — it opens a port the firewall will happily let you reach from outside
+- [ ] Bind — inbound is blocked, so a new listening port is the only way in
+- [ ] Either works the same, since the firewall treats both directions alike
 --hint
 Which direction does the firewall leave open — into the server, or out of it?
 --answer
@@ -108,6 +113,11 @@ This is one of the loudest signals in detection: a service that has no business 
 
 :::question
 On the target, `ss` shows a `bash` process whose file descriptors 0, 1 and 2 all point at the same socket. Why is that nearly always a reverse shell and not normal activity?
+--choices
+- [x] A normal shell's input and output are a terminal; here all three streams are a network socket, so it is driven over the network
+- [ ] Because `bash` can never legitimately open a network socket at all
+- [ ] Because file descriptor 255 is reserved for malicious programs
+- [ ] Because a normal shell keeps its three streams on three different sockets
 --hint
 Where do a normal shell's input and output go?
 --answer
@@ -155,6 +165,11 @@ A web or app user suddenly running `nc` in `LISTEN` state is abnormal on its own
 
 :::question
 Why is a bind shell usually a worse choice than a reverse shell on a firewalled target?
+--choices
+- [x] It opens a new listening port, which an inbound firewall usually blocks and which is loud and easy to spot
+- [ ] It sends your password to the target in clear text
+- [ ] It only works on Windows targets, never on Linux
+- [ ] It dials out to your listener, which egress filtering almost always blocks
 --hint
 Think about what a bind shell adds to the target, and what a firewall watches most closely.
 --answer
@@ -196,6 +211,11 @@ What each step does: `pty.spawn` gives the shell a real pseudo-terminal, so prog
 
 :::question
 Right after catching the shell you ran `sudo -l` and nothing happened. After the TTY upgrade it works. What changed?
+--choices
+- [x] `sudo` needs a real terminal to prompt; the dumb shell had none, and `pty.spawn` gave it a real pseudo-terminal
+- [ ] The TTY upgrade gave you root, so `sudo` no longer needed to ask
+- [ ] `sudo -l` only works over an encrypted connection, which the upgrade added
+- [ ] The upgrade installed `sudo`, which the target did not have before
 --hint
 What does `sudo` demand before it will prompt for a password?
 --answer
@@ -254,6 +274,11 @@ But the stronger signal is on the **target**: a `wget` or `curl` process reachin
 
 :::question
 You download a tool to the target and run it. A defender watching only your attacker machine's web-server log sees one thing; a defender watching the target sees more. What does the target-side defender see that the log alone misses?
+--choices
+- [x] The whole chain: a service account runs `wget`/`curl`, a file lands in `/tmp`, is made executable and run
+- [ ] Nothing more — both sides see only the single GET request
+- [ ] The attacker's real name and IP address behind the proxy
+- [ ] The full contents of the attacker's home directory
 --hint
 The log is just a GET line. What actually happened on the target after the file arrived?
 --answer
@@ -303,7 +328,12 @@ ssh -L 8080:10.0.0.50:80 leo@127.0.0.1
 No SSH credentials on the foothold? A small tool like `chisel` builds the same tunnel over HTTP. These need a second, inner host to reach, so there is nothing to capture in a single-VM lab — the commands above are the exact shapes you use on a real engagement. Note the footprint: a long-lived outbound tunnel, and a sudden burst of connections to one inner host from a source that never talks to it, are themselves things a defender can alert on.
 
 :::question
-In one sentence, what does a pivot give you that a plain shell on the foothold does not?
+What does a pivot give you that a plain shell on the foothold does not?
+--choices
+- [x] It lets your own tools reach hosts only the foothold can talk to, by tunnelling through it
+- [ ] It upgrades your foothold shell from a normal user to root
+- [ ] It hides your reverse shell from the target's antivirus
+- [ ] It makes the foothold's shell survive a reboot of the target
 --hint
 Think about which machines each one can reach.
 --answer
@@ -328,6 +358,11 @@ Turn these into a working, tested rule in [detection engineering with Sigma](/gu
 
 :::question
 A rule matches the exact string `/dev/tcp/` in command lines. Why is that not enough on its own, and what behavioural signal backs it up?
+--choices
+- [x] The string is trivial to avoid, so back it with behaviour: a shell whose standard streams are a network socket
+- [ ] It is enough on its own, since every reverse shell must contain `/dev/tcp/`
+- [ ] It fires on normal file access to `/dev`, so it should be deleted
+- [ ] It only matches on Windows, so just add a PowerShell copy of the rule
 --hint
 How hard is it for an attacker to avoid typing `/dev/tcp/`?
 --answer

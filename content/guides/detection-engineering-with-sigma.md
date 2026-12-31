@@ -53,6 +53,11 @@ That should print `['EventID=4624']`. If it does, the rest of this guide will wo
 
 :::question
 Why run the toolchain check, compiling a trivial rule to `['EventID=4624']`, before building any real rule?
+--choices
+- [x] It proves pySigma and the backend run on your machine, so a later failure is the rule, not the toolchain
+- [ ] It teaches you the Event ID 4624 that Kerberoasting uses
+- [ ] It is required to license pySigma before writing real rules
+- [ ] It converts every future rule automatically once it passes
 --hint
 You want to separate a pipeline problem from a rule problem.
 --answer
@@ -67,6 +72,11 @@ The part that takes real thought is "for an account that holds an SPN." The `Ser
 
 :::question
 Kerberoasting asks for RC4 tickets. Why must the rule exclude computer accounts, the ones whose names end in `$`?
+--choices
+- [x] Machine accounts have long, random passwords nobody cracks, so keeping them floods the rule with routine traffic
+- [ ] Computer accounts cannot request Kerberos tickets at all
+- [ ] The `$` breaks the YAML parser, so they must be removed
+- [ ] They are always Domain Admins, handled by a separate rule
 --hint
 Think about whether anyone ever cracks a machine-account password.
 --answer
@@ -169,6 +179,11 @@ Now all seven `svc_*` requests print `True`: Alice's six, and Bob's single ticke
 
 :::question
 Draft 1 parses and translates fine, yet every real Kerberoasting event prints `False`. What was backwards, and what one habit catches a mistake like this?
+--choices
+- [x] The `$` test was on the selection, not the filter — checking the rule against events by hand catches it
+- [ ] The Event ID was wrong — recompiling with a newer pySigma catches it
+- [ ] The RC4 code `0x17` was mistyped — the YAML linter catches it
+- [ ] Nothing was backwards — the sample events were simply too few
 --hint
 It selected the accounts that cannot be cracked.
 --answer
@@ -198,6 +213,11 @@ The [operator map in the cheatsheet](/cheatsheets/sigma-detection-engineering-qu
 
 :::question
 Why let pySigma generate the SPL or Lucene query instead of hand-writing it from the cheatsheet?
+--choices
+- [x] Logic that looks right by eye can still be wrong; hand-translating adds a second place to make that mistake
+- [ ] The cheatsheet's operators are out of date and no longer compile
+- [ ] Splunk and Elastic ban hand-written queries from external tools
+- [ ] pySigma runs faster than reading the cheatsheet, nothing more
 --hint
 The last chapter showed logic that looked right by eye but was backwards.
 --answer
@@ -241,6 +261,11 @@ for user, count in by_user.items():
 
 :::question
 One RC4 ticket request is normal work. So what actually turns this into an alert, and why does the base rule stay `medium` while the correlation is `high`?
+--choices
+- [x] A correlation rule counting tickets per account in a short window (6 in 5m); one request is normal, the burst is the attack
+- [ ] A second backend translation; the base rule stays medium because Splunk is slower than Elastic
+- [ ] Raising the base rule to high; the correlation is just a backup copy
+- [ ] Matching the tool's filename; the burst count is only cosmetic
 --hint
 A tool enumerating every SPN makes several requests from one account fast.
 --answer
@@ -253,6 +278,11 @@ A rule with an empty `falsepositives` list hasn't actually been tuned, whatever 
 
 :::question
 What does a rule's `status` actually track, and why is it wrong to mark a rule `stable` just because the YAML compiles?
+--choices
+- [x] How much real traffic the rule has survived — compiling proves none of that, so these rules stay `test`
+- [ ] How confident you feel about the YAML; `stable` means it parsed cleanly
+- [ ] Which backend compiled it; `stable` means both Splunk and Lucene worked
+- [ ] How many fields the rule uses; more fields earns a higher status
 --hint
 Compiling was never the hard part.
 --answer

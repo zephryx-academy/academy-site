@@ -28,7 +28,12 @@ Offline wins almost every time, and for three reasons. There is no lockout — t
 What a hash looks like tells you what you are dealing with. A Linux `/etc/shadow` entry beginning `$6$` is **sha512crypt**, deliberately slow. A Windows account hash is **NTLM**, fast and unsalted, which is why Windows hashes fall faster than Linux ones. A `$2b$` hash is **bcrypt**, slow on purpose like sha512crypt. A `$krb5tgs$` blob is a **Kerberoasting** ticket from the [AD guide](/guides/active-directory-attack-paths/kerberoasting-and-as-rep-roasting/). The prefix is the fingerprint, and it decides your tool's mode and how long you will be waiting.
 
 :::question
-Offline cracking beats online guessing on almost every engagement. Give the three reasons, and say which one matters most to a defender.
+Offline cracking beats online guessing on almost every engagement. What are the three reasons, and which one matters most to a defender?
+--choices
+- [x] No lockout, no rate limit, and no log on the victim — the last matters most (nothing to alert on)
+- [ ] It is free, legal everywhere, and needs no wordlist — the first matters most
+- [ ] It works only on NTLM, is faster, and needs no tools — the second matters most
+- [ ] It cracks bcrypt instantly, needs no hash, and skips salting — the third matters most
 --hint
 Think about what the victim machine does and does not see.
 --answer
@@ -57,6 +62,11 @@ On Windows the same step is `secretsdump` from the [Windows privesc](/guides/win
 
 :::question
 On Linux, why does John need `unshadow` to combine `/etc/passwd` and `/etc/shadow` before it can do anything useful?
+--choices
+- [x] `/etc/shadow` holds the hash and `/etc/passwd` the account name; `unshadow` merges them into the format John reads
+- [ ] `/etc/shadow` is encrypted, and `unshadow` decrypts it before cracking
+- [ ] `unshadow` downloads the matching wordlist for each account
+- [ ] `/etc/passwd` holds the hash, and `unshadow` copies it into `/etc/shadow`
 --hint
 Which file holds the hash, and which holds the account name?
 --answer
@@ -101,6 +111,11 @@ Nothing. This is the whole point of the chapter, written as a detection note so 
 
 :::question
 You crack a dumped hash on your own laptop and it takes two days. How many alerts does that raise on the box the hash came from, and why?
+--choices
+- [x] Zero — the cracking runs on your machine and never contacts the victim; only the earlier dump was detectable
+- [ ] One per guess, so millions — the box sees every attempt
+- [ ] One, when the cracking finishes and you log back in
+- [ ] A steady stream of failed-logon events for two days
 --hint
 Who is doing the work, and who is being contacted?
 --answer
@@ -138,6 +153,11 @@ That one word became 49 candidate passwords under John's default rule set — an
 
 :::question
 A plain wordlist with `welcome` in it does not crack `Welcome1`. What makes `--rules` crack it, and why does that beat adding more words to the list?
+--choices
+- [x] Rules transform each word (capitalise, append a digit, swap characters), covering human mutations of every word at once
+- [ ] `--rules` downloads a bigger wordlist that already contains `Welcome1`
+- [ ] `--rules` switches John to brute force, trying every possible string
+- [ ] `--rules` makes John ignore case, so `welcome` matches `Welcome1`
 --hint
 Think about how people modify a base word.
 --answer
@@ -180,6 +200,11 @@ Three failures then an acceptance, one source, seconds apart — on Linux in `/v
 
 :::question
 Online guessing and offline cracking end at the same place — a known password. Why is only one of them a gift to the defender?
+--choices
+- [x] Online contacts the live service for every guess, so each wrong one is a failed-logon event; offline never touches the victim
+- [ ] Offline is loud because the cracking rig makes network noise; online is silent
+- [ ] Both are gifts to the defender; the only difference is speed
+- [ ] Online is silent because it uses one connection; offline floods the logs
 --hint
 One contacts the live service for every guess; the other never does.
 --answer
@@ -196,6 +221,11 @@ The behaviour-over-string lesson from the [Nmap](/guides/recon-with-nmap/), SQL-
 
 :::question
 A manager asks you to "write a rule that detects password cracking." Why is that the wrong framing, and what two things should the rule actually watch?
+--choices
+- [x] Cracking runs on the attacker's machine, so watch the two visible moments: the hash dump and the online-guessing burst
+- [ ] It is the right framing — just match the string "john" or "hashcat" in process logs
+- [ ] Cracking is undetectable, so there is nothing to watch and no rule to write
+- [ ] Watch the GPU temperature and the power bill, the only signs of cracking
 --hint
 Where does the cracking physically happen?
 --answer

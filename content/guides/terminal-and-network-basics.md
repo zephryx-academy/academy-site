@@ -54,6 +54,11 @@ The owner name and date will be yours and today's, not the ones printed here —
 
 :::question
 In `ls -la` output a line starts with `-rw-r--r--`. What does the very first character tell you, and what would a `d` in that spot mean?
+--choices
+- [x] It is the type — `-` means a normal file, and a `d` there means a directory
+- [ ] It is the owner's read permission, and `d` would mean "download allowed"
+- [ ] It is the first of the owner's permissions, and `d` would mean "deletable"
+- [ ] It marks a hidden file, and `d` would mean a default file
 --hint
 It sits before the nine permission characters, so it is not a permission itself.
 --answer
@@ -82,11 +87,16 @@ ls -l run.sh
 `chmod +x` added the execute bit. Half of Linux privilege escalation, in stage 04, is noticing a file whose permissions are more generous than they should be — so reading `rwx` fluently is not optional.
 
 :::question
-A file shows `-rw-r--r--` and you run `chmod +x` on it. Write the new nine permission characters, and say why a fresh script needed this.
+A file shows `-rw-r--r--` and you run `chmod +x` on it. What are the new nine permission characters, and why did a fresh script need this?
+--choices
+- [x] `rwxr-xr-x` — execute was added for owner, group and other, so the script can run
+- [ ] `rwxrw-rw-` — execute replaced read for everyone, so the script can run
+- [ ] `rw-r--r-x` — execute was added only for everyone else
+- [ ] `-rwxr--r--` — the leading type character changed to allow running
 --hint
 `+x` adds the execute right, and a script with no `x` will not run.
 --answer
-`rwxr-xr-x`. Execute (`x`) was added to owner, group and other, so the script can now run.
+`rwxr-xr-x`. Execute (`x`) was added to owner, group and other, so the script can now run. The leading `-` is the type and never changes with `chmod`.
 :::
 
 ## Pipes, grep and find {#pipes-grep-and-find-the-actual-power}
@@ -116,11 +126,16 @@ grep POST logs/access.log | wc -l
 `wc -l` counts lines, so this answers "how many POST requests" without you reading one. That pattern — filter, then count — is most of log analysis.
 
 :::question
-You want the number of `POST` lines in `logs/access.log` without reading the file. Build the command from a pipe, `grep` and `wc -l`.
+You want the number of `POST` lines in `logs/access.log` without reading the file. Which command does it?
+--choices
+- [x] `grep POST logs/access.log | wc -l`
+- [ ] `wc -l logs/access.log | grep POST`
+- [ ] `grep -c logs/access.log POST`
+- [ ] `find POST logs/access.log | wc -l`
 --hint
 `grep` picks the lines, `wc -l` counts lines, and `|` joins them.
 --answer
-`grep POST logs/access.log | wc -l`. `grep` keeps the POST lines and the pipe sends them to `wc -l`, which counts them.
+`grep POST logs/access.log | wc -l`. `grep` keeps the POST lines and the pipe sends them to `wc -l`, which counts them. Putting `wc` first just counts every line, and `find` searches for file names, not text.
 :::
 
 ## The network in four ideas
@@ -198,11 +213,16 @@ github.com.   30   IN   A   140.82.114.3
 Put the three together — a name resolves to an IP, you open a connection to a port on it — and underneath sits the three-packet TCP handshake, which you will watch for yourself in [See your own traffic](/guides/set-up-your-first-lab/see-your-own-traffic/): `SYN`, `SYN-ACK`, `ACK`, before a single byte of data moves. Every connection you ever scan or intercept starts with those three packets.
 
 :::question
-Before any data moves, a new TCP connection starts with three packets. Name them in order.
+Before any data moves, a new TCP connection starts with three packets. Which order is right?
+--choices
+- [x] SYN, then SYN-ACK, then ACK
+- [ ] ACK, then SYN, then SYN-ACK
+- [ ] SYN, then ACK, then FIN
+- [ ] SYN-ACK, then SYN, then ACK
 --hint
 You send one, the server answers with one, and you confirm with one.
 --answer
-SYN, then SYN-ACK, then ACK. Only after those three does the first byte of data move, and every connection you scan later starts this way.
+SYN, then SYN-ACK, then ACK. Only after those three does the first byte of data move, and every connection you scan later starts this way. `FIN` closes a connection, it does not open one.
 :::
 
 ## Terminal exercises {#exercises}

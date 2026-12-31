@@ -41,6 +41,11 @@ Keep this running while you work through the guide. Every scan you run, you will
 
 :::question
 The guide has you start `tcpdump` on the target before scanning. What is the point of watching from the target's side while you scan?
+--choices
+- [x] To see the traffic and log trail your scan leaves on the defender's side, not just the result
+- [ ] To split the scan across both machines so it finishes faster
+- [ ] To confirm the attacker machine's network card is working
+- [ ] Because Nmap refuses to run unless the target is also capturing
 --hint
 Half the guide is about what a scan looks like to a defender.
 --answer
@@ -77,10 +82,15 @@ On a local subnet, one source asks "who has" for every address in the range with
 
 :::question
 You scan a host you know is up, but Nmap reports it as down because a Windows firewall drops the probes. Which flag scans it anyway?
+--choices
+- [x] `-Pn` — skip host discovery and scan the ports regardless
+- [ ] `-sn` — do a ping sweep without scanning any ports
+- [ ] `-n` — skip DNS resolution so the scan runs faster
+- [ ] `-A` — turn on everything so nothing is missed
 --hint
 You want to skip the "is it alive?" check.
 --answer
-`-Pn`. It skips host discovery and scans the ports regardless, which is the fix when a host drops the discovery probes but is really up.
+`-Pn`. It skips host discovery and scans the ports regardless, which is the fix when a host drops the discovery probes but is really up. `-sn` would do the opposite — only discovery, no ports.
 :::
 
 ## Port scanning {#step-2-port-scanning-what-is-listening}
@@ -141,11 +151,16 @@ The detection idea that falls out of all this is simple: **one source address to
 :::
 
 :::question
-A SYN scan hits an open port. Name the three packets that cross the wire, and say why Nmap never finishes the handshake.
+A SYN scan hits an open port. Which three packets cross the wire, and why does Nmap never finish the handshake?
+--choices
+- [x] Your SYN, the target's SYN/ACK, then your RST — Nmap resets instead of completing the handshake
+- [ ] Your SYN, the target's RST/ACK, then your ACK
+- [ ] Your SYN, the target's SYN/ACK, then your ACK to complete the handshake
+- [ ] Your SYN, the target's SYN/ACK, then your FIN to close it gently
 --hint
 Your SYN, the target's answer, then your reset.
 --answer
-Your SYN, the target's SYN/ACK, then your RST. Nmap sends the RST instead of completing the handshake, so the connection never fully opens.
+Your SYN, the target's SYN/ACK, then your RST. Nmap sends the RST instead of completing the handshake, so the connection never fully opens — that half-open behaviour is what makes it a SYN scan.
 :::
 
 ## Service and version detection {#step-3-service-and-version-detection-what-is-running}
@@ -180,6 +195,11 @@ OS detection sends a burst of unusual TCP packets (odd option combinations, flag
 
 :::question
 `-sV` reports a service as "Apache 2.4.49". Why should you treat that as a claim and not a fact?
+--choices
+- [x] It is a best guess from banners and probes, and a banner can be edited or faked
+- [ ] Nmap only ever guesses the vendor, never the version number
+- [ ] `-sV` reads the version from the target's DNS record, which is often stale
+- [ ] The version is always right, but the port it reports is always wrong
 --hint
 Think about where the version string comes from.
 --answer
@@ -232,10 +252,15 @@ You write a Sigma rule for it in [the last chapter](/guides/recon-with-nmap/writ
 
 :::question
 You find an NSE script you have not used before. What should you do before running it, and why does its category matter?
+--choices
+- [x] Read what it does with `--script-help` — an `intrusive` script can crash a service or flood logs
+- [ ] Run it with `-T0` first, which makes any script safe
+- [ ] Nothing — every NSE script is designed to be safe on any target
+- [ ] Run it only with `-Pn`, which stops a script from writing to logs
 --hint
 Scripts in one category can crash a service or fill logs.
 --answer
-Read what it does with `--script-help`. `intrusive` scripts can crash a service or flood logs, so the category tells you how safe it is to run.
+Read what it does with `--script-help`. `intrusive` scripts can crash a service or flood logs, so the category tells you how safe it is to run. Timing and `-Pn` change nothing about what a script does to the service.
 :::
 
 ## Timing {#step-5-timing-how-fast-you-go}
@@ -262,10 +287,15 @@ Speed is itself the signal. Thousands of packets per second from one source is e
 
 :::question
 A slow scan (`-T2` or lower) slips past a rule that says "more than 100 ports in 60 seconds". So how should a defender write the rule instead?
+--choices
+- [x] Count distinct ports per source over a long window, often hours, not a short one
+- [ ] Lower the threshold to "more than 10 ports in 60 seconds"
+- [ ] Alert on any source that sends a single SYN packet
+- [ ] Only alert on scans that use the `-T5` timing template
 --hint
 Think about the time window the rule looks at.
 --answer
-Count distinct ports per source over a long window, often hours, not a short one. A slow scanner still touches many ports; it just spreads them out.
+Count distinct ports per source over a long window, often hours, not a short one. A slow scanner still touches many ports; it just spreads them out. A lower short-window threshold just creates false positives without catching the slow scan.
 :::
 
 ## Save everything {#step-6-save-everything}
@@ -280,6 +310,11 @@ That writes `full.nmap` (what you read), `full.xml` (what other tools ingest) an
 
 :::question
 `-oA recon/full` writes three files. What is each of the three formats for?
+--choices
+- [x] `.nmap` to read, `.xml` for other tools to ingest, `.gnmap` to grep
+- [ ] `.nmap` to grep, `.xml` to read, `.gnmap` for other tools
+- [ ] `.txt`, `.csv` and `.json`, one for each scan phase
+- [ ] Three identical copies, as a backup in case one is corrupted
 --hint
 One to read, one for other tools, one to grep.
 --answer
@@ -315,6 +350,11 @@ Two caveats from experience. Re-run phase one if the results look thin, because 
 
 :::question
 Why split recon into a fast phase one and a slow phase two instead of running one thorough scan?
+--choices
+- [x] Phase one finds open ports fast across all 65,535; phase two runs the slow scans only on those
+- [ ] A single scan cannot cover both TCP and UDP, so you must run two
+- [ ] Nmap can only save its output when the scan is split into two runs
+- [ ] The first scan is a decoy so the target does not notice the second
 --hint
 Version detection on every port is slow.
 --answer
@@ -377,6 +417,11 @@ level: medium
 
 :::question
 Your Sigma rule matches the Nmap NSE User-Agent string. Why is that rule not enough on its own, and what second signal backs it up?
+--choices
+- [x] A scanner can change the User-Agent, so back it with the port-count signal: one source, many ports
+- [ ] It is enough on its own; no second signal is needed
+- [ ] It fires on every browser too, so pair it with a rule that blocks Mozilla
+- [ ] It only works over HTTPS, so add a second copy of the rule for HTTP
 --hint
 The User-Agent is trivial to change with a script argument.
 --answer

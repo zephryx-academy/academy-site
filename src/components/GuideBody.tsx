@@ -44,6 +44,11 @@ const GLOSS_RE = new RegExp(
 );
 const glossSeen = new Set<string>();
 
+// One counter per rendered page gives each multiple-choice question a unique
+// radio-group name, so two quizzes on a page never share a selection. Reset
+// where glossSeen is, since the static export renders one page at a time.
+let quizSeq = 0;
+
 function linkGlossary(text: string, keyBase: string): React.ReactNode {
   GLOSS_RE.lastIndex = 0;
   const out: React.ReactNode[] = [];
@@ -179,6 +184,48 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           case 'scene':
             return <StepScene key={i} scene={SCENES[b.id]} />;
           case 'question':
+            // Multiple-choice: radios + CSS `:has()` do the whole thing, so it
+            // marks right/wrong and reveals the answer with no JavaScript, no
+            // account and full keyboard support — same posture as the <details>
+            // self-check below.
+            if (b.choices) {
+              const group = `ln-q${quizSeq++}`;
+              return (
+                <section key={i} className="ln-quiz">
+                  <p className="ln-quiz-q">
+                    <Inlines items={b.prompt} />
+                  </p>
+                  {b.cmd ? (
+                    <pre className="mt-4 overflow-x-auto border border-line bg-abyss p-3 font-mono text-[15px] leading-relaxed text-ink [font-variant-ligatures:none]" tabIndex={0}>
+                      <code>{b.cmd}</code>
+                    </pre>
+                  ) : null}
+                  <div className="ln-opts" role="radiogroup" aria-label="Answer options">
+                    {b.choices.map((c, j) => (
+                      <label key={j} className="ln-opt" data-correct={c.correct ? '' : undefined}>
+                        <input type="radio" name={group} />
+                        <span className="ln-opt-text">
+                          <Inlines items={c.text} />
+                        </span>
+                        <span className="ln-opt-tag" aria-hidden />
+                      </label>
+                    ))}
+                  </div>
+                  <details className="group mt-3">
+                    <summary className="inline-flex w-fit cursor-pointer select-none list-none border border-ink-faint min-h-11 items-center px-4 py-2 font-mono text-[15px] text-ink marker:content-none hover:border-ink group-open:border-warn [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">Show hint</span>
+                      <span className="hidden group-open:inline">Hide hint</span>
+                    </summary>
+                    <div className="mt-3 border border-line border-l-[3px] border-l-warn p-4 text-ink-dim">
+                      <Inlines items={b.hint} />
+                    </div>
+                  </details>
+                  <div className="ln-quiz-ans">
+                    <Inlines items={b.answer} />
+                  </div>
+                </section>
+              );
+            }
             // Reveal is a native <details>, so hint and answer open and close
             // with no JavaScript, no account, and full keyboard support.
             return (
@@ -237,6 +284,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 export default function GuideBody({ blocks }: { blocks: Block[] }) {
   // One page renders at a time in the static export; reset the per-page state.
   glossSeen.clear();
+  quizSeq = 0;
   return (
     <div className="ln-text">
       <Blocks blocks={blocks} />
@@ -247,6 +295,7 @@ export default function GuideBody({ blocks }: { blocks: Block[] }) {
 /** One chapter: its parts, numbered when there is more than one. */
 export function ChapterBody({ parts }: { parts: Part[] }) {
   glossSeen.clear();
+  quizSeq = 0;
   const named = parts.filter((p) => p.title);
   return (
     <>
