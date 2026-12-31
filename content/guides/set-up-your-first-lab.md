@@ -33,10 +33,15 @@ You do not need a second physical computer, a cloud account, or a powerful machi
 
 :::question
 Why run the target inside a virtual machine instead of straight on your own computer?
+--choices
+- [x] A VM is sandboxed and a snapshot rolls it back, so a mistake never touches your real computer
+- [ ] A VM runs exploits faster than the host operating system does
+- [ ] Security tools only work inside a virtual machine
+- [ ] The vulnerable app refuses to start outside a VM
 --hint
 Think about what happens when an exploit wrecks the box.
 --answer
-A VM is sandboxed, so a mistake stays inside it, and a snapshot rolls it back in seconds. Your real computer is never touched.
+A VM is sandboxed, so a mistake stays inside it, and a snapshot rolls it back in seconds. Your real computer is never touched. Speed and tool support are not the reason.
 :::
 
 ## Build the virtual machine
@@ -53,10 +58,15 @@ Start on **NAT**. It is the hardest to make a mistake with.
 
 :::question
 The VM asks about networking and you are just starting out. Which mode is safest, and what does it do?
+--choices
+- [x] NAT — the VM shares your host's connection and is invisible from outside
+- [ ] Bridged — the VM joins your real network as its own device
+- [ ] Host-only — the VM is reachable from any machine on your network
+- [ ] They are all equally safe, so it makes no difference
 --hint
 It is the one that is hardest to make a mistake with.
 --answer
-NAT. The VM shares your host's connection and is invisible from outside, so a target you run cannot be reached from the network.
+NAT. The VM shares your host's connection and is invisible from outside, so a target you run cannot be reached from the network. Bridged would expose it on your real network — the opposite of what you want.
 :::
 
 ## Snapshot before you touch it {#snapshot-before-you-touch-anything}
@@ -65,10 +75,15 @@ This is the habit that makes a lab fearless. A **snapshot** freezes the whole VM
 
 :::question
 You take a snapshot of the clean VM, and a later exploit corrupts the box. What do you do instead of rebuilding, and why take the snapshot **before** touching anything?
+--choices
+- [x] Roll back to the clean snapshot — a known-good state that restores in seconds
+- [ ] Rebuild the VM from the ISO and reinstall everything
+- [ ] Snapshot the corrupted box so you can study the damage
+- [ ] Reinstall the operating system from inside the VM
 --hint
 A snapshot freezes the whole state so you can return to it exactly.
 --answer
-Roll back to the snapshot. Taken while the box is clean, it is a known-good state to return to, so a broken box costs seconds, not a rebuild.
+Roll back to the snapshot. Taken while the box is clean, it is a known-good state to return to, so a broken box costs seconds, not a rebuild. Taking it before you touch anything is what keeps it known-good.
 :::
 
 ## Run your first target
@@ -95,10 +110,15 @@ Leave it running in one terminal. Because it listens on loopback only, nothing o
 
 :::question
 The lab app binds to `127.0.0.1`. Can anything outside your VM reach it, and why does that matter for a first target?
+--choices
+- [x] No — `127.0.0.1` is loopback, so only the VM itself can reach the app
+- [ ] Yes — any machine on the same network can reach it
+- [ ] Yes, but only while the firewall is turned off
+- [ ] Only the host computer can reach it, not the VM
 --hint
 `127.0.0.1` is the machine talking to itself.
 --answer
-No. `127.0.0.1` is loopback, so only the VM itself can reach the app. That keeps a deliberately vulnerable target off the network while you learn.
+No. `127.0.0.1` is loopback, so only the VM itself can reach the app. That keeps a deliberately vulnerable target off the network while you learn — and it holds whether or not a firewall is running.
 :::
 
 ## See your own traffic
@@ -147,10 +167,15 @@ That access-log line, with the username in the third field, is precisely the raw
 
 :::question
 In the app's `access.log`, which field ties a request to an account, and when does it get filled in?
+--choices
+- [x] The username field, which fills in once you log in
+- [ ] The IP address, which is recorded on every request
+- [ ] The status code, which changes to `200` when you log in
+- [ ] The user-agent, which carries your account name
 --hint
 It is the third field, and it stays empty until one thing happens.
 --answer
-The third field is the username. It fills in once you log in, and that single field is how a defender ties a request to an account.
+The third field is the username. It fills in once you log in, and that single field is how a defender ties a request to an account. The IP and user-agent identify the client, not the account.
 :::
 
 ## Lab exercises {#exercises}

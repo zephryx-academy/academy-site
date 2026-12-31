@@ -33,6 +33,11 @@ One setup note that decides whether half this guide's detection is even visible:
 
 :::question
 You have no spare machine to license a Windows VM. Can you still study the defensive side of these attacks, and how?
+--choices
+- [x] Yes — free pre-captured Windows attack telemetry lets you read the exact events without running the attack
+- [ ] No — without a live Windows VM there is no way to see the events
+- [ ] Yes, by running the Windows attacks inside a Linux container
+- [ ] Yes, but only after buying a Windows Server licence
 --hint
 Someone has already captured the telemetry.
 --answer
@@ -48,7 +53,12 @@ To see why that is possible, you need one idea: the **access token**. Every proc
 Two words from that token do most of the work in this guide. **Privileges** are named powers like `SeImpersonatePrivilege` (act on behalf of another token), `SeBackupPrivilege` (read any file, bypassing its permissions) or `SeDebugPrivilege` (open any process's memory). **Integrity level** is a simple ladder — Low, Medium, High, System — where a normal user's process runs Medium and SYSTEM runs at the top. An Administrator who has not elevated is often still Medium integrity, because UAC splits their token; that is why "I am in the Administrators group" and "I have an admin-powered process right now" are not the same thing.
 
 :::question
-SYSTEM and Administrator are both powerful. Why is landing SYSTEM often the real goal, and what is the difference between being *in* the Administrators group and *having* an admin-level process?
+SYSTEM and Administrator are both powerful. Why is landing SYSTEM often the real goal, and what is the difference between being in the Administrators group and having an admin-level process?
+--choices
+- [x] SYSTEM is the machine's own account, not subject to UAC; group membership only counts when a process runs the elevated High-integrity token
+- [ ] They are identical — "SYSTEM" is just the newer name for Administrator
+- [ ] Administrator is stronger than SYSTEM, so SYSTEM is only a fallback
+- [ ] Being in the Administrators group always gives every process High integrity
 --hint
 Think about UAC and the token each process carries.
 --answer
@@ -88,6 +98,11 @@ net localgroup administrators
 
 :::question
 On a fresh Windows foothold, which single command do you run first, and which one privilege in its output most often leads straight to SYSTEM?
+--choices
+- [x] `whoami /priv` — the standout is `SeImpersonatePrivilege`, the key the Potato family turns
+- [ ] `systeminfo` — the standout is the OS build number
+- [ ] `net user` — the standout is the account's last password change
+- [ ] `whoami /all` — the standout is your integrity level
 --hint
 It lists the powers your token holds, not the files on disk.
 --answer
@@ -134,6 +149,11 @@ The Potato tools are noisy if you know where to look, and quiet if you only watc
 
 :::question
 A service account holds `SeImpersonatePrivilege`. In plain terms, what do the Potato tools do with it to reach SYSTEM?
+--choices
+- [x] Trick a SYSTEM process into authenticating to a resource they control, capture its token, and impersonate it
+- [ ] Brute-force the SYSTEM account's password offline
+- [ ] Exploit a kernel bug to overwrite the SYSTEM token in memory
+- [ ] Disable UAC so the service account is treated as SYSTEM
 --hint
 They do not crack anything — they borrow a token that already belongs to SYSTEM.
 --answer
@@ -175,7 +195,12 @@ Both paths end in the same visible event: a service starting something new. A ne
 :::
 
 :::question
-Two service mistakes both end with your code running as SYSTEM. Name each one, and the fix that closes it.
+Two service mistakes both end with your code running as SYSTEM. What are they, and the fix that closes each?
+--choices
+- [x] Unquoted service path (fix: quote the path) and weak service permissions (fix: tighten the service's DACL)
+- [ ] A shared service password (fix: rotate it) and an expired certificate (fix: renew it)
+- [ ] A missing antivirus (fix: install one) and an open RDP port (fix: close it)
+- [ ] An unpatched kernel (fix: patch it) and a disabled firewall (fix: enable it)
 --hint
 One is about a space in a path; one is about who may reconfigure the service.
 --answer
@@ -209,6 +234,11 @@ This technique has one unusually clean signal before the attack even runs: the r
 
 :::question
 `AlwaysInstallElevated` is set on this box. What exactly has to be true for it to be exploitable, and what makes it unusually easy to detect?
+--choices
+- [x] Both the HKLM and HKCU values must be `0x1`; flipping those exact keys is a rare, high-signal change to alert on
+- [ ] Only the HKLM value must be set; it can be detected only by watching for `msiexec`
+- [ ] Either value alone is enough; it is undetectable without EDR
+- [ ] Every user must be a local admin first; detection needs a kernel driver
 --hint
 Count how many registry values must be set, and think about how often an admin changes them.
 --answer
@@ -233,11 +263,16 @@ cmdkey /list
 - **The password hives.** With `SeBackupPrivilege`, or a Volume Shadow Copy, you can read the `SAM` and `SYSTEM` registry hives and recover password hashes offline — which ties straight into the pass-the-hash material in [Active Directory attack paths](/guides/active-directory-attack-paths/credentials-and-lateral-movement/).
 
 :::question
-You have no dangerous token privilege and no weak service. Name two places on a Windows box an administrator's password is commonly left where a low-privilege user can read it.
+You have no dangerous token privilege and no weak service. Which of these is a place an administrator's password is commonly left where a low-privilege user can read it?
+--choices
+- [x] An unattended-install file (`Unattend.xml`), or the Winlogon autologon `DefaultPassword` registry value
+- [ ] The `SeImpersonatePrivilege` entry in `whoami /priv`
+- [ ] The service's DACL shown by `accesschk`
+- [ ] The integrity level shown by `whoami /all`
 --hint
 Think saved credentials, setup leftovers and command history.
 --answer
-Any two of: `cmdkey`-stored credentials, the Winlogon autologon `DefaultPassword` registry value, unattended-install files (`Unattend.xml`, `Autounattend.xml`, `sysprep.inf`), PowerShell history (`ConsoleHost_history.txt`), and the SAM/SYSTEM hives read via `SeBackupPrivilege` or a shadow copy.
+Common spots: `cmdkey`-stored credentials, the Winlogon autologon `DefaultPassword` registry value, unattended-install files (`Unattend.xml`, `Autounattend.xml`, `sysprep.inf`), PowerShell history (`ConsoleHost_history.txt`), and the SAM/SYSTEM hives read via `SeBackupPrivilege` or a shadow copy. The other options are privileges, permissions and integrity levels — not places a password is stored.
 :::
 
 ## Write the detection
@@ -252,6 +287,11 @@ Turn these into a working, tested rule in [detection engineering with Sigma](/gu
 
 :::question
 A rule matches the process name `GodPotato.exe`. Why is that not enough on its own, and what behavioural signal backs it up?
+--choices
+- [x] A one-step rename defeats it; back it with a SYSTEM process whose parent is a service account (plus Event ID 4672)
+- [ ] It is enough — no attacker ever renames the binary
+- [ ] It fires on every PowerShell session, so pair it with a rule that blocks PowerShell
+- [ ] It only works on domain controllers, so add a copy for workstations
 --hint
 How long does it take an attacker to rename a file?
 --answer

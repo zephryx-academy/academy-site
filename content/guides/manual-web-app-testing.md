@@ -51,10 +51,15 @@ One gotcha: browsers typically skip the proxy for `localhost` and `127.0.0.1`. U
 
 :::question
 Nearly every access-control test needs two accounts of the same role. Why two, and why the same role?
+--choices
+- [x] To prove horizontal access control — same role shows a missing ownership check, not a privilege difference
+- [ ] To compare an admin's access against a normal user's
+- [ ] To test the login's lockout after too many failed attempts
+- [ ] Because one account cannot stay logged in long enough to test
 --hint
 IDOR is reading another user's data while logged in as yourself.
 --answer
-To prove horizontal access control: log in as Alice and try to read Bob's data. Same role shows it is a missing ownership check, not a privilege difference.
+To prove horizontal access control: log in as Alice and try to read Bob's data. Same role shows it is a missing ownership check, not a privilege difference. Comparing two different roles tests vertical access, a separate thing.
 :::
 
 ## Map before you attack {#step-1-map-before-you-attack}
@@ -90,6 +95,11 @@ The front page lists the endpoints, which is generous. On a real app you build t
 
 :::question
 Why build a list of every endpoint, grouped by feature, before testing anything?
+--choices
+- [x] It becomes your test plan — every endpoint gets tested as every role; you cannot test what you did not map
+- [ ] It is required before a scanner like `sqlmap` will agree to run
+- [ ] Grouping by feature makes the final report shorter
+- [ ] It lets the app cache responses so testing runs faster
 --hint
 The costliest mistake is testing before you know what exists.
 --answer
@@ -144,6 +154,11 @@ A real defence should also count distinct usernames per source, since an attacke
 
 :::question
 The login says "no such user" for one name and "wrong password" for another. What bug is that, and what should a safe app do instead?
+--choices
+- [x] User enumeration — a safe app returns one identical message, and takes the same time, either way
+- [ ] Broken access control — a safe app would require admin rights to log in
+- [ ] SQL injection — a safe app would use a parameterised query
+- [ ] A brute-force flaw — a safe app would lock the account after one try
 --hint
 The difference lets an attacker check which names are real accounts.
 --answer
@@ -231,6 +246,11 @@ Restart the lab, log in as Alice again, and re-run your exploit. Note 1 should s
 
 :::question
 Logged in as Alice, you request `/api/notes/3` and get Bob's note. The server checked you were logged in. What check did it miss, and what is the bug called?
+--choices
+- [x] It never checked that note 3 belongs to you — a missing ownership check, called IDOR
+- [ ] It never checked your password — this is a broken authentication bug
+- [ ] It never encoded the output — this is reflected XSS
+- [ ] It never checked the request method — this is mass assignment
 --hint
 Being logged in is not the same as owning the object.
 --answer
@@ -339,6 +359,11 @@ Encoding on output is the primary fix. A Content-Security-Policy is a good secon
 
 :::question
 A single quote in the search box returns a database error. What two separate problems does that one error reveal?
+--choices
+- [x] Your input is concatenated into the SQL (injectable), and the raw database error was shown to the client (a leak)
+- [ ] The database is offline, and the search endpoint needs a login
+- [ ] The cookie is missing `HttpOnly`, and the query returns too many columns
+- [ ] The search term is too long, and the server ran out of memory
 --hint
 One is about your input reaching the query; one is about what the server showed you.
 --answer
@@ -355,6 +380,11 @@ Do not rely on `sqlmap` or any scanner in place of this. It will find the inject
 
 :::question
 Why learn these bugs by hand with `curl` before reaching for Burp Intruder or `sqlmap`?
+--choices
+- [x] So you know what a true positive looks like — scanners miss IDOR, the admin endpoint and mass assignment
+- [ ] Because `curl` is the only tool that can send a POST request
+- [ ] Because Burp and `sqlmap` cannot find SQL injection at all
+- [ ] Because doing it by hand is always faster than any tool, on every task
 --hint
 A scanner finds malformed input; it misses a valid request from the wrong person.
 --answer
@@ -385,6 +415,11 @@ Notice the last line. A finding that includes how to detect it is worth more to 
 
 :::question
 The guide says "a bug nobody can reproduce is an opinion." What one thing makes a finding worth more to the client than just naming the broken thing?
+--choices
+- [x] Including how to detect it — the log pattern that catches the technique
+- [ ] Rating it Critical so the client takes it seriously
+- [ ] Attaching a screenshot of the vulnerable page
+- [ ] Naming the exact tool version you used to find it
 --hint
 Your SOC day job is the edge here.
 --answer
@@ -427,11 +462,16 @@ level: medium
 The rule lists both `+` and `%20` because different clients encode spaces differently, and Sigma matches `contains` case-insensitively. `c-uri-query` is the query-string field name Sigma's own web and proxy mappings use, and the rule converted cleanly with `sigma-cli`. Check the field name for the query string against your own log pipeline before using it. Run it mentally against your lab log: it fires on the `UNION` and `ORDER BY` lines and not on the `hello` search. Then think about what it misses (encoding tricks, and anything in a POST body) and write down one other signal that would catch it, such as the `500` plus `sql_error` pairing.
 
 :::question
-Your Sigma rule matches `UNION SELECT` in the query string. Name one trick that slips past it, and one stronger signal to pair it with.
+Your Sigma rule matches `UNION SELECT` in the query string. Which trick slips past it, and what stronger signal pairs with it?
+--choices
+- [x] `UNION/**/SELECT` (a comment inside the keyword) slips past; pair it with the `500` plus `sql_error` signal
+- [ ] Sending the payload in capitals; pair it with a rule that blocks capital letters
+- [ ] Using HTTPS instead of HTTP; pair it with a TLS-only rule
+- [ ] Nothing slips past it, so no second signal is needed
 --hint
 The lab showed a comment hidden inside the keyword.
 --answer
-`UNION/**/SELECT`, a comment hidden inside the keyword, slips past it. Pair it with the `500` plus `sql_error` signal: the probing that comes first — a lone quote, then `ORDER BY` stepping up — throws database errors no keyword trick can hide.
+`UNION/**/SELECT`, a comment hidden inside the keyword, slips past it. Pair it with the `500` plus `sql_error` signal: the probing that comes first — a lone quote, then `ORDER BY` stepping up — throws database errors no keyword trick can hide. (Sigma's `contains` already matches case-insensitively, so mixed case does not evade it.)
 :::
 
 ## What this guide does not cover

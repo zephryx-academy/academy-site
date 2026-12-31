@@ -58,7 +58,12 @@ su - leo
 ```
 
 :::question
-The setup creates three separate weaknesses for `leo`, each a different path to root. Name the three mechanisms.
+The setup creates three separate weaknesses for `leo`, each a different path to root. What are the three mechanisms?
+--choices
+- [x] A NOPASSWD sudo rule, a SUID-root binary, and a Linux capability (`cap_setuid`)
+- [ ] A weak password, an open SSH port, and a world-readable `/etc/shadow`
+- [ ] A writable cron job, a kernel exploit, and `docker` group membership
+- [ ] Three SUID binaries, each owned by root
 --hint
 One is a sudo rule, one is a file bit, one is a modern capability.
 --answer
@@ -95,6 +100,11 @@ One practical note before you dig in: a shell you caught from a reverse connecti
 
 :::question
 You land a shell and `id` shows you are in the `docker` group. Why is that often game over before you even check sudo, SUID or capabilities?
+--choices
+- [x] The `docker` (or `lxd`) group can mount the host's `/` in a container and run as root there
+- [ ] The `docker` group gives you a NOPASSWD sudo rule automatically
+- [ ] Being in `docker` stores your password in `/etc/shadow` in clear text
+- [ ] The `docker` group adds your user to the `sudo` group as well
 --hint
 Think about what the `docker` group lets you start, and what you could mount inside the container.
 --answer
@@ -164,6 +174,11 @@ The fourth question is the broad sweep: files and directories you can write that
 
 :::question
 A SUID-root binary and a `cap_setuid` capability can each hand you root. Which command finds each one, and why will a single command never find both?
+--choices
+- [x] `find / -perm -4000 -type f` for SUID, `getcap -r /` for capabilities — a capability is not a file bit
+- [ ] `sudo -l` finds both, because sudo tracks every privileged program
+- [ ] `ls -la /` shows both, since the `s` bit and the capability both appear in the listing
+- [ ] `getcap -r /` finds both, because SUID is just a kind of capability
 --hint
 They are two different kernel mechanisms, so they need two different tools.
 --answer
@@ -195,7 +210,12 @@ uid=0(root) gid=0(root) groups=0(root)
 That is a full `uid=0` root shell — not a borrowed privilege, the real thing. The lesson generalises: a sudo rule is only as safe as the program it names. `find`, `vim`, `less`, `awk`, `tar`, `python` and dozens more can all spawn a shell, so `NOPASSWD` on any of them is `NOPASSWD` on root.
 
 :::question
-Your `sudo -l` says you may run `/usr/bin/tar` as root with no password. Turn that one line into a root shell.
+Your `sudo -l` says you may run `/usr/bin/tar` as root with no password. Which command turns that one line into a root shell?
+--choices
+- [x] `sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh`
+- [ ] `sudo tar -xf /etc/shadow` to read the password hashes directly
+- [ ] `sudo tar --version`, then run it again with `-p`
+- [ ] `sudo chmod +s /bin/bash`, since `tar` can change permissions
 --hint
 `tar` has an option that runs a command of your choice mid-archive. Look it up on GTFOBins under "checkpoint".
 --answer
@@ -231,9 +251,14 @@ uid=30033(leo) gid=30033(leo) euid=0(root) groups=30033(leo)
 Now `euid=0(root)`. The real UID is still `leo`, but the effective UID is root, and effective is what the kernel checks for permission. From that shell you can read `/etc/shadow`, write anywhere, or call `setuid(0)` to make it a clean `uid=0`. The takeaway: when a SUID exploit "doesn't work," the `-p` flag is the first thing to try, and `euid` is the field to read, not `uid`.
 
 :::question
-You run the SUID-root binary below and it spawns a shell. Predict what `id` prints — and name the one flag that changes the answer.
+You run the SUID-root binary below and it spawns a shell. What does `id` print — and which one flag changes the answer?
 --cmd
 /opt/tools/pfind . -maxdepth 0 -exec /bin/sh -c id \;
+--choices
+- [x] Still `leo` — a shell drops its effective UID on startup; add `-p` and `euid=0(root)` appears
+- [ ] `uid=0(root)` straight away, because the binary is SUID-root
+- [ ] An error — a SUID binary cannot run `-exec` at all
+- [ ] `euid=0(root)` already, with or without any extra flag
 --hint
 A shell resets its effective UID back to your real UID on startup, unless you tell it not to.
 --answer
@@ -276,6 +301,11 @@ Catching those needs execve-level auditing — the Linux audit daemon (`auditd`)
 
 :::question
 The capability path gave you `uid=0(root)` but your group stayed `leo`. If a task also needed you to become group 0, what would the box have to grant, and why is `cap_setuid` not enough on its own?
+--choices
+- [x] `cap_setgid`, then `setgid(0)` — `cap_setuid` only changes the user, not the group
+- [ ] `cap_dac_override`, which lets you ignore all permission checks
+- [ ] Nothing — `cap_setuid` already changes the group to 0 as well
+- [ ] A NOPASSWD sudo rule, because capabilities cannot touch groups
 --hint
 There is a sibling capability for the group side of the same idea.
 --answer
@@ -284,6 +314,11 @@ There is a sibling capability for the group side of the same idea.
 
 :::question
 You ran all three escalations, but only one appears in the sudo log. Which one, and why do the other two leave it empty?
+--choices
+- [x] The sudo path — SUID and capability abuse never call sudo, and Linux logs no execution by default
+- [ ] The SUID path — only SUID binaries are written to the sudo log
+- [ ] The capability path — capabilities are always audited by the kernel
+- [ ] All three appear; the other two are just lower down in the file
 --hint
 Only one of the three paths actually calls `sudo`.
 --answer
@@ -304,6 +339,11 @@ Retesting means proving the original hole is closed, not just that your exact co
 
 :::question
 You run `chmod -s` on the SUID binary to fix it. How do you prove it is fixed, instead of assuming it?
+--choices
+- [x] Re-run `find / -perm -4000 -type f`, confirm it is gone, then run the exploit again and confirm you stay yourself
+- [ ] Reboot the box, since permission changes only apply after a restart
+- [ ] Check that the file's modification date changed
+- [ ] Trust the `chmod -s` output, which reports success or failure
 --hint
 Retesting means proving the hole is closed, not just that one command stopped working.
 --answer
@@ -322,6 +362,11 @@ But treat it the way you would treat `sqlmap` on a web test: a fast second pass,
 
 :::question
 Why run an automated enumerator like LinPEAS only **after** checking by hand, and what is the risk in `curl ... | sh`?
+--choices
+- [x] By hand first you understand and can exploit each finding; `curl | sh` runs unread code, trusting the server
+- [ ] LinPEAS deletes your manual findings unless you run it first
+- [ ] `curl | sh` is safe because the server signs every script
+- [ ] Running it first is fine; the only risk is that it is slow
 --hint
 A tool that finds a thing you cannot exploit has found you nothing.
 --answer
@@ -350,6 +395,11 @@ That last line is why a SOC background is an edge, not a detour. A finding that 
 
 :::question
 The guide writes the SUID path as a client-ready finding. Why is the "Detection" line the part that makes a SOC background pay off?
+--choices
+- [x] It tells the client how to catch the technique (execve auditing), not just what is broken
+- [ ] It proves you hold a SOC certification
+- [ ] It is the only line the client's lawyers will read
+- [ ] It lists the CVE number for the vulnerability
 --hint
 It tells the client how to catch the technique, not just what is broken.
 --answer

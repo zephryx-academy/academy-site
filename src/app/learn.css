@@ -223,6 +223,26 @@ li.ln-card { position: relative; }
 .ln-code[data-kind] > div > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ln-code[data-kind] pre { flex: 1; }
 
+/* Multiple-choice "Check yourself": radios + :has() mark right/wrong and reveal the
+   answer with no JavaScript, the same no-account posture as the <details> self-check. */
+.ln-quiz { margin-top: 20px; padding: 24px; background: var(--color-abyss); border: 1px solid var(--color-line); }
+.ln-quiz-q { font-weight: 600; }
+.ln-opts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.ln-opt { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 11px 14px; border: 1px solid var(--color-ink-faint); cursor: pointer; }
+.ln-opt:hover { border-color: var(--color-ink); }
+.ln-opt input { margin-top: 3px; flex: none; accent-color: var(--color-ink); }
+.ln-opt-text { flex: 1 1 auto; min-width: 0; color: var(--color-ink); }
+.ln-opt-tag { flex: none; padding-left: 14px; font: 700 13px/1.6 var(--font-mono); white-space: nowrap; }
+/* Once any option is picked the marks lock in: the correct one turns green even when the
+   learner chose wrong, so they can see it; a chosen wrong one turns amber. Red stays for
+   actions only, so "wrong" is amber, never red. */
+.ln-quiz:has(input:checked) .ln-opt[data-correct] { border-color: var(--color-signal); }
+.ln-quiz:has(input:checked) .ln-opt[data-correct] .ln-opt-tag::after { content: 'Correct'; color: var(--color-signal); }
+.ln-opt:has(input:checked):not([data-correct]) { border-color: var(--color-warn); }
+.ln-opt:has(input:checked):not([data-correct]) .ln-opt-tag::after { content: 'Not quite'; color: var(--color-warn); }
+.ln-quiz-ans { display: none; margin-top: 14px; padding: 16px; border: 1px solid var(--color-line); border-left: 3px solid var(--color-signal); color: var(--color-ink-dim); }
+.ln-quiz:has(input:checked) .ln-quiz-ans { display: block; }
+
 .ln-end { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--color-line); font-size: 17px; }
 .ln-end > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .ln-end p { min-height: 2em; margin-top: 12px; text-align: right; color: var(--color-ink-dim); }

@@ -33,6 +33,11 @@ GOAD needs a hypervisor and real Windows licenses (trial ISOs work) and real dis
 
 :::question
 You do not have the ~24 GB of RAM GOAD wants. Can you still study the defensive side of these attacks, and how?
+--choices
+- [x] Yes — free pre-captured attack telemetry lets you read the exact events without running the attack
+- [ ] No — without GOAD running there are no events to study
+- [ ] Yes, by running GOAD on 8 GB and ignoring the crashes
+- [ ] Yes, but only on a paid cloud GPU instance
 --hint
 Someone has already captured the telemetry.
 --answer
@@ -53,6 +58,11 @@ That last detail is where half this guide comes from. Since the TGS is encrypted
 
 :::question
 A service ticket (TGS) is encrypted with the service account's own password hash. Why does that one fact make Kerberoasting possible?
+--choices
+- [x] Any domain user can request a ticket for any SPN account and crack it offline — no more domain traffic, no lockout
+- [ ] The DC sends the service account's plaintext password along with the ticket
+- [ ] The ticket contains a Domain Admin's password directly
+- [ ] Only the DC can decrypt it, so it must be cracked on the DC
 --hint
 Any domain user can request one, and the cracking happens off the wire.
 --answer
@@ -98,6 +108,11 @@ Null-session SMB enumeration and password-policy queries generally don't show up
 
 :::question
 Before guessing any password, the guide pulls the domain's lockout policy. What goes wrong if you skip that step?
+--choices
+- [x] You lock accounts out — spraying past the threshold causes an outage and a very awkward call
+- [ ] The DC refuses every query until you authenticate
+- [ ] Your guesses run twice as slow without the policy loaded
+- [ ] Nothing — the policy only matters after you find a password
 --hint
 Count the bad attempts allowed before an account locks.
 --answer
@@ -125,6 +140,11 @@ ldapsearch -x -H ldap://10.10.10.5 -D 'alice@corp.local' -w 'REDACTED' \
 
 :::question
 With one low-privilege account the DC answers almost any LDAP question. Which accounts do you go after first, and why?
+--choices
+- [x] Members of Domain Admins and Enterprise Admins — the end-goal accounts; also flag no-pre-auth accounts
+- [ ] The Guest and built-in Administrator accounts, which are always enabled
+- [ ] Any account created in the last 24 hours, since it is least monitored
+- [ ] Every account at once, in alphabetical order
 --hint
 Think about the end goal of the whole engagement.
 --answer
@@ -145,6 +165,11 @@ Collection needs only a valid domain account, not admin rights. Load the result 
 
 :::question
 In BloodHound, why do edges like `GenericAll` and `WriteDacl` matter so much?
+--choices
+- [x] An account you already control can directly take over another object — no exploit, just a granted permission
+- [ ] They mark accounts whose passwords are stored in clear text
+- [ ] They are named Windows vulnerabilities with published exploits
+- [ ] They show which computers are missing security patches
 --hint
 No exploit is needed, only a permission someone granted.
 --answer
@@ -181,6 +206,11 @@ Kerberoasting shows up as Event ID 4769 (a Kerberos service ticket was requested
 
 :::question
 Both Kerberoasting and AS-REP roasting end in offline cracking. What is the big difference in what you need to **start** each one?
+--choices
+- [x] Kerberoasting needs any valid domain account; AS-REP roasting needs no credentials at all
+- [ ] Kerberoasting needs Domain Admin; AS-REP roasting needs a low-priv account
+- [ ] Both need Domain Admin rights to request the ticket
+- [ ] Kerberoasting needs no credentials; AS-REP roasting needs a valid account
 --hint
 One needs a valid account; the other needs none.
 --answer
@@ -201,6 +231,11 @@ Check the lockout policy first, every time. [Recon without credentials](/guides/
 
 :::question
 Password spraying flips the usual guessing around. What does it try, and why does that dodge account lockout?
+--choices
+- [x] One likely password against every account, waiting out the lockout window — each account sees only one bad try
+- [ ] Every password against one account, fast enough to finish before lockout
+- [ ] Only passwords from a leaked database, which never trigger lockout
+- [ ] Random passwords, so no single account is targeted twice
 --hint
 Many accounts, one password at a time.
 --answer
@@ -212,11 +247,16 @@ One likely password against every account, then wait out the lockout window befo
 Landing a foothold on a single Windows box — a phish, a vulnerable service, valid creds over RDP or WinRM — raises one question: can this become local admin? Run an automated enumeration script first (`winPEAS` is the common choice), and specifically look for unquoted service paths, weak service permissions, `AlwaysInstallElevated`, and scheduled tasks running as SYSTEM that you can write to. Also check scripts, configs and PowerShell history for saved credentials; it is embarrassingly common. Each of these, worked by hand to SYSTEM with the trail it leaves, is a chapter in [Windows privilege escalation](/guides/windows-privilege-escalation/).
 
 :::question
-You land a foothold on one Windows box. The guide runs an enumeration script but says to check a few things by name. Name two local-privesc weaknesses it points at.
+You land a foothold on one Windows box. The guide runs an enumeration script but says to check a few things by name. Which of these is a local-privesc weakness it points at?
+--choices
+- [x] Unquoted service paths and weak service permissions
+- [ ] An expired TLS certificate and an open port 445
+- [ ] A missing antivirus and a weak Wi-Fi password
+- [ ] A disabled firewall and an old BIOS version
 --hint
 Think service configuration and forgotten secrets.
 --answer
-Any two of: unquoted service paths, weak service permissions, `AlwaysInstallElevated`, writable SYSTEM scheduled tasks, and saved credentials in scripts, configs or PowerShell history.
+Any two of: unquoted service paths, weak service permissions, `AlwaysInstallElevated`, writable SYSTEM scheduled tasks, and saved credentials in scripts, configs or PowerShell history. The other options are generic hygiene issues, not the SYSTEM-level paths this guide points at.
 :::
 
 ## Credentials and lateral movement {#part-9-credential-dumping-and-lateral-movement}
@@ -254,6 +294,11 @@ Pass-the-hash and remote execution via WMI or WinRM leave their own logon-type s
 
 :::question
 You dump an NTLM hash but never learn the plaintext password. How can that hash still get you a shell on another box?
+--choices
+- [x] Pass-the-hash — many services accept the NTLM hash itself as proof, so you log in with the hash
+- [ ] Reverse the hash with a built-in Windows tool to recover the password
+- [ ] The hash only works on the box you dumped it from, so you cannot
+- [ ] Email the hash to the DC, which returns the plaintext
 --hint
 Many Windows services accept the hash itself as proof.
 --answer
@@ -272,6 +317,11 @@ Once you have the `krbtgt` hash, a **Golden Ticket** lets you forge a TGT for an
 
 :::question
 A Golden Ticket is forged with the `krbtgt` hash. Why is it the worst-case outcome, and why is it still a liability after your engagement ends?
+--choices
+- [x] The `krbtgt` hash signs every ticket, so a forged TGT works for any user for years — until `krbtgt` is reset twice
+- [ ] It deletes the domain's logs, so the attack can never be found
+- [ ] It only works for a few minutes, so it must be used immediately
+- [ ] It is stopped the moment the attacker logs off, leaving no trace
 --hint
 Think about what the krbtgt hash signs, and how a forged ticket is stopped.
 --answer
